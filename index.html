@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NefroDP Cloud — Control y Agenda de Diálisis Peritoneal</title>
+  <title>NefroDP — Control de Diálisis Peritoneal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,10 +18,6 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #dbe3e6;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --warning: #b45309;
-      --warning-bg: #fef3c7;
       --danger: #b91c1c;
       --danger-bg: #fee2e2;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
@@ -41,7 +37,7 @@
     .topbar {
       background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
       color: #fff;
-      padding: 14px 18px;
+      padding: 13px 18px;
       position: sticky;
       top: 0;
       z-index: 40;
@@ -62,26 +58,24 @@
       gap: 10px;
     }
     .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
       background: rgba(255,255,255,0.16);
       display: grid;
       place-items: center;
       font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.5px;
+      font-size: 15px;
       border: 1px solid rgba(255,255,255,0.25);
     }
     .brand h1 {
       margin: 0;
       font-size: 17px;
       font-weight: 700;
-      line-height: 1.2;
     }
     .brand-sub {
       font-size: 12px;
-      opacity: 0.9;
+      opacity: 0.92;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -91,7 +85,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 9px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
@@ -115,7 +109,6 @@
       flex-wrap: wrap;
     }
 
-    /* Buttons */
     .btn {
       border: none;
       border-radius: 9px;
@@ -158,54 +151,51 @@
     }
     .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
 
-    /* Main container */
+    /* Container */
     .container {
       max-width: 1280px;
       margin: 0 auto;
       padding: 16px;
     }
 
-    /* Stats & Search Bar */
+    /* Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .tabs {
-      display: inline-flex;
-      background: #e2e8f0;
-      padding: 4px;
-      border-radius: 10px;
-      gap: 4px;
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
-    .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .tab-btn.active {
+    .chip {
+      border: 1px solid var(--border);
       background: #fff;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary-soft);
       color: var(--primary-dark);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      border-color: var(--primary);
     }
     .search-box {
       position: relative;
       flex: 1;
-      min-width: 230px;
+      min-width: 240px;
       max-width: 380px;
     }
     .search-box input {
       width: 100%;
-      padding: 9px 12px 9px 34px;
+      padding: 8px 12px 8px 34px;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 13px;
@@ -219,57 +209,6 @@
       top: 50%;
       transform: translateY(-50%);
       color: var(--muted);
-    }
-
-    /* KPI Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 11px 14px;
-      box-shadow: var(--shadow);
-    }
-    .kpi-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .kpi-val {
-      font-size: 21px;
-      font-weight: 700;
-      color: var(--text);
-      margin-top: 2px;
-    }
-
-    /* Filter chips */
-    .filters {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .chip {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--muted);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      border-color: var(--primary);
     }
 
     /* Checklist Table */
@@ -288,7 +227,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 920px;
+      min-width: 960px;
     }
     thead th {
       background: var(--primary-soft);
@@ -302,9 +241,7 @@
       border-bottom: 1px solid #99cfc1;
       white-space: nowrap;
     }
-    thead th.center, tbody td.center {
-      text-align: center;
-    }
+    thead th.center, tbody td.center { text-align: center; }
     tbody tr {
       border-bottom: 1px solid var(--border);
       transition: background 0.12s;
@@ -315,13 +252,13 @@
       font-size: 13px;
       vertical-align: middle;
     }
-    .patient-cell {
-      min-width: 210px;
-    }
+
+    .patient-cell { min-width: 235px; }
     .patient-name {
       font-weight: 700;
       color: var(--text);
       display: block;
+      font-size: 13.5px;
     }
     .patient-meta {
       font-size: 12px;
@@ -329,33 +266,28 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-top: 2px;
+      margin-top: 3px;
       flex-wrap: wrap;
     }
     .badge-bed {
       background: #e2e8f0;
-      color: #334155;
+      color: #1e293b;
       padding: 1px 6px;
       border-radius: 5px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 11px;
     }
-    .progress-bar {
-      width: 100%;
-      max-width: 140px;
-      height: 5px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 5px;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--primary);
-      transition: width 0.2s ease;
+    .badge-doc {
+      background: var(--primary-tint);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
     }
 
-    /* Custom Clinical Checkboxes */
+    /* Checkboxes */
     .chk-wrap {
       display: inline-flex;
       align-items: center;
@@ -387,12 +319,12 @@
       font-size: 14px;
     }
 
-    /* Curso & Observaciones Inputs */
+    /* Curso & Observaciones */
     .curso-box {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      min-width: 145px;
+      min-width: 142px;
     }
     .curso-top {
       display: flex;
@@ -413,7 +345,7 @@
     }
     .obs-input {
       width: 100%;
-      min-width: 185px;
+      min-width: 195px;
       border: 1px solid var(--border);
       border-radius: 7px;
       padding: 6px 8px;
@@ -428,40 +360,6 @@
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
-    }
-
-    /* Agenda Section */
-    .agenda-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    .agenda-item {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      box-shadow: var(--shadow);
-    }
-    .agenda-item.done {
-      opacity: 0.65;
-      border-left-color: #94a3b8;
-    }
-    .tag {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--primary-tint);
-      color: var(--primary-dark);
-      border: 1px solid var(--primary-soft);
     }
 
     /* Modals */
@@ -481,7 +379,7 @@
       border-radius: 14px;
       width: 100%;
       max-width: 720px;
-      max-height: 90vh;
+      max-height: 88vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -511,7 +409,8 @@
       padding: 12px 18px;
       border-top: 1px solid var(--border);
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
       background: #f8fafc;
     }
@@ -536,22 +435,36 @@
       font-family: inherit;
     }
 
-    .censo-list {
+    /* Hospitalizados List in Modal */
+    .hosp-list {
       border: 1px solid var(--border);
       border-radius: 10px;
-      max-height: 270px;
+      max-height: 360px;
       overflow-y: auto;
     }
-    .censo-row {
+    .hosp-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
       gap: 10px;
+      cursor: pointer;
     }
-    .censo-row:last-child { border-bottom: none; }
-    .censo-row.registered { background: #f8fafc; opacity: 0.7; }
+    .hosp-row:hover { background: #f8fbfb; }
+    .hosp-row:last-child { border-bottom: none; }
+    .hosp-row.registered { background: #f8fafc; opacity: 0.68; cursor: default; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--primary-tint);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-soft);
+      white-space: nowrap;
+    }
 
     .toast {
       position: fixed;
@@ -570,20 +483,16 @@
       transition: all 0.2s ease;
       z-index: 80;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
     .empty-state {
-      padding: 36px 16px;
+      padding: 40px 16px;
       text-align: center;
       color: var(--muted);
     }
 
-    /* Print styling */
     @media print {
-      .topbar, .toolbar, .filters, .no-print { display: none !important; }
+      .topbar, .toolbar, .no-print { display: none !important; }
       body { background: #fff; }
       .container { max-width: 100%; padding: 0; }
       .card { box-shadow: none; border: 1px solid #999; }
@@ -600,28 +509,28 @@
       <div class="brand">
         <div class="brand-badge">DP</div>
         <div>
-          <h1>NefroDP Cloud <span style="font-weight:400; font-size:13px; opacity:0.85;">| Programa Diálisis Peritoneal</span></h1>
+          <h1>NefroDP <span style="font-weight:400; font-size:13px; opacity:0.85;">| Reciente Ingreso Diálisis Peritoneal</span></h1>
           <div class="brand-sub">
-            <span id="todayLabel">Cargando fecha...</span>
-            <span class="sync-pill" onclick="openModal('modalFirebase')" title="Configurar Firebase Firestore">
+            <span id="todayLabel"></span>
+            <span class="sync-pill" onclick="openModal('modalFirebase')" title="Configurar Firebase">
               <span class="sync-dot" id="syncDot"></span>
-              <span id="syncText">Conectando Firebase...</span>
+              <span id="syncText">Conectando...</span>
             </span>
           </div>
         </div>
       </div>
 
       <div class="top-actions">
-        <button class="btn btn-light" onclick="openModal('modalCenso')">
-          <span>+ Importar NefroCenso</span>
+        <button class="btn btn-light" onclick="abrirHospitalizados()">
+          <span>🏥 Hospitalizados (<span id="hospCountBadge">0</span>)</span>
         </button>
         <button class="btn btn-ghost-white" onclick="openModal('modalManual')">
-          <span>+ Ingreso Manual</span>
+          <span>+ Manual</span>
         </button>
-        <button class="btn btn-ghost-white" onclick="openModal('modalFirebase')" title="Sincronización Nube y Respaldo">
-          <span>☁️ Nube / JSON</span>
+        <button class="btn btn-ghost-white" onclick="openModal('modalFirebase')" title="Configurar API Key Firebase">
+          <span>⚙️ Firebase</span>
         </button>
-        <button class="btn btn-ghost-white" onclick="window.print()" title="Imprimir lista">
+        <button class="btn btn-ghost-white" onclick="window.print()" title="Imprimir pase">
           <span>🖨️</span>
         </button>
       </div>
@@ -629,140 +538,89 @@
   </header>
 
   <main class="container">
-    <!-- KPIs -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Reciente Ingreso DP</div>
-        <div class="kpi-val" id="kpiTotal">0</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Protocolo Completo (5/5)</div>
-        <div class="kpi-val" style="color:var(--success);" id="kpiComplete">0</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Pendiente TNK / Qx</div>
-        <div class="kpi-val" style="color:var(--warning);" id="kpiPendingTnk">0</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">En Curso de Capacitación</div>
-        <div class="kpi-val" style="color:var(--primary);" id="kpiCurso">0</div>
-      </div>
-    </section>
-
-    <!-- TABS & SEARCH -->
+    <!-- TOOLBAR -->
     <div class="toolbar">
-      <div class="tabs">
-        <button class="tab-btn active" id="tabBtnChecklist" onclick="switchTab('checklist')">📋 Reciente Ingreso (Checklist)</button>
-        <button class="tab-btn" id="tabBtnAgenda" onclick="switchTab('agenda')">📅 Agenda DP y Cursos</button>
+      <div class="filters">
+        <button class="chip active" onclick="setFilter('all', this)">Todos (<span id="cntAll">0</span>)</button>
+        <button class="chip" onclick="setFilter('pending', this)">Pendientes (<span id="cntPending">0</span>)</button>
+        <button class="chip" onclick="setFilter('no_tnk', this)">Sin TNK (<span id="cntNoTnk">0</span>)</button>
+        <button class="chip" onclick="setFilter('curso', this)">En Curso (<span id="cntCurso">0</span>)</button>
+        <button class="chip" onclick="setFilter('complete', this)">Completos 5/5 (<span id="cntComplete">0</span>)</button>
       </div>
 
       <div class="search-box">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
         </svg>
-        <input type="text" id="searchInput" placeholder="Buscar por nombre, expediente u observaciones..." oninput="renderAll()" />
+        <input type="text" id="searchInput" placeholder="Buscar nombre, expediente, cama o médico..." oninput="renderChecklist()" />
       </div>
     </div>
 
-    <!-- VIEW 1: CHECKLIST RECIENTE INGRESO -->
-    <section id="viewChecklist">
-      <div class="filters">
-        <button class="chip active" data-filter="all" onclick="setFilter('all', this)">Todos</button>
-        <button class="chip" data-filter="pending" onclick="setFilter('pending', this)">Pendientes de completar</button>
-        <button class="chip" data-filter="no_tnk" onclick="setFilter('no_tnk', this)">Sin TNK</button>
-        <button class="chip" data-filter="curso" onclick="setFilter('curso', this)">Con Curso Activo</button>
-        <button class="chip" data-filter="complete" onclick="setFilter('complete', this)">Completos (5/5)</button>
+    <!-- CHECKLIST TABLE -->
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Paciente (Cama · Nombre · Expediente)</th>
+              <th class="center">TNK</th>
+              <th class="center">Hoja Qx</th>
+              <th class="center">Consentimiento</th>
+              <th class="center">DP</th>
+              <th>Curso (Fecha inicio)</th>
+              <th>Observaciones</th>
+              <th class="center no-print">Quitar</th>
+            </tr>
+          </thead>
+          <tbody id="checklistBody"></tbody>
+        </table>
       </div>
-
-      <div class="card">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Paciente (Nombre y Expediente)</th>
-                <th class="center">TNK</th>
-                <th class="center">Hoja Qx</th>
-                <th class="center">Consentimiento</th>
-                <th class="center">DP</th>
-                <th>Curso (Fecha de inicio)</th>
-                <th>Observaciones</th>
-                <th class="center no-print">Acción</th>
-              </tr>
-            </thead>
-            <tbody id="checklistBody"></tbody>
-          </table>
-        </div>
-        <div id="emptyChecklist" class="empty-state" style="display:none;">
-          <p style="font-weight:600; margin-bottom:6px;">No hay pacientes registrados en el programa DP con este filtro.</p>
-          <p style="font-size:13px; margin-top:0;">Usa <strong>"+ Importar NefroCenso"</strong> para seleccionar pacientes hospitalizados o agrega uno manualmente.</p>
-        </div>
+      <div id="emptyChecklist" class="empty-state" style="display:none;">
+        <p style="font-weight:600; margin-bottom:6px;">No hay pacientes en el listado de Diálisis Peritoneal.</p>
+        <p style="font-size:13px; margin-top:0;">Haz clic en <strong>"🏥 Hospitalizados"</strong> arriba a la derecha para seleccionar pacientes actuales de NefroCenso.</p>
       </div>
-    </section>
-
-    <!-- VIEW 2: AGENDA DP -->
-    <section id="viewAgenda" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-        <div style="font-size:13px; color:var(--muted);">
-          Incluye automáticamente las fechas de inicio de curso de capacitación y eventos programados (curaciones, retiro de puntos, PET).
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="openModal('modalEvento')">+ Agendar Cita / Evento DP</button>
-      </div>
-      <div class="agenda-grid" id="agendaList"></div>
-    </section>
+    </div>
   </main>
 
-  <!-- MODAL 1: IMPORTAR DESDE NEFROCENSO -->
-  <div class="modal-backdrop" id="modalCenso">
+  <!-- MODAL 1: HOSPITALIZADOS EN TIEMPO REAL (NEFROCENSO) -->
+  <div class="modal-backdrop" id="modalHosp">
     <div class="modal">
       <div class="modal-header">
-        <h2>🔗 Vincular e Importar desde NefroCenso</h2>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('modalCenso')">✕</button>
+        <h2>🏥 Pacientes Actualmente Hospitalizados (NefroCenso)</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modalHosp')">✕</button>
       </div>
       <div class="modal-body">
-        <div style="background:var(--primary-tint); border:1px solid var(--primary-soft); padding:10px 12px; border-radius:9px; font-size:12.5px; color:#0f3d38;">
-          <strong>1. Sincronización directa con NefroPase / Firebase o pegado rápido:</strong> Puedes cargar los hospitalizados sincronizados en la nube desde tu censo o pegar aquí las filas copiadas de <code>Nefrocenso.xlsx</code> / Google Sheets. Solo se importarán los que selecciones.
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="hospSearchInput" placeholder="Filtrar hospitalizados por cama, nombre, expediente o médico..." oninput="renderHospitalizadosModal()" style="flex:1; min-width:220px; padding:8px 11px; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit;" />
+          <span style="font-size:12px; color:var(--muted);" id="hospSyncInfo">Colección: nefrocenso_hospital</span>
         </div>
 
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" onclick="cargarDesdeNubeCenso()">☁️ Leer Hospitalizados desde Firebase</button>
-          <button class="btn btn-outline btn-sm" onclick="cargarEjemploCenso()">📋 Probar con Ejemplo de Censo</button>
-        </div>
-
-        <label class="field">
-          Pegar filas de NefroCenso (Cama, Nombre, Expediente, Diagnóstico):
-          <textarea id="censoRawInput" rows="4" placeholder="Ejemplo:
-304-A | JUAN PEREZ LOPEZ | 482910-85 | ERC G5 / UREMIA
-312-B | MARIA ELENA TORRES | 910234-72 | LRA SOBRE ERC / INICIO DP"></textarea>
-        </label>
-
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <button class="btn btn-outline btn-sm" onclick="parsearCensoTexto()">🔍 Detectar Pacientes del Texto</button>
-          <span id="censoCountLabel" style="font-size:12px; color:var(--muted);">0 detectados</span>
-        </div>
-
-        <div class="censo-list" id="censoPreviewList">
-          <div style="padding:18px; text-align:center; font-size:12.5px; color:var(--muted);">
-            Pega el texto del censo o carga desde Firebase para elegir quiénes ingresan a Diálisis Peritoneal.
+        <div class="hosp-list" id="hospListContainer">
+          <div style="padding:24px; text-align:center; font-size:13px; color:var(--muted);">
+            Cargando hospitalizados en tiempo real desde NefroCenso...
           </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeModal('modalCenso')">Cancelar</button>
-        <button class="btn btn-primary" onclick="importarSeleccionadosCenso()">Agregar Seleccionados al Programa DP</button>
+        <span style="font-size:12px; color:var(--muted);" id="selectedHospCount">0 seleccionados</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="closeModal('modalHosp')">Cerrar</button>
+          <button class="btn btn-primary" onclick="agregarHospitalizadosSeleccionados()">+ Agregar a NefroDP</button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- MODAL 2: INGRESO MANUAL -->
   <div class="modal-backdrop" id="modalManual">
-    <div class="modal" style="max-width:500px;">
+    <div class="modal" style="max-width:520px;">
       <div class="modal-header">
-        <h2>➕ Nuevo Ingreso a Programa DP</h2>
+        <h2>➕ Ingreso Manual a Programa DP</h2>
         <button class="btn btn-outline btn-sm" onclick="closeModal('modalManual')">✕</button>
       </div>
       <div class="modal-body">
         <label class="field">
-          Nombre Completo del Paciente *
+          Nombre Completo *
           <input type="text" id="manNombre" placeholder="Ej. ROBERTO MARTINEZ SANCHEZ" />
         </label>
         <div class="form-row">
@@ -771,92 +629,68 @@
             <input type="text" id="manExpediente" placeholder="Ej. 519283-80" />
           </label>
           <label class="field">
-            Cama / Ubicación
-            <input type="text" id="manCama" placeholder="Ej. 308-A o Ambulatorio" />
+            Cama
+            <input type="text" id="manCama" placeholder="Ej. 308-A" />
           </label>
         </div>
-        <label class="field">
-          Fecha inicio de curso (opcional)
-          <input type="date" id="manFechaCurso" />
-        </label>
-        <label class="field">
-          Observaciones iniciales
-          <textarea id="manObs" rows="2" placeholder="Tipo de catéter, valoración quirúrgica, pendiente laboratorio..."></textarea>
-        </label>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeModal('modalManual')">Cancelar</button>
-        <button class="btn btn-primary" onclick="guardarIngresoManual()">Guardar Paciente</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 3: NUEVO EVENTO AGENDA -->
-  <div class="modal-backdrop" id="modalEvento">
-    <div class="modal" style="max-width:480px;">
-      <div class="modal-header">
-        <h2>📅 Agendar Seguimiento DP</h2>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('modalEvento')">✕</button>
-      </div>
-      <div class="modal-body">
-        <label class="field">
-          Paciente
-          <select id="evPaciente"></select>
-        </label>
         <div class="form-row">
           <label class="field">
-            Fecha
-            <input type="date" id="evFecha" />
+            Edad
+            <input type="text" id="manEdad" placeholder="Ej. 54" />
           </label>
           <label class="field">
-            Tipo de actividad
-            <select id="evTipo">
-              <option value="Inicio Curso DP">Inicio Curso DP</option>
-              <option value="Curación / Revisión Orificio">Curación / Revisión Orificio</option>
-              <option value="Retiro de Puntos">Retiro de Puntos</option>
-              <option value="Inicio Recambios / DPCA">Inicio Recambios / DPCA</option>
-              <option value="Prueba PET / Kt/V">Prueba PET / Kt/V</option>
-              <option value="Consulta Control DP">Consulta Control DP</option>
+            Sexo
+            <select id="manSexo">
+              <option value="">Seleccionar...</option>
+              <option value="M">Masculino (M)</option>
+              <option value="F">Femenino (F)</option>
             </select>
           </label>
         </div>
         <label class="field">
-          Notas de agenda
-          <textarea id="evNotas" rows="2" placeholder="Indicaciones o turno..."></textarea>
+          Médico Tratante
+          <input type="text" id="manMedico" placeholder="Nombre del médico" />
+        </label>
+        <label class="field">
+          Observaciones iniciales
+          <textarea id="manObs" rows="2" placeholder="Pendientes, valoración quirúrgica..."></textarea>
         </label>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeModal('modalEvento')">Cancelar</button>
-        <button class="btn btn-primary" onclick="guardarEventoAgenda()">Guardar en Agenda</button>
+        <span></span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="closeModal('modalManual')">Cancelar</button>
+          <button class="btn btn-primary" onclick="guardarIngresoManual()">Guardar</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 4: FIREBASE & RESPALDO -->
+  <!-- MODAL 3: CONFIGURACIÓN FIREBASE -->
   <div class="modal-backdrop" id="modalFirebase">
-    <div class="modal" style="max-width:580px;">
+    <div class="modal" style="max-width:540px;">
       <div class="modal-header">
-        <h2>☁️ Conexión Firebase (NefroPase Cloud) y Respaldo</h2>
+        <h2>⚙️ Conexión Firebase (nefropase-cloud)</h2>
         <button class="btn btn-outline btn-sm" onclick="closeModal('modalFirebase')">✕</button>
       </div>
       <div class="modal-body">
         <p style="margin:0; font-size:12.5px; color:var(--muted);">
-          Preconfigurado con tu proyecto <strong>nefropase-cloud</strong> usando colecciones exclusivas (<code>nefropase_dp_pacientes</code> y <code>nefropase_dp_agenda</code>) para no interferir con hemodiálisis. Si actualizas tu <code>apiKey</code> en Firebase Console, pégala aquí y guarda.
+          Pega aquí la <strong>API Key</strong> y datos de tu proyecto <strong>nefropase-cloud</strong> (los mismos de NefroPase) para leer en tiempo real los hospitalizados de <code>nefrocenso_hospital</code> y sincronizar <code>nefropase_dp_pacientes</code>.
         </p>
         <div class="form-row">
           <label class="field">
             API Key
-            <input type="text" id="fbApiKey" />
+            <input type="text" id="fbApiKey" placeholder="AIzaSy..." />
           </label>
           <label class="field">
             Project ID
-            <input type="text" id="fbProjectId" />
+            <input type="text" id="fbProjectId" value="nefropase-cloud" />
           </label>
         </div>
         <div class="form-row">
           <label class="field">
             Auth Domain
-            <input type="text" id="fbAuthDomain" />
+            <input type="text" id="fbAuthDomain" value="nefropase-cloud.firebaseapp.com" />
           </label>
           <label class="field">
             App ID
@@ -864,21 +698,12 @@
           </label>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" onclick="guardarConfigFirebase()">Guardar y Reconectar Firebase</button>
-          <button class="btn btn-outline btn-sm" onclick="subirTodoAFirebase()">⬆️ Forzar Subida Local → Nube</button>
-        </div>
-
-        <hr style="border:none; border-top:1px solid var(--border); width:100%;">
-        <div style="font-size:12.5px; font-weight:600;">Respaldo Rápido Portátil (JSON):</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" onclick="exportarJSON()">⬇️ Descargar Respaldo JSON</button>
-          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-            ⬆️ Importar JSON
-            <input type="file" accept=".json" style="display:none;" onchange="importarJSON(event)" />
-          </label>
+          <button class="btn btn-primary btn-sm" onclick="guardarConfigFirebase()">Guardar y Conectar</button>
+          <button class="btn btn-outline btn-sm" onclick="exportarJSON()">⬇️ Respaldo JSON</button>
         </div>
       </div>
       <div class="modal-footer">
+        <span></span>
         <button class="btn btn-outline" onclick="closeModal('modalFirebase')">Cerrar</button>
       </div>
     </div>
@@ -891,7 +716,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // Configuración por defecto vinculada a nefropase-cloud
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDummyKeyForNefroPaseISSSTE12345678",
       authDomain: "nefropase-cloud.firebaseapp.com",
@@ -899,18 +723,16 @@
       appId: "1:123456789:web:abcdef123456"
     };
 
-    const STORAGE_KEY_PATIENTS = "nefrodp_pacientes_v1";
-    const STORAGE_KEY_AGENDA = "nefrodp_agenda_v1";
+    const STORAGE_KEY_DP = "nefrodp_pacientes_v2";
     const STORAGE_KEY_FB = "nefrodp_fb_config_v1";
 
-    let pacientes = [];
-    let agenda = [];
+    let pacientesDP = [];
+    let hospitalizados = [];
+    let selectedHospIds = new Set();
     let currentFilter = "all";
-    let censoDetectados = [];
     let db = null;
     let firebaseConnected = false;
 
-    // Inicializar fecha actual en encabezado
     function updateDateHeader() {
       const now = new Date();
       const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
@@ -925,23 +747,18 @@
       setTimeout(() => el.classList.remove('show'), 2800);
     }
 
-    // Cargar estado local
-    function loadLocalData() {
+    function loadLocal() {
       try {
-        pacientes = JSON.parse(localStorage.getItem(STORAGE_KEY_PATIENTS)) || [];
-        agenda = JSON.parse(localStorage.getItem(STORAGE_KEY_AGENDA)) || [];
+        pacientesDP = JSON.parse(localStorage.getItem(STORAGE_KEY_DP)) || [];
       } catch (e) {
-        pacientes = [];
-        agenda = [];
+        pacientesDP = [];
       }
     }
 
-    function saveLocalData() {
-      localStorage.setItem(STORAGE_KEY_PATIENTS, JSON.stringify(pacientes));
-      localStorage.setItem(STORAGE_KEY_AGENDA, JSON.stringify(agenda));
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY_DP, JSON.stringify(pacientesDP));
     }
 
-    // Firebase init
     function getFirebaseConfig() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_FB));
@@ -965,7 +782,7 @@
       document.getElementById('fbAppId').value = cfg.appId || "";
 
       if (!cfg.apiKey || cfg.apiKey.includes("DummyKey")) {
-        setSyncStatus('local', 'Modo Local (Configura API Key)');
+        setSyncStatus('local', 'Modo Local (Falta API Key)');
         return;
       }
 
@@ -975,36 +792,53 @@
         }
         db = firebase.firestore();
 
-        // Escucha en tiempo real pacientes DP
-        db.collection("nefropase_dp_pacientes").onSnapshot((snap) => {
+        // 1. Escucha en tiempo real de NefroCenso Hospitalizados (solo actualmente hospitalizados)
+        db.collection("nefrocenso_hospital").onSnapshot((snap) => {
           firebaseConnected = true;
-          setSyncStatus('online', 'Nube Activa (nefropase-cloud)');
-          const cloudList = [];
-          snap.forEach(doc => cloudList.push({ id: doc.id, ...doc.data() }));
-          if (cloudList.length > 0 || pacientes.length === 0) {
-            pacientes = cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            saveLocalData();
-            renderAll();
+          setSyncStatus('online', 'En línea · NefroCenso activo');
+          const list = [];
+          snap.forEach(doc => {
+            const d = doc.data() || {};
+            const nombre = (d.nombre || d.paciente || d.name || "").toString().trim();
+            if (!nombre) return;
+            list.push({
+              docId: doc.id,
+              cama: (d.cama || d.numCama || d.bed || "").toString().trim(),
+              nombre: nombre.toUpperCase(),
+              edad: (d.edad || d.age || "").toString().trim(),
+              sexo: (d.sexo || d.genero || d.sex || "").toString().trim().toUpperCase(),
+              expediente: (d.expediente || d.exp || d.rfc || "").toString().trim(),
+              medico: (d.medico || d.doctor || d.tratante || d.responsable || "").toString().trim(),
+              diagnostico: (d.diagnostico || d.dx || "").toString().trim()
+            });
+          });
+          // Ordenar por cama
+          list.sort((a, b) => a.cama.localeCompare(b.cama, 'es', { numeric: true }));
+          hospitalizados = list;
+          document.getElementById('hospCountBadge').textContent = hospitalizados.length;
+          if (document.getElementById('modalHosp').classList.contains('open')) {
+            renderHospitalizadosModal();
           }
         }, (err) => {
-          console.warn("Firestore listener error:", err);
-          firebaseConnected = false;
-          setSyncStatus('error', 'Local (Error reglas/red)');
+          console.warn("Error leyendo nefrocenso_hospital:", err);
+          setSyncStatus('error', 'Error de permisos Firestore');
         });
 
-        // Escucha en tiempo real agenda DP
-        db.collection("nefropase_dp_agenda").onSnapshot((snap) => {
-          const cloudAgenda = [];
-          snap.forEach(doc => cloudAgenda.push({ id: doc.id, ...doc.data() }));
-          if (cloudAgenda.length > 0 || agenda.length === 0) {
-            agenda = cloudAgenda;
-            saveLocalData();
-            renderAgenda();
-          }
+        // 2. Escucha en tiempo real de pacientes seleccionados en NefroDP
+        db.collection("nefropase_dp_pacientes").onSnapshot((snap) => {
+          firebaseConnected = true;
+          const cloudList = [];
+          snap.forEach(doc => cloudList.push({ id: doc.id, ...doc.data() }));
+          pacientesDP = cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          saveLocal();
+          renderChecklist();
+        }, (err) => {
+          console.warn("Error leyendo nefropase_dp_pacientes:", err);
         });
+
       } catch (e) {
         console.error(e);
-        setSyncStatus('error', 'Modo Local');
+        setSyncStatus('error', 'Error Firebase');
       }
     }
 
@@ -1016,559 +850,337 @@
         appId: document.getElementById('fbAppId').value.trim()
       };
       localStorage.setItem(STORAGE_KEY_FB, JSON.stringify(cfg));
-      showToast("Configuración guardada. Recargando conexión...");
-      setTimeout(() => location.reload(), 600);
+      showToast("Guardado. Conectando con NefroCenso...");
+      setTimeout(() => location.reload(), 500);
     }
 
-    async function syncPatientToCloud(p) {
-      saveLocalData();
+    async function syncPatient(p) {
+      saveLocal();
       if (db && firebaseConnected) {
         try {
           await db.collection("nefropase_dp_pacientes").doc(p.id).set(p, { merge: true });
         } catch (e) {
-          console.warn("Error guardando paciente en nube:", e);
+          console.warn("No se pudo sincronizar en Firestore:", e);
         }
       }
     }
 
-    async function deletePatientFromCloud(id) {
-      saveLocalData();
-      if (db && firebaseConnected) {
-        try {
-          await db.collection("nefropase_dp_pacientes").doc(id).delete();
-        } catch (e) {}
-      }
+    // Modal Hospitalizados (NefroCenso)
+    function abrirHospitalizados() {
+      selectedHospIds.clear();
+      document.getElementById('hospSearchInput').value = "";
+      updateSelectedHospCounter();
+      renderHospitalizadosModal();
+      openModal('modalHosp');
     }
 
-    async function syncAgendaToCloud(ev) {
-      saveLocalData();
-      if (db && firebaseConnected) {
-        try {
-          await db.collection("nefropase_dp_agenda").doc(ev.id).set(ev, { merge: true });
-        } catch (e) {}
-      }
-    }
+    function renderHospitalizadosModal() {
+      const container = document.getElementById('hospListContainer');
+      const q = document.getElementById('hospSearchInput').value.toLowerCase().trim();
 
-    async function subirTodoAFirebase() {
-      if (!db) {
-        showToast("Configura una API Key válida primero.");
+      if (!db || !firebaseConnected) {
+        container.innerHTML = `
+          <div style="padding:24px; text-align:center; font-size:13px; color:var(--muted);">
+            Conecta tu <strong>API Key de Firebase</strong> en el botón <strong>⚙️ Firebase</strong> para ver los pacientes hospitalizados de <code>nefrocenso_hospital</code> en tiempo real.
+          </div>`;
         return;
       }
-      try {
-        for (const p of pacientes) {
-          await db.collection("nefropase_dp_pacientes").doc(p.id).set(p, { merge: true });
-        }
-        for (const ev of agenda) {
-          await db.collection("nefropase_dp_agenda").doc(ev.id).set(ev, { merge: true });
-        }
-        showToast("Datos locales subidos a Firestore.");
-      } catch (e) {
-        showToast("No se pudo subir: verifica tu API Key o reglas de Firestore.");
-      }
-    }
 
-    // Cálculo de progreso checklist
-    function getProgress(p) {
-      let count = 0;
-      if (p.tnk) count++;
-      if (p.hojaQx) count++;
-      if (p.consentimiento) count++;
-      if (p.dp) count++;
-      if (p.cursoActivo) count++;
-      return count;
-    }
-
-    // Render KPIs y Checklist
-    function renderAll() {
-      const q = document.getElementById('searchInput').value.toLowerCase().trim();
-
-      // KPIs
-      document.getElementById('kpiTotal').textContent = pacientes.length;
-      document.getElementById('kpiComplete').textContent = pacientes.filter(p => getProgress(p) === 5).length;
-      document.getElementById('kpiPendingTnk').textContent = pacientes.filter(p => !p.tnk).length;
-      document.getElementById('kpiCurso').textContent = pacientes.filter(p => p.cursoActivo).length;
-
-      // Filtrado
-      const filtered = pacientes.filter(p => {
-        const matchSearch = !q ||
-          (p.nombre || "").toLowerCase().includes(q) ||
-          (p.expediente || "").toLowerCase().includes(q) ||
-          (p.observaciones || "").toLowerCase().includes(q);
-        if (!matchSearch) return false;
-
-        const prog = getProgress(p);
-        if (currentFilter === 'pending') return prog < 5;
-        if (currentFilter === 'no_tnk') return !p.tnk;
-        if (currentFilter === 'curso') return !!p.cursoActivo;
-        if (currentFilter === 'complete') return prog === 5;
-        return true;
-      });
-
-      const tbody = document.getElementById('checklistBody');
-      const emptyBox = document.getElementById('emptyChecklist');
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = "";
-        emptyBox.style.display = "block";
-      } else {
-        emptyBox.style.display = "none";
-        tbody.innerHTML = filtered.map(p => {
-          const prog = getProgress(p);
-          const pct = Math.round((prog / 5) * 100);
-          return `
-            <tr>
-              <td class="patient-cell">
-                <span class="patient-name">${escapeHtml(p.nombre)}</span>
-                <div class="patient-meta">
-                  <span>Exp: <strong>${escapeHtml(p.expediente || 'S/E')}</strong></span>
-                  ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : ''}
-                  <span>• ${prog}/5</span>
-                </div>
-                <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-              </td>
-              <td class="center">
-                <label class="chk-wrap" title="Catéter Tenckhoff (TNK)">
-                  <input type="checkbox" ${p.tnk ? 'checked' : ''} onchange="toggleField('${p.id}', 'tnk', this.checked)" />
-                </label>
-              </td>
-              <td class="center">
-                <label class="chk-wrap" title="Hoja Quirúrgica">
-                  <input type="checkbox" ${p.hojaQx ? 'checked' : ''} onchange="toggleField('${p.id}', 'hojaQx', this.checked)" />
-                </label>
-              </td>
-              <td class="center">
-                <label class="chk-wrap" title="Consentimiento Informado">
-                  <input type="checkbox" ${p.consentimiento ? 'checked' : ''} onchange="toggleField('${p.id}', 'consentimiento', this.checked)" />
-                </label>
-              </td>
-              <td class="center">
-                <label class="chk-wrap" title="Ingreso / Registro Programa DP">
-                  <input type="checkbox" ${p.dp ? 'checked' : ''} onchange="toggleField('${p.id}', 'dp', this.checked)" />
-                </label>
-              </td>
-              <td>
-                <div class="curso-box">
-                  <label class="curso-top">
-                    <input type="checkbox" ${p.cursoActivo ? 'checked' : ''} onchange="toggleField('${p.id}', 'cursoActivo', this.checked)" />
-                    <span>En curso</span>
-                  </label>
-                  <input type="date" class="date-input" value="${p.fechaCurso || ''}" onchange="updateCursoDate('${p.id}', this.value)" />
-                </div>
-              </td>
-              <td>
-                <textarea class="obs-input" placeholder="Agregar observaciones..." onchange="updateObs('${p.id}', this.value)">${escapeHtml(p.observaciones || '')}</textarea>
-              </td>
-              <td class="center no-print">
-                <button class="btn btn-danger-soft btn-sm" onclick="eliminarPaciente('${p.id}')" title="Eliminar del listado">✕</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      renderAgenda();
-    }
-
-    function toggleField(id, field, val) {
-      const p = pacientes.find(x => x.id === id);
-      if (!p) return;
-      p[field] = val;
-      if (field === 'cursoActivo' && val && !p.fechaCurso) {
-        p.fechaCurso = new Date().toISOString().slice(0, 10);
-      }
-      renderAll();
-      syncPatientToCloud(p);
-    }
-
-    function updateCursoDate(id, val) {
-      const p = pacientes.find(x => x.id === id);
-      if (!p) return;
-      p.fechaCurso = val;
-      if (val) p.cursoActivo = true;
-      renderAll();
-      syncPatientToCloud(p);
-    }
-
-    function updateObs(id, val) {
-      const p = pacientes.find(x => x.id === id);
-      if (!p) return;
-      p.observaciones = val;
-      syncPatientToCloud(p);
-    }
-
-    function eliminarPaciente(id) {
-      if (!confirm("¿Quitar este paciente de la lista de reciente ingreso DP?")) return;
-      pacientes = pacientes.filter(x => x.id !== id);
-      renderAll();
-      deletePatientFromCloud(id);
-      showToast("Paciente eliminado.");
-    }
-
-    // Agenda DP
-    function renderAgenda() {
-      const listEl = document.getElementById('agendaList');
-      const q = document.getElementById('searchInput').value.toLowerCase().trim();
-
-      // Combinar fechas de inicio de curso + eventos manuales
-      const combined = [];
-
-      pacientes.forEach(p => {
-        if (p.fechaCurso) {
-          combined.push({
-            id: 'curso_' + p.id,
-            auto: true,
-            fecha: p.fechaCurso,
-            paciente: p.nombre,
-            expediente: p.expediente,
-            tipo: 'Inicio Curso Capacitación DP',
-            notas: p.observaciones || 'Capacitación de paciente / familiar',
-            completado: false
-          });
-        }
-      });
-
-      agenda.forEach(ev => combined.push(ev));
-
-      combined.sort((a, b) => (a.fecha || '9999-99-99').localeCompare(b.fecha || '9999-99-99'));
-
-      const filtered = combined.filter(item =>
+      const filtered = hospitalizados.filter(h =>
         !q ||
-        (item.paciente || '').toLowerCase().includes(q) ||
-        (item.tipo || '').toLowerCase().includes(q) ||
-        (item.notas || '').toLowerCase().includes(q)
+        h.nombre.toLowerCase().includes(q) ||
+        h.cama.toLowerCase().includes(q) ||
+        h.expediente.toLowerCase().includes(q) ||
+        h.medico.toLowerCase().includes(q)
       );
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="card empty-state">No hay cursos o citas programadas todavía.</div>`;
+        container.innerHTML = `<div style="padding:24px; text-align:center; font-size:13px; color:var(--muted);">No se encontraron pacientes hospitalizados con ese filtro.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(item => `
-        <div class="agenda-item ${item.completado ? 'done' : ''}">
-          <div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-              <strong>📅 ${item.fecha || 'Sin fecha'}</strong>
-              <span class="tag">${escapeHtml(item.tipo)}</span>
-            </div>
-            <div style="font-weight:700; font-size:14px;">${escapeHtml(item.paciente)} <span style="font-weight:400; color:var(--muted); font-size:12px;">(${escapeHtml(item.expediente || 'S/E')})</span></div>
-            <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">${escapeHtml(item.notas || '')}</div>
-          </div>
-          ${!item.auto ? `
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-outline btn-sm" onclick="toggleEvento('${item.id}')">${item.completado ? 'Reabrir' : '✓ Listo'}</button>
-              <button class="btn btn-danger-soft btn-sm" onclick="eliminarEvento('${item.id}')">✕</button>
-            </div>
-          ` : '<span style="font-size:11px; color:var(--muted);">Sincronizado desde Checklist</span>'}
-        </div>
-      `).join('');
-    }
-
-    function guardarEventoAgenda() {
-      const pId = document.getElementById('evPaciente').value;
-      const p = pacientes.find(x => x.id === pId);
-      const fecha = document.getElementById('evFecha').value;
-      const tipo = document.getElementById('evTipo').value;
-      const notas = document.getElementById('evNotas').value.trim();
-
-      if (!p || !fecha) {
-        showToast("Selecciona paciente y fecha.");
-        return;
-      }
-
-      const ev = {
-        id: 'ev_' + Date.now(),
-        pacienteId: p.id,
-        paciente: p.nombre,
-        expediente: p.expediente,
-        fecha,
-        tipo,
-        notas,
-        completado: false
-      };
-
-      agenda.push(ev);
-      syncAgendaToCloud(ev);
-      closeModal('modalEvento');
-      renderAgenda();
-      showToast("Cita agregada a Agenda DP.");
-    }
-
-    function toggleEvento(id) {
-      const ev = agenda.find(x => x.id === id);
-      if (!ev) return;
-      ev.completado = !ev.completado;
-      syncAgendaToCloud(ev);
-      renderAgenda();
-    }
-
-    function eliminarEvento(id) {
-      agenda = agenda.filter(x => x.id !== id);
-      saveLocalData();
-      if (db && firebaseConnected) {
-        db.collection("nefropase_dp_agenda").doc(id).delete().catch(()=>{});
-      }
-      renderAgenda();
-    }
-
-    // NefroCenso Parser & Import
-    function cargarEjemploCenso() {
-      document.getElementById('censoRawInput').value =
-`302-A\tCARLOS MENDOZA RUIZ\t394812-78\tERC G5 / URGENCIA DIALITICA
-305-B\tLAURA PATRICIA GOMEZ\t827361-84\tERC G5 / PROTOCOLO TNK
-310-A\tJOSE LUIS HERNANDEZ\t192837-65\tLRA AKIN 3 / HEMODIALISIS
-314-B\tANA SOFIA VAZQUEZ\t657483-90\tERC G5 / INICIO DP`;
-      parsearCensoTexto();
-    }
-
-    async function cargarDesdeNubeCenso() {
-      if (!db) {
-        showToast("Firebase no está conectado; pega el texto del censo abajo.");
-        return;
-      }
-      try {
-        // Intenta leer colección compartida de NefroPase si existe
-        const snap = await db.collection("pacientes").get();
-        const encontrados = [];
-        snap.forEach(doc => {
-          const d = doc.data();
-          if (d && (d.nombre || d.name)) {
-            encontrados.push({
-              cama: d.cama || d.bed || "",
-              nombre: (d.nombre || d.name || "").toUpperCase(),
-              expediente: d.expediente || d.exp || "",
-              dx: d.diagnostico || d.dx || ""
-            });
-          }
-        });
-        if (encontrados.length === 0) {
-          showToast("No se encontraron hospitalizados en la colección 'pacientes'. Pega el censo manualmente.");
-          return;
-        }
-        censoDetectados = encontrados;
-        renderCensoPreview();
-        showToast(`${encontrados.length} pacientes leídos desde Firebase.`);
-      } catch (e) {
-        showToast("Error leyendo NefroCenso de la nube. Usa el cuadro de pegado.");
-      }
-    }
-
-    function parsearCensoTexto() {
-      const raw = document.getElementById('censoRawInput').value.trim();
-      if (!raw) {
-        showToast("Pega primero las filas de NefroCenso.");
-        return;
-      }
-
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const parsed = [];
-
-      for (const line of lines) {
-        if (/^(cama|nombre|externos)/i.test(line)) continue;
-        // Soporta separación por tabulador, barra vertical o múltiples espacios
-        const parts = line.includes('\t')
-          ? line.split('\t').map(s => s.trim())
-          : line.includes('|')
-            ? line.split('|').map(s => s.trim())
-            : line.split(/\s{2,}/).map(s => s.trim());
-
-        let cama = "", nombre = "", expediente = "", dx = "";
-
-        if (parts.length >= 3) {
-          cama = parts[0];
-          nombre = parts[1];
-          expediente = parts[2];
-          dx = parts.slice(3).join(" ");
-        } else if (parts.length === 2) {
-          nombre = parts[0];
-          expediente = parts[1];
-        } else {
-          // Intentar extraer expediente numérico tipo 123456-80
-          const expMatch = line.match(/\b\d{4,10}(?:-\d{1,4})?\b/);
-          expediente = expMatch ? expMatch[0] : "";
-          nombre = line.replace(expediente, "").trim();
-        }
-
-        if (nombre) {
-          parsed.push({
-            cama,
-            nombre: nombre.toUpperCase(),
-            expediente,
-            dx
-          });
-        }
-      }
-
-      censoDetectados = parsed;
-      renderCensoPreview();
-    }
-
-    function renderCensoPreview() {
-      const box = document.getElementById('censoPreviewList');
-      document.getElementById('censoCountLabel').textContent = `${censoDetectados.length} detectados`;
-
-      if (censoDetectados.length === 0) {
-        box.innerHTML = `<div style="padding:16px; text-align:center; font-size:12.5px; color:var(--muted);">No se detectaron filas válidas.</div>`;
-        return;
-      }
-
-      box.innerHTML = censoDetectados.map((item, idx) => {
-        const already = pacientes.some(p =>
-          (item.expediente && p.expediente === item.expediente) ||
-          p.nombre.toLowerCase() === item.nombre.toLowerCase()
+      container.innerHTML = filtered.map(h => {
+        const yaEnDP = pacientesDP.some(p =>
+          (h.expediente && p.expediente === h.expediente) ||
+          p.nombre.toLowerCase() === h.nombre.toLowerCase()
         );
+        const checked = selectedHospIds.has(h.docId);
+        const demografia = [
+          h.edad ? `${h.edad} años` : '',
+          h.sexo ? h.sexo : ''
+        ].filter(Boolean).join(' · ');
+
         return `
-          <label class="censo-row ${already ? 'registered' : ''}">
+          <div class="hosp-row ${yaEnDP ? 'registered' : ''}" onclick="${yaEnDP ? '' : `toggleHospSelect('${h.docId}')`}">
             <div style="display:flex; align-items:center; gap:10px;">
-              <input type="checkbox" class="censo-chk" data-idx="${idx}" ${already ? 'disabled' : ''} />
+              <input type="checkbox" ${checked ? 'checked' : ''} ${yaEnDP ? 'disabled' : ''} onclick="event.stopPropagation(); toggleHospSelect('${h.docId}')" style="width:18px; height:18px; accent-color:var(--primary);" />
               <div>
-                <div style="font-weight:700; font-size:13px;">
-                  ${item.cama ? `<span class="badge-bed">${escapeHtml(item.cama)}</span> ` : ''}
-                  ${escapeHtml(item.nombre)}
+                <div style="font-weight:700; font-size:13.5px;">
+                  ${h.cama ? `<span class="badge-bed">Cama ${escapeHtml(h.cama)}</span> ` : ''}
+                  ${escapeHtml(h.nombre)}
                 </div>
-                <div style="font-size:12px; color:var(--muted);">
-                  Exp: ${escapeHtml(item.expediente || 'S/E')} ${item.dx ? '• ' + escapeHtml(item.dx) : ''}
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+                  Exp: <strong>${escapeHtml(h.expediente || 'S/E')}</strong>
+                  ${demografia ? ` · ${escapeHtml(demografia)}` : ''}
+                  ${h.medico ? ` · Med: <strong>${escapeHtml(h.medico)}</strong>` : ''}
                 </div>
               </div>
             </div>
-            ${already ? '<span class="tag">Ya en DP</span>' : ''}
-          </label>
+            ${yaEnDP ? '<span class="tag">Ya en NefroDP</span>' : ''}
+          </div>
         `;
       }).join('');
     }
 
-    function importarSeleccionadosCenso() {
-      const checks = Array.from(document.querySelectorAll('.censo-chk:checked'));
-      if (checks.length === 0) {
-        showToast("Selecciona al menos un paciente para ingresar a DP.");
+    function toggleHospSelect(docId) {
+      if (selectedHospIds.has(docId)) selectedHospIds.delete(docId);
+      else selectedHospIds.add(docId);
+      updateSelectedHospCounter();
+      renderHospitalizadosModal();
+    }
+
+    function updateSelectedHospCounter() {
+      document.getElementById('selectedHospCount').textContent = `${selectedHospIds.size} seleccionado(s)`;
+    }
+
+    async function agregarHospitalizadosSeleccionados() {
+      if (selectedHospIds.size === 0) {
+        showToast("Selecciona al menos un paciente hospitalizado.");
         return;
       }
 
-      let added = 0;
-      checks.forEach(chk => {
-        const item = censoDetectados[Number(chk.dataset.idx)];
-        if (!item) return;
+      let count = 0;
+      for (const docId of selectedHospIds) {
+        const h = hospitalizados.find(x => x.docId === docId);
+        if (!h) continue;
         const nuevo = {
           id: 'dp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          nombre: item.nombre,
-          expediente: item.expediente,
-          cama: item.cama,
+          cama: h.cama,
+          nombre: h.nombre,
+          edad: h.edad,
+          sexo: h.sexo,
+          expediente: h.expediente,
+          medico: h.medico,
           tnk: false,
           hojaQx: false,
           consentimiento: false,
           dp: false,
           cursoActivo: false,
           fechaCurso: "",
-          observaciones: item.dx || "",
+          observaciones: "",
           createdAt: Date.now()
         };
-        pacientes.unshift(nuevo);
-        syncPatientToCloud(nuevo);
-        added++;
-      });
+        pacientesDP.unshift(nuevo);
+        await syncPatient(nuevo);
+        count++;
+      }
 
-      renderAll();
-      closeModal('modalCenso');
-      showToast(`${added} paciente(s) ingresados al programa DP.`);
+      renderChecklist();
+      closeModal('modalHosp');
+      showToast(`${count} paciente(s) agregados a NefroDP.`);
     }
 
-    // Ingreso Manual
-    function guardarIngresoManual() {
+    // Checklist principal
+    function isComplete(p) {
+      return !!(p.tnk && p.hojaQx && p.consentimiento && p.dp && p.cursoActivo);
+    }
+
+    function renderChecklist() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      // Contadores
+      document.getElementById('cntAll').textContent = pacientesDP.length;
+      document.getElementById('cntPending').textContent = pacientesDP.filter(p => !isComplete(p)).length;
+      document.getElementById('cntNoTnk').textContent = pacientesDP.filter(p => !p.tnk).length;
+      document.getElementById('cntCurso').textContent = pacientesDP.filter(p => !!p.cursoActivo).length;
+      document.getElementById('cntComplete').textContent = pacientesDP.filter(p => isComplete(p)).length;
+
+      const filtered = pacientesDP.filter(p => {
+        const matchText = !q ||
+          (p.nombre || '').toLowerCase().includes(q) ||
+          (p.expediente || '').toLowerCase().includes(q) ||
+          (p.cama || '').toLowerCase().includes(q) ||
+          (p.medico || '').toLowerCase().includes(q) ||
+          (p.observaciones || '').toLowerCase().includes(q);
+        if (!matchText) return false;
+
+        if (currentFilter === 'pending') return !isComplete(p);
+        if (currentFilter === 'no_tnk') return !p.tnk;
+        if (currentFilter === 'curso') return !!p.cursoActivo;
+        if (currentFilter === 'complete') return isComplete(p);
+        return true;
+      });
+
+      const tbody = document.getElementById('checklistBody');
+      const empty = document.getElementById('emptyChecklist');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+
+      empty.style.display = "none";
+      tbody.innerHTML = filtered.map(p => {
+        const demo = [
+          p.edad ? `${escapeHtml(p.edad)}a` : '',
+          p.sexo ? escapeHtml(p.sexo) : ''
+        ].filter(Boolean).join('/');
+
+        return `
+          <tr>
+            <td class="patient-cell">
+              <span class="patient-name">
+                ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span> ` : ''}
+                ${escapeHtml(p.nombre)}
+              </span>
+              <div class="patient-meta">
+                <span>Exp: <strong>${escapeHtml(p.expediente || 'S/E')}</strong></span>
+                ${demo ? `<span>· ${demo}</span>` : ''}
+                ${p.medico ? `<span class="badge-doc">Dr(a). ${escapeHtml(p.medico)}</span>` : ''}
+              </div>
+            </td>
+            <td class="center">
+              <label class="chk-wrap">
+                <input type="checkbox" ${p.tnk ? 'checked' : ''} onchange="toggleCheck('${p.id}', 'tnk', this.checked)" />
+              </label>
+            </td>
+            <td class="center">
+              <label class="chk-wrap">
+                <input type="checkbox" ${p.hojaQx ? 'checked' : ''} onchange="toggleCheck('${p.id}', 'hojaQx', this.checked)" />
+              </label>
+            </td>
+            <td class="center">
+              <label class="chk-wrap">
+                <input type="checkbox" ${p.consentimiento ? 'checked' : ''} onchange="toggleCheck('${p.id}', 'consentimiento', this.checked)" />
+              </label>
+            </td>
+            <td class="center">
+              <label class="chk-wrap">
+                <input type="checkbox" ${p.dp ? 'checked' : ''} onchange="toggleCheck('${p.id}', 'dp', this.checked)" />
+              </label>
+            </td>
+            <td>
+              <div class="curso-box">
+                <label class="curso-top">
+                  <input type="checkbox" ${p.cursoActivo ? 'checked' : ''} onchange="toggleCheck('${p.id}', 'cursoActivo', this.checked)" />
+                  <span>En curso</span>
+                </label>
+                <input type="date" class="date-input" value="${p.fechaCurso || ''}" onchange="updateDate('${p.id}', this.value)" />
+              </div>
+            </td>
+            <td>
+              <textarea class="obs-input" placeholder="Observaciones..." onchange="updateObs('${p.id}', this.value)">${escapeHtml(p.observaciones || '')}</textarea>
+            </td>
+            <td class="center no-print">
+              <button class="btn btn-danger-soft btn-sm" onclick="removePatient('${p.id}')" title="Quitar de NefroDP">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleCheck(id, field, val) {
+      const p = pacientesDP.find(x => x.id === id);
+      if (!p) return;
+      p[field] = val;
+      if (field === 'cursoActivo' && val && !p.fechaCurso) {
+        p.fechaCurso = new Date().toISOString().slice(0, 10);
+      }
+      renderChecklist();
+      syncPatient(p);
+    }
+
+    function updateDate(id, val) {
+      const p = pacientesDP.find(x => x.id === id);
+      if (!p) return;
+      p.fechaCurso = val;
+      if (val) p.cursoActivo = true;
+      renderChecklist();
+      syncPatient(p);
+    }
+
+    function updateObs(id, val) {
+      const p = pacientesDP.find(x => x.id === id);
+      if (!p) return;
+      p.observaciones = val;
+      syncPatient(p);
+    }
+
+    async function removePatient(id) {
+      if (!confirm("¿Eliminar este paciente de NefroDP?")) return;
+      pacientesDP = pacientesDP.filter(x => x.id !== id);
+      saveLocal();
+      renderChecklist();
+      if (db && firebaseConnected) {
+        try {
+          await db.collection("nefropase_dp_pacientes").doc(id).delete();
+        } catch (e) {}
+      }
+      showToast("Paciente eliminado.");
+    }
+
+    // Ingreso manual
+    async function guardarIngresoManual() {
       const nombre = document.getElementById('manNombre').value.trim().toUpperCase();
       const expediente = document.getElementById('manExpediente').value.trim();
       const cama = document.getElementById('manCama').value.trim();
-      const fechaCurso = document.getElementById('manFechaCurso').value;
-      const obs = document.getElementById('manObs').value.trim();
+      const edad = document.getElementById('manEdad').value.trim();
+      const sexo = document.getElementById('manSexo').value;
+      const medico = document.getElementById('manMedico').value.trim();
+      const observaciones = document.getElementById('manObs').value.trim();
 
       if (!nombre) {
-        showToast("El nombre del paciente es obligatorio.");
+        showToast("Escribe el nombre del paciente.");
         return;
       }
 
       const nuevo = {
         id: 'dp_' + Date.now(),
-        nombre,
-        expediente,
         cama,
+        nombre,
+        edad,
+        sexo,
+        expediente,
+        medico,
         tnk: false,
         hojaQx: false,
         consentimiento: false,
         dp: false,
-        cursoActivo: !!fechaCurso,
-        fechaCurso,
-        observaciones: obs,
+        cursoActivo: false,
+        fechaCurso: "",
+        observaciones,
         createdAt: Date.now()
       };
 
-      pacientes.unshift(nuevo);
-      syncPatientToCloud(nuevo);
-      renderAll();
+      pacientesDP.unshift(nuevo);
+      await syncPatient(nuevo);
+      renderChecklist();
 
-      document.getElementById('manNombre').value = "";
-      document.getElementById('manExpediente').value = "";
-      document.getElementById('manCama').value = "";
-      document.getElementById('manFechaCurso').value = "";
-      document.getElementById('manObs').value = "";
+      ['manNombre', 'manExpediente', 'manCama', 'manEdad', 'manMedico', 'manObs'].forEach(i => document.getElementById(i).value = "");
+      document.getElementById('manSexo').value = "";
       closeModal('modalManual');
-      showToast("Paciente registrado en programa DP.");
-    }
-
-    // Respaldo JSON
-    function exportarJSON() {
-      const payload = { exportedAt: new Date().toISOString(), pacientes, agenda };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `NefroDP_respaldo_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importarJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (Array.isArray(data.pacientes)) pacientes = data.pacientes;
-          if (Array.isArray(data.agenda)) agenda = data.agenda;
-          saveLocalData();
-          renderAll();
-          showToast("Respaldo JSON restaurado correctamente.");
-        } catch (err) {
-          showToast("Archivo JSON inválido.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // UI Helpers
-    function switchTab(tab) {
-      document.getElementById('viewChecklist').style.display = tab === 'checklist' ? 'block' : 'none';
-      document.getElementById('viewAgenda').style.display = tab === 'agenda' ? 'block' : 'none';
-      document.getElementById('tabBtnChecklist').classList.toggle('active', tab === 'checklist');
-      document.getElementById('tabBtnAgenda').classList.toggle('active', tab === 'agenda');
+      showToast("Paciente agregado.");
     }
 
     function setFilter(f, btn) {
       currentFilter = f;
       document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
       btn.classList.add('active');
-      renderAll();
+      renderChecklist();
     }
 
-    function openModal(id) {
-      if (id === 'modalEvento') {
-        const sel = document.getElementById('evPaciente');
-        sel.innerHTML = pacientes.map(p => `<option value="${p.id}">${escapeHtml(p.nombre)} (${escapeHtml(p.expediente || 'S/E')})</option>`).join('');
-        document.getElementById('evFecha').value = new Date().toISOString().slice(0, 10);
-      }
-      document.getElementById(id).classList.add('open');
-    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
+    function exportarJSON() {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), pacientesDP }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `NefroDP_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function escapeHtml(str) {
@@ -1579,10 +1191,9 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Boot
     updateDateHeader();
-    loadLocalData();
-    renderAll();
+    loadLocal();
+    renderChecklist();
     initFirebase();
   </script>
 </body>
