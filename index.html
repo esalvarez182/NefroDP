@@ -794,26 +794,28 @@
     }
 
     /* ========================================================================
-       EXACT REPLICA OF Laboratorios.pdf & Radiologia.pdf (2 COPIES PER PAGE)
+       PROPORTIONS MATCHED TO Laboratorios.pdf & Radiologia.pdf (LETTER PORTRAIT)
        ======================================================================== */
     .issste-sheet-wrapper {
       width: 100%;
-      max-width: 740px;
+      max-width: 730px;
       margin: 0 auto;
       background: #fff;
       color: #000;
       font-family: Arial, Helvetica, sans-serif;
     }
 
-    /* --- 1. LABORATORIOS: FR-HRP-LB-19 v4 01/07/2022 COPIA CONTROLADA --- */
+    /* 1. LABORATORIOS FR-HRP-LB-19 v4 (2 tantos exactos en media carta cada uno) */
     .fr-lab-block {
       width: 100%;
-      margin-bottom: 10px;
+      box-sizing: border-box;
+      padding: 4px 8px 6px 8px;
+      margin-bottom: 14px;
       page-break-inside: avoid;
     }
     .fr-lab-banner img {
       width: 100%;
-      height: 15px;
+      height: 13px;
       object-fit: fill;
       display: block;
       margin-bottom: 3px;
@@ -822,7 +824,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
     .fr-lab-brand {
       display: flex;
@@ -830,7 +832,7 @@
       gap: 6px;
     }
     .fr-lab-brand img {
-      height: 44px;
+      height: 46px;
       width: auto;
     }
     .fr-lab-inst {
@@ -845,17 +847,16 @@
       flex: 1;
     }
     .fr-lab-right-logo img {
-      height: 28px;
+      height: 26px;
       width: auto;
     }
 
-    /* Subheader row: DELEGACIÓN PUEBLA | HOSPITAL REGIONAL PUEBLA | CLAVE DE LA UNIDAD 02118 | DIA MES AÑO */
     .fr-lab-subrow {
       display: grid;
       grid-template-columns: 3.1fr 3.3fr 1.8fr 2.4fr;
       align-items: end;
       gap: 6px;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
     .fr-lab-deleg {
       font-size: 11px;
@@ -871,7 +872,7 @@
       padding-bottom: 1px;
     }
     .fr-lab-unidad {
-      border: 1px solid #000;
+      border: 1.2px solid #000;
       text-align: center;
     }
     .fr-lab-unidad-lbl {
@@ -889,7 +890,7 @@
       display: block;
     }
     .fr-lab-date {
-      border: 1px solid #000;
+      border: 1.2px solid #000;
       text-align: center;
     }
     .fr-lab-date-lbls {
@@ -902,9 +903,9 @@
     .fr-lab-date-vals {
       display: grid;
       grid-template-columns: 1fr 1fr 1.3fr;
-      font-size: 10px;
+      font-size: 9.8px;
       font-weight: 700;
-      height: 16px;
+      height: 15px;
       align-items: center;
     }
     .fr-lab-date-lbls span:not(:last-child),
@@ -912,7 +913,6 @@
       border-right: 1px solid #000;
     }
 
-    /* Patient grid: PACIENTE (APELLIDOS (S) / NOMBRE (S)) | NUMERO DE EXPEDIENTE | SEXO | EDAD */
     .fr-lab-pgrid {
       display: grid;
       grid-template-columns: 5.6fr 2.9fr 1fr 1.1fr;
@@ -920,8 +920,8 @@
       margin-bottom: 4px;
     }
     .fr-lab-box {
-      border: 1px solid #000;
-      padding: 2px 4px;
+      border: 1.2px solid #000;
+      padding: 2px 5px;
     }
     .fr-lab-micro {
       font-size: 5.8px;
@@ -932,11 +932,11 @@
     .fr-lab-names {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 8px;
       margin-top: 2px;
     }
     .fr-lab-name-txt {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       border-bottom: 1px solid #000;
       min-height: 13px;
@@ -950,28 +950,26 @@
       margin-top: 1px;
     }
     .fr-lab-center-val {
-      font-size: 10px;
+      font-size: 9.8px;
       font-weight: 700;
       text-align: center;
       margin-top: 4px;
       min-height: 14px;
     }
 
-    /* ANÁLISIS SOLICITADO with 3 ruled lines inside */
     .fr-lab-analisis {
-      border: 1px solid #000;
-      padding: 3px 6px 4px 6px;
+      border: 1.2px solid #000;
+      padding: 3px 6px 5px 6px;
       margin-bottom: 4px;
-      position: relative;
     }
     .fr-lab-analisis-hdr {
-      font-size: 8.5px;
+      font-size: 8.8px;
       font-weight: 800;
       margin-bottom: 2px;
     }
     .fr-lab-analisis-lines {
       min-height: 48px;
-      font-size: 9.8px;
+      font-size: 9.2px;
       font-weight: 700;
       line-height: 16px;
       background-image: repeating-linear-gradient(
@@ -983,7 +981,6 @@
       );
     }
 
-    /* DIAGNÓSTICO PRESUNTIVO | SERVICIO | CAMA */
     .fr-lab-dxgrid {
       display: grid;
       grid-template-columns: 6.2fr 3.2fr 1.2fr;
@@ -991,14 +988,13 @@
       margin-bottom: 4px;
     }
     .fr-lab-dxval {
-      font-size: 9.8px;
+      font-size: 9.5px;
       font-weight: 700;
-      margin-top: 3px;
+      margin-top: 2px;
       min-height: 13px;
       text-transform: uppercase;
     }
 
-    /* Bottom row: CLAVE / MEDICO / FIRMA + Consentimiento */
     .fr-lab-botgrid {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
@@ -1006,7 +1002,7 @@
       margin-bottom: 3px;
     }
     .fr-lab-med {
-      border: 1px solid #000;
+      border: 1.2px solid #000;
       padding: 3px 5px;
       display: flex;
       flex-direction: column;
@@ -1018,7 +1014,7 @@
       grid-template-columns: 1fr 2.2fr 1.3fr;
       gap: 4px;
       text-align: center;
-      font-size: 8.5px;
+      font-size: 8.2px;
       font-weight: 700;
       margin-bottom: 2px;
     }
@@ -1033,9 +1029,9 @@
       padding-top: 1px;
     }
     .fr-lab-consent {
-      border: 1px solid #000;
+      border: 1.2px solid #000;
       padding: 3px 6px;
-      font-size: 5.8px;
+      font-size: 5.7px;
       line-height: 1.18;
       display: flex;
       flex-direction: column;
@@ -1044,15 +1040,14 @@
     .fr-lab-psign {
       border-top: 1px solid #000;
       text-align: center;
-      font-size: 5.8px;
+      font-size: 5.7px;
       font-weight: 700;
       padding-top: 1px;
       margin-top: 12px;
     }
 
-    /* MENSAJE: NUESTRO COMPROMISO: " SERVICIOS CON CALIDAD " */
     .fr-lab-msg {
-      border: 1px solid #000;
+      border: 1.2px solid #000;
       padding: 2px 8px;
       display: flex;
       align-items: center;
@@ -1071,27 +1066,28 @@
       margin-top: 1px;
     }
 
-    /* --- 2. RADIOLOGÍA: SOLICITUD DE ESTUDIO RADIOLÓGICO (2 tantos idénticos) --- */
+    /* 2. RADIOLOGÍA: SOLICITUD DE ESTUDIO RADIOLÓGICO (2 tantos en hoja) */
     .fr-rad-block {
       width: 100%;
-      padding: 6px 8px 10px 8px;
-      margin-bottom: 10px;
+      box-sizing: border-box;
+      padding: 8px 10px 14px 10px;
+      margin-bottom: 14px;
       border-bottom: 1.5px solid #000;
       page-break-inside: avoid;
       position: relative;
     }
     .fr-rad-block:last-child {
+      border-bottom: none;
       margin-bottom: 0;
     }
     .fr-rad-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 4px;
+      gap: 8px;
     }
     .fr-rad-top img {
-      height: 52px;
+      height: 54px;
       width: auto;
     }
     .fr-rad-titles {
@@ -1106,35 +1102,35 @@
     .fr-rad-sub {
       font-size: 9.5px;
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 3px;
     }
     .fr-rad-title {
       font-size: 11.5px;
       font-weight: 800;
-      margin-top: 3px;
+      margin-top: 4px;
     }
     .fr-rad-stamp-box {
-      width: 165px;
-      height: 68px;
-      border: 1px solid #000;
+      width: 172px;
+      height: 76px;
+      border: 1.2px solid #000;
       flex-shrink: 0;
     }
     .fr-rad-fields {
-      margin-top: -26px;
-      padding-right: 175px;
+      margin-top: -28px;
+      padding-right: 184px;
     }
     .fr-rad-row {
       display: flex;
       align-items: baseline;
       gap: 6px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       font-size: 10.5px;
     }
     .fr-rad-row-full {
       display: flex;
       align-items: baseline;
-      gap: 8px;
-      margin-bottom: 5px;
+      gap: 10px;
+      margin-bottom: 6px;
       font-size: 10.5px;
     }
     .fr-rad-f {
@@ -1158,23 +1154,23 @@
       display: flex;
       align-items: baseline;
       gap: 4px;
-      margin-top: 6px;
-      margin-bottom: 5px;
+      margin-top: 8px;
+      margin-bottom: 6px;
       font-size: 10.5px;
     }
     .fr-rad-dx-lines {
       font-size: 10.5px;
       font-weight: 700;
-      line-height: 16px;
-      min-height: 32px;
+      line-height: 17px;
+      min-height: 34px;
       background-image: repeating-linear-gradient(
         to bottom,
         transparent 0px,
-        transparent 15px,
-        #000 15px,
-        #000 16px
+        transparent 16px,
+        #000 16px,
+        #000 17px
       );
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .fr-rad-bottom {
       display: flex;
@@ -1184,7 +1180,7 @@
     }
     .fr-rad-sign {
       text-align: center;
-      min-width: 210px;
+      min-width: 220px;
     }
     .fr-rad-sign-name {
       font-weight: 700;
@@ -1198,7 +1194,7 @@
     }
 
     /* ========================================================================
-       EXACT REPLICA OF FR-HRP-DP-09 (HOJA 1 DE 2 Y HOJA 2 DE 2)
+       FR-HRP-DP-09 (HOJA 1 DE 2 Y HOJA 2 DE 2)
        ======================================================================== */
     .dp09-page {
       width: 100%;
@@ -1510,7 +1506,10 @@
         <div class="profile-section">
           <div class="profile-section-head">
             <h3>🦠 Historial de Peritonitis e Infecciones de Sitio de Salida (ISS)</h3>
-            <button type="button" class="btn btn-primary btn-sm" onclick="toggleFormInfeccion()">+ Registrar Episodio</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-lab btn-sm" onclick="abrirFormatoDp09()">📋 Imprimir Formato DP-09</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="toggleFormInfeccion()">+ Registrar Episodio</button>
+            </div>
           </div>
 
           <!-- Formulario nuevo episodio -->
@@ -2143,12 +2142,11 @@
             <button type="button" class="study-btn" data-study="Biometría hemática completa" onclick="toggleStudy(this)">Biometría hemática</button>
             <button type="button" class="study-btn" data-study="Química sanguínea (Glucosa, Urea, Creatinina, Ácido úrico)" onclick="toggleStudy(this)">Química sanguínea</button>
             <button type="button" class="study-btn" data-study="Electrolitos séricos (Na, K, Cl, Ca, P, Mg)" onclick="toggleStudy(this)">Electrolitos séricos</button>
-            <button type="button" class="study-btn" data-study="Gasometría venosa" onclick="toggleStudy(this)">Gasometría venosa</button>
             <button type="button" class="study-btn" data-study="Albúmina sérica / Proteínas totales" onclick="toggleStudy(this)">Albúmina / Proteínas</button>
             <button type="button" class="study-btn" data-study="Perfil de hierro y ferritina" onclick="toggleStudy(this)">Hierro / Ferritina</button>
             <button type="button" class="study-btn" data-study="PTH intacta y Vitamina D" onclick="toggleStudy(this)">PTH / Vitamina D</button>
             <button type="button" class="study-btn" data-study="Examen general de orina (EGO)" onclick="toggleStudy(this)">EGO</button>
-            <button type="button" class="study-btn" data-study="Citoquímico y cultivo de líquido peritoneal" onclick="toggleStudy(this)">Líquido peritoneal</button>
+            <button type="button" class="study-btn" data-study="Citoquímico de líquido de diálisis peritoneal" onclick="toggleStudy(this)">Citoquímico de líquido de diálisis peritoneal</button>
           </div>
 
           <div class="lab-section-title">Paneles con Desglose (Igual a NefroPase)</div>
@@ -3263,6 +3261,20 @@
       const tipo = document.getElementById('solFormato').value;
       document.getElementById('seccionLaboratorio').style.display = tipo === 'lab' ? 'block' : 'none';
       document.getElementById('seccionRadiologia').style.display = tipo === 'rad' ? 'block' : 'none';
+      // Filtrar del textarea cualquier estudio que pertenezca al otro formato
+      const labSet = new Set(Array.from(document.querySelectorAll('#seccionLaboratorio .study-btn[data-study]')).map(b => b.dataset.study));
+      const radSet = new Set(Array.from(document.querySelectorAll('#seccionRadiologia .study-btn[data-study]')).map(b => b.dataset.study));
+      const allowedSet = tipo === 'lab' ? labSet : radSet;
+      const forbiddenSet = tipo === 'lab' ? radSet : labSet;
+      for (const s of Array.from(selectedStudies)) {
+        if (forbiddenSet.has(s) && !allowedSet.has(s)) {
+          selectedStudies.delete(s);
+        }
+      }
+      document.querySelectorAll('.study-btn[data-study]').forEach(b => {
+        b.classList.toggle('active', selectedStudies.has(b.dataset.study));
+      });
+      syncStudiesTextarea();
     }
 
     function toggleSubpanel(panelId, btn) {
@@ -3660,8 +3672,20 @@
     function abrirFormatoDp09(epId) {
       const p = pacientesDP.find(x => x.id === activeProfileId);
       if (!p) return;
-      const ep = (p.infecciones || []).find(i => i.id === epId);
-      if (!ep) return;
+      if (!Array.isArray(p.infecciones)) p.infecciones = [];
+      let ep = epId ? p.infecciones.find(i => i.id === epId) : p.infecciones[0];
+      if (!ep) {
+        ep = {
+          id: 'inf_' + Date.now(),
+          tipo: 'Peritonitis',
+          fecha: getTodayISO(),
+          citoquimicos: [],
+          microorganismo: '',
+          tratamiento: '',
+          resolucion: 'En tratamiento activo'
+        };
+        p.infecciones.unshift(ep);
+      }
 
       activeDp09EpisodeId = epId;
       const d = ep.dp09 || {};
