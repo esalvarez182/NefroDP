@@ -2244,13 +2244,13 @@
           </label>
           <label class="field">
             Project ID
-            <input type="text" id="fbProjectId" value="nefropase-cloud" />
+            <input type="text" id="fbProjectId" value="hemodialisis-app-16c51" />
           </label>
         </div>
         <div class="form-row">
           <label class="field">
             Auth Domain
-            <input type="text" id="fbAuthDomain" value="nefropase-cloud.firebaseapp.com" />
+            <input type="text" id="fbAuthDomain" value="hemodialisis-app-16c51.firebaseapp.com" />
           </label>
           <label class="field">
             App ID
@@ -2294,8 +2294,8 @@
     // =========================================================================
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyCRVrRtLKaeBz3xGX7jAc0YUdpsMHHRDrU",
-      authDomain: "nefropase-cloud.firebaseapp.com",
-      projectId: "nefropase-cloud",
+      authDomain: "hemodialisis-app-16c51.firebaseapp.com",
+      projectId: "hemodialisis-app-16c51",
       appId: "1:326169297387:web:dc317ed73b6ca4e76159ae"
     };
 
@@ -2500,11 +2500,15 @@
           firebase.initializeApp(cfg);
         }
         db = firebase.firestore();
+        db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
+          console.warn("Persistencia offline Firestore:", err && err.code ? err.code : err);
+        });
 
         // 1. Escucha en tiempo real de NefroCenso Hospitalizados
         db.collection("nefrocenso_hospital").onSnapshot((snap) => {
           firebaseConnected = true;
-          setSyncStatus('online', 'En línea · NefroCenso activo');
+          const isOffline = snap.metadata && snap.metadata.fromCache;
+          setSyncStatus(isOffline ? 'local' : 'online', isOffline ? 'Caché offline · NefroCenso' : 'En línea · NefroCenso activo');
           const list = [];
           snap.forEach(doc => {
             const d = doc.data() || {};
@@ -2534,6 +2538,8 @@
         let initialMergeDone = false;
         db.collection("nefropase_dp_pacientes").onSnapshot(async (snap) => {
           firebaseConnected = true;
+          const isOffline = snap.metadata && snap.metadata.fromCache;
+          setSyncStatus(isOffline ? 'local' : 'online', isOffline ? 'Caché offline · Sincronizado' : 'En línea · Tiempo real');
           const cloudMap = new Map();
           snap.forEach(doc => cloudMap.set(doc.id, { id: doc.id, ...doc.data() }));
 
