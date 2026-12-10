@@ -794,37 +794,38 @@
     }
 
     /* ========================================================================
-       PROPORTIONS MATCHED TO Laboratorios.pdf & Radiologia.pdf (LETTER PORTRAIT)
+       PROPORTIONS MATCHED TO Laboratorios.pdf & Radiologia.pdf (FULL LETTER SHEET)
        ======================================================================== */
     .issste-sheet-wrapper {
       width: 100%;
-      max-width: 730px;
+      max-width: 740px;
+      height: 258mm;
       margin: 0 auto;
       background: #fff;
       color: #000;
       font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
     }
 
-    /* 1. LABORATORIOS FR-HRP-LB-19 v4 (2 tantos exactos en media carta cada uno) */
+    /* 1. LABORATORIOS FR-HRP-LB-19 v4 (2 tantos cubriendo la hoja completa) */
     .fr-lab-block {
       width: 100%;
+      height: 126mm;
       box-sizing: border-box;
-      padding: 4px 8px 6px 8px;
-      margin-bottom: 14px;
+      padding: 2mm 4mm;
       page-break-inside: avoid;
-    }
-    .fr-lab-banner img {
-      width: 100%;
-      height: 13px;
-      object-fit: fill;
-      display: block;
-      margin-bottom: 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
     .fr-lab-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 3px;
+      gap: 10px;
     }
     .fr-lab-brand {
       display: flex;
@@ -832,58 +833,66 @@
       gap: 6px;
     }
     .fr-lab-brand img {
-      height: 46px;
+      height: 52px;
       width: auto;
     }
     .fr-lab-inst {
-      font-size: 8.5px;
+      font-size: 9px;
       font-weight: 700;
       line-height: 1.15;
     }
     .fr-lab-title {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 800;
       text-align: center;
+      border: 1.5px solid #000;
+      padding: 6px 12px;
       flex: 1;
+      max-width: 340px;
     }
-    .fr-lab-right-logo img {
-      height: 26px;
-      width: auto;
+    .fr-lab-right-logo {
+      width: 48px;
     }
 
     .fr-lab-subrow {
       display: grid;
-      grid-template-columns: 3.1fr 3.3fr 1.8fr 2.4fr;
-      align-items: end;
+      grid-template-columns: 3.1fr 3.3fr 2.1fr 2.1fr;
+      align-items: stretch;
       gap: 6px;
-      margin-bottom: 4px;
     }
     .fr-lab-deleg {
       font-size: 11px;
       font-weight: 800;
-      border-bottom: 1.5px solid #000;
-      padding-bottom: 1px;
+      border: 1.5px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px;
     }
     .fr-lab-hosp {
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 700;
-      text-align: center;
-      border-bottom: 1.5px solid #000;
-      padding-bottom: 1px;
+      border: 1.5px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px;
     }
     .fr-lab-unidad {
       border: 1.2px solid #000;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
     .fr-lab-unidad-lbl {
-      font-size: 5.5px;
+      font-size: 5.8px;
       font-weight: 700;
       display: block;
-      border-bottom: 1px solid #000;
       padding: 1px 2px;
     }
     .fr-lab-unidad-num {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: 1px;
       padding: 1px 0;
@@ -896,16 +905,16 @@
     .fr-lab-date-lbls {
       display: grid;
       grid-template-columns: 1fr 1fr 1.3fr;
-      font-size: 5.8px;
+      font-size: 6px;
       font-weight: 700;
       border-bottom: 1px solid #000;
     }
     .fr-lab-date-vals {
       display: grid;
       grid-template-columns: 1fr 1fr 1.3fr;
-      font-size: 9.8px;
+      font-size: 10px;
       font-weight: 700;
-      height: 15px;
+      height: 18px;
       align-items: center;
     }
     .fr-lab-date-lbls span:not(:last-child),
@@ -915,16 +924,15 @@
 
     .fr-lab-pgrid {
       display: grid;
-      grid-template-columns: 5.6fr 2.9fr 1fr 1.1fr;
+      grid-template-columns: 5.7fr 2.7fr 1.1fr 1.1fr;
       gap: 5px;
-      margin-bottom: 4px;
     }
     .fr-lab-box {
       border: 1.2px solid #000;
       padding: 2px 5px;
     }
     .fr-lab-micro {
-      font-size: 5.8px;
+      font-size: 6px;
       font-weight: 700;
       text-transform: uppercase;
       display: block;
@@ -932,7 +940,7 @@
     .fr-lab-names {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 10px;
       margin-top: 2px;
     }
     .fr-lab-name-txt {
@@ -950,34 +958,32 @@
       margin-top: 1px;
     }
     .fr-lab-center-val {
-      font-size: 9.8px;
+      font-size: 10px;
       font-weight: 700;
       text-align: center;
-      margin-top: 4px;
+      margin-top: 5px;
       min-height: 14px;
     }
 
     .fr-lab-analisis {
-      border: 1.2px solid #000;
-      padding: 3px 6px 5px 6px;
-      margin-bottom: 4px;
+      padding: 2px 4px;
     }
     .fr-lab-analisis-hdr {
-      font-size: 8.8px;
+      font-size: 9.5px;
       font-weight: 800;
       margin-bottom: 2px;
     }
     .fr-lab-analisis-lines {
-      min-height: 48px;
-      font-size: 9.2px;
+      min-height: 52px;
+      font-size: 9.5px;
       font-weight: 700;
-      line-height: 16px;
+      line-height: 17px;
       background-image: repeating-linear-gradient(
         to bottom,
         transparent 0px,
-        transparent 15px,
-        #000 15px,
-        #000 16px
+        transparent 16px,
+        #000 16px,
+        #000 17px
       );
     }
 
@@ -985,13 +991,12 @@
       display: grid;
       grid-template-columns: 6.2fr 3.2fr 1.2fr;
       gap: 5px;
-      margin-bottom: 4px;
     }
     .fr-lab-dxval {
       font-size: 9.5px;
       font-weight: 700;
-      margin-top: 2px;
-      min-height: 13px;
+      margin-top: 3px;
+      min-height: 14px;
       text-transform: uppercase;
     }
 
@@ -999,7 +1004,6 @@
       display: grid;
       grid-template-columns: 1.15fr 1fr;
       gap: 6px;
-      margin-bottom: 3px;
     }
     .fr-lab-med {
       border: 1.2px solid #000;
@@ -1007,16 +1011,16 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      min-height: 52px;
+      min-height: 56px;
     }
     .fr-lab-med-vals {
       display: grid;
       grid-template-columns: 1fr 2.2fr 1.3fr;
       gap: 4px;
       text-align: center;
-      font-size: 8.2px;
+      font-size: 8.5px;
       font-weight: 700;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
     .fr-lab-med-lbls {
       display: grid;
@@ -1031,8 +1035,8 @@
     .fr-lab-consent {
       border: 1.2px solid #000;
       padding: 3px 6px;
-      font-size: 5.7px;
-      line-height: 1.18;
+      font-size: 6px;
+      line-height: 1.2;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -1040,7 +1044,7 @@
     .fr-lab-psign {
       border-top: 1px solid #000;
       text-align: center;
-      font-size: 5.7px;
+      font-size: 6px;
       font-weight: 700;
       padding-top: 1px;
       margin-top: 12px;
@@ -1048,46 +1052,54 @@
 
     .fr-lab-msg {
       border: 1.2px solid #000;
-      padding: 2px 8px;
+      padding: 3px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
     }
     .fr-lab-msg span.lbl {
-      font-size: 6px;
+      font-size: 6.5px;
       font-weight: 700;
     }
+    .fr-lab-banner img {
+      width: 100%;
+      height: 14px;
+      object-fit: fill;
+      display: block;
+      margin-top: 2px;
+    }
     .fr-lab-ctrl {
-      font-size: 6px;
+      font-size: 6.2px;
       font-weight: 700;
       text-align: right;
       margin-top: 1px;
     }
 
-    /* 2. RADIOLOGÍA: SOLICITUD DE ESTUDIO RADIOLÓGICO (2 tantos en hoja) */
+    /* 2. RADIOLOGÍA: SOLICITUD DE ESTUDIO RADIOLÓGICO (2 tantos cubriendo la hoja) */
     .fr-rad-block {
       width: 100%;
+      height: 126mm;
       box-sizing: border-box;
-      padding: 8px 10px 14px 10px;
-      margin-bottom: 14px;
+      padding: 4mm 6mm;
       border-bottom: 1.5px solid #000;
       page-break-inside: avoid;
-      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
     .fr-rad-block:last-child {
       border-bottom: none;
-      margin-bottom: 0;
     }
     .fr-rad-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
     .fr-rad-top img {
-      height: 54px;
+      height: 58px;
       width: auto;
     }
     .fr-rad-titles {
@@ -1095,29 +1107,29 @@
       text-align: center;
     }
     .fr-rad-inst {
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
       line-height: 1.2;
     }
     .fr-rad-sub {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 700;
       margin-top: 3px;
     }
     .fr-rad-title {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
       margin-top: 4px;
     }
     .fr-rad-stamp-box {
-      width: 172px;
-      height: 76px;
+      width: 175px;
+      height: 82px;
       border: 1.2px solid #000;
       flex-shrink: 0;
     }
     .fr-rad-fields {
-      margin-top: -28px;
-      padding-right: 184px;
+      margin-top: -26px;
+      padding-right: 188px;
     }
     .fr-rad-row {
       display: flex;
@@ -1148,13 +1160,13 @@
       border-bottom: 1px solid #000;
       padding: 0 4px 1px 4px;
       font-weight: 700;
-      min-height: 14px;
+      min-height: 15px;
     }
     .fr-rad-study-row {
       display: flex;
       align-items: baseline;
       gap: 4px;
-      margin-top: 8px;
+      margin-top: 6px;
       margin-bottom: 6px;
       font-size: 10.5px;
     }
@@ -1170,7 +1182,7 @@
         #000 16px,
         #000 17px
       );
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .fr-rad-bottom {
       display: flex;
@@ -1180,7 +1192,7 @@
     }
     .fr-rad-sign {
       text-align: center;
-      min-width: 220px;
+      min-width: 225px;
     }
     .fr-rad-sign-name {
       font-weight: 700;
@@ -2343,7 +2355,7 @@
         if (numA === -1 && numB === -1) return (a.nombre || '').localeCompare(b.nombre || '', 'es');
         if (numA === -1) return 1;
         if (numB === -1) return -1;
-        if (numB !== numA) return numB - numA; // Descendente por número de cama
+        if (numA !== numB) return numA - numB; // Menor número de cama a mayor
         return String(a.cama || '').localeCompare(String(b.cama || ''), 'es');
       });
     }
@@ -3352,7 +3364,6 @@
     function renderUnaCopiaLaboratorio(p, apellidos, nombres, f, dx, estudios, medico, claveMed) {
       return `
         <div class="fr-lab-block">
-          <div class="fr-lab-banner"><img src="${LOGO_ISSSTE_LAB_BANNER}" alt="" /></div>
           <div class="fr-lab-top">
             <div class="fr-lab-brand">
               <img src="${LOGO_ISSSTE_LAB_LEFT}" alt="ISSSTE" />
@@ -3462,7 +3473,10 @@
             <span>NUESTRO COMPROMISO: &nbsp;&nbsp;" SERVICIOS CON CALIDAD "</span>
             <span></span>
           </div>
-          <div class="fr-lab-ctrl">FR-HRP-LB-19 v4 01/07/2022 COPIA CONTROLADA</div>
+          <div>
+            <div class="fr-lab-banner"><img src="${LOGO_ISSSTE_LAB_BANNER}" alt="" /></div>
+            <div class="fr-lab-ctrl">FR-HRP-LB-19 v4 01/07/2022 COPIA CONTROLADA</div>
+          </div>
         </div>
       `;
     }
