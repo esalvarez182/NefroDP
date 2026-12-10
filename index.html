@@ -1196,6 +1196,115 @@
       padding-top: 2px;
       font-weight: 600;
     }
+
+    /* ========================================================================
+       EXACT REPLICA OF FR-HRP-DP-09 (HOJA 1 DE 2 Y HOJA 2 DE 2)
+       ======================================================================== */
+    .dp09-page {
+      width: 100%;
+      max-width: 750px;
+      margin: 0 auto 16px auto;
+      background: #fff;
+      color: #000;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9px;
+      line-height: 1.22;
+      page-break-after: always;
+    }
+    .dp09-page:last-child {
+      page-break-after: auto;
+    }
+    .dp09-banner img {
+      width: 100%;
+      height: 14px;
+      object-fit: fill;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .dp09-hdr-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 5px;
+    }
+    .dp09-hdr-table td {
+      border: 1px solid #000;
+      padding: 2px 5px;
+      font-size: 8.5px;
+      vertical-align: middle;
+    }
+    .dp09-hdr-center {
+      text-align: center;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .dp09-subbar {
+      background: #d9d9d9;
+      border: 1px solid #000;
+      text-align: center;
+      font-weight: 800;
+      font-size: 9.5px;
+      padding: 2px 4px;
+      margin-bottom: 4px;
+    }
+    .dp09-sec-bar {
+      background: #d9d9d9;
+      border: 1px solid #000;
+      font-weight: 800;
+      font-size: 9px;
+      padding: 2px 6px;
+      margin-top: 4px;
+    }
+    .dp09-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 3px;
+    }
+    .dp09-tbl td, .dp09-tbl th {
+      border: 1px solid #000;
+      padding: 2.5px 5px;
+      font-size: 8.3px;
+      vertical-align: top;
+    }
+    .dp09-tbl th {
+      background: #efefef;
+      font-weight: 700;
+      text-align: center;
+    }
+    .dp09-lbl {
+      font-weight: 700;
+      font-size: 8px;
+      text-transform: uppercase;
+    }
+    .dp09-val {
+      font-weight: 700;
+      font-size: 8.8px;
+      color: #000;
+    }
+    .dp09-chk {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border: 1px solid #000;
+      text-align: center;
+      line-height: 9px;
+      font-size: 8px;
+      font-weight: 800;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+    .dp09-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 4px;
+      font-size: 7.5px;
+      font-weight: 700;
+    }
+    .dp09-foot img {
+      height: 26px;
+      width: auto;
+    }
+
   </style>
 </head>
 <body>
@@ -1504,6 +1613,400 @@
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn btn-outline" onclick="closeModal('modalPerfil')">Cerrar</button>
           <button type="button" class="btn btn-primary" onclick="guardarPerfilPaciente()">💾 Guardar Perfil y Prescripción</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL FORMATO FR-HRP-DP-09 (HOJA 1 Y 2 - CONTROL POR PERITONITIS) -->
+  <div class="modal-backdrop" id="modalDp09">
+    <div class="modal" style="max-width:920px;">
+      <div class="modal-header">
+        <h2 id="dp09ModalTitle">📋 Formato Control por Peritonitis (FR-HRP-DP-09 · Hoja 1 y 2)</h2>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="guardarYImprimirDp09()">🖨️ Guardar e Imprimir Hoja 1 y 2</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modalDp09')">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- ENCABEZADO PACIENTE / MODALIDAD -->
+        <div class="profile-section">
+          <div class="profile-section-head">
+            <h3>Encabezado Institucional — Hospital Regional Puebla</h3>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              Modalidad
+              <select id="f09_modalidad">
+                <option value="DPCA">DPCA</option>
+                <option value="DPA">DPA</option>
+                <option value="DPA c/cambio diurno">DPA c/cambio diurno</option>
+              </select>
+            </label>
+            <label class="field">
+              Fecha ingreso a esta modalidad
+              <input type="date" id="f09_fechaIngresoMod" />
+            </label>
+            <label class="field">
+              Afiliación / Expediente
+              <input type="text" id="f09_afiliacion" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 1. INICIO DE LA PERITONITIS -->
+        <div class="profile-section">
+          <div class="profile-section-head">
+            <h3>1. Inicio de la Peritonitis</h3>
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">
+              Fecha de inicio
+              <input type="date" id="f09_fechaInicio" />
+            </label>
+            <label class="field">
+              Tipo de episodio
+              <select id="f09_tipoEpisodio">
+                <option value="1er Episodio">1er Episodio</option>
+                <option value="Episodio subsecuente">Episodio subsecuente</option>
+              </select>
+            </label>
+            <label class="field">
+              Si es subsecuente: tiempo después
+              <select id="f09_tiempoSubsecuente">
+                <option value="">No aplica</option>
+                <option value="< Mes">&lt; Mes</option>
+                <option value="> Mes">&gt; Mes</option>
+              </select>
+            </label>
+            <label class="field">
+              ¿Cuánto tiempo después? (especificar)
+              <input type="text" id="f09_cuantoTiempo" placeholder="Ej. 3 meses" />
+            </label>
+          </div>
+          <span class="rx-group-label">Manifestaciones Clínicas:</span>
+          <div class="pill-options" id="f09_manifGroup">
+            <label class="pill-chk"><input type="checkbox" value="Liquido turbio" /> Líquido turbio</label>
+            <label class="pill-chk"><input type="checkbox" value="Dolor abdominal" /> Dolor abdominal</label>
+            <label class="pill-chk"><input type="checkbox" value="Fiebre" /> Fiebre</label>
+          </div>
+        </div>
+
+        <!-- 2. CAUSA DE LA PERITONITIS -->
+        <div class="profile-section">
+          <div class="profile-section-head">
+            <h3>2. Causa de la Peritonitis</h3>
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">
+              ¿Hospitalización previa?
+              <select id="f09_hospPrevia">
+                <option value="NO">NO</option>
+                <option value="SI">SI</option>
+              </select>
+            </label>
+            <label class="field">
+              Motivo hospitalización
+              <input type="text" id="f09_hospMotivo" />
+            </label>
+            <label class="field">
+              Días previos al evento
+              <input type="text" id="f09_hospDiasPrev" />
+            </label>
+            <label class="field">
+              Lugar hospitalización
+              <input type="text" id="f09_hospLugar" />
+            </label>
+          </div>
+
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">
+              ¿Desconexión accidental?
+              <select id="f09_desconexion">
+                <option value="NO">NO</option>
+                <option value="SI">SI</option>
+              </select>
+            </label>
+            <label class="field">
+              Fecha desconexión
+              <input type="date" id="f09_desconexionFecha" />
+            </label>
+            <label class="field">
+              ¿Dónde ocurrió?
+              <input type="text" id="f09_desconexionDonde" />
+            </label>
+            <label class="field">
+              Parte del sistema
+              <select id="f09_parteSistema">
+                <option value="">Ninguna / N/A</option>
+                <option value="Tapón">Tapón</option>
+                <option value="Linea transfer.">Línea transfer.</option>
+                <option value="Catéter">Catéter</option>
+                <option value="Conector">Conector</option>
+                <option value="Sist bolsa Gemela">Sist. bolsa Gemela</option>
+                <option value="Sist Home Choice">Sist. Home Choice</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">
+              ¿Cambios en la técnica?
+              <select id="f09_cambiosTecnica">
+                <option value="NO">NO</option>
+                <option value="SI">SI</option>
+              </select>
+            </label>
+            <label class="field">
+              ¿Quién realiza el cambio?
+              <input type="text" id="f09_quienCambio" placeholder="Paciente / Familiar..." />
+            </label>
+            <label class="field">
+              ¿Fuera del lugar acostumbrado?
+              <select id="f09_fueraLugar">
+                <option value="NO">NO</option>
+                <option value="SI">SI</option>
+              </select>
+            </label>
+            <label class="field">
+              ¿Le realizaron algún cambio en unidad?
+              <select id="f09_cambioUnidad">
+                <option value="NO">NO</option>
+                <option value="SI">SI</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">
+              ¿Quién realizó el cambio en unidad?
+              <select id="f09_quienUnidad">
+                <option value="">N/A</option>
+                <option value="Médico">Médico</option>
+                <option value="Enfra.">Enfra.</option>
+                <option value="Familiar">Familiar</option>
+              </select>
+            </label>
+            <label class="field">
+              Lugar donde le realizaron cambio
+              <select id="f09_lugarUnidad">
+                <option value="">N/A</option>
+                <option value="Urgencias">Urgencias</option>
+                <option value="Piso">Piso</option>
+                <option value="Consultorio">Consultorio</option>
+                <option value="Otra unidad">Otra unidad</option>
+              </select>
+            </label>
+            <label class="field">
+              ¿Cambios en material utilizado?
+              <select id="f09_cambioMaterial">
+                <option value="NO">NO</option>
+                <option value="SI">SI</option>
+              </select>
+            </label>
+            <label class="field">
+              ¿Cuál material?
+              <input type="text" id="f09_cualMaterial" />
+            </label>
+          </div>
+
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">
+              ¿Cambios en lavado/secado manos?
+              <select id="f09_cambioLavado">
+                <option value="NO">NO</option>
+                <option value="SI">SI</option>
+              </select>
+            </label>
+            <label class="field">
+              ¿Cambio soluciones antisépticas?
+              <select id="f09_cambioAntiseptico">
+                <option value="NO">NO</option>
+                <option value="SI">SI</option>
+              </select>
+            </label>
+            <label class="field">
+              ¿Cuál antiséptico?
+              <input type="text" id="f09_cualAntiseptico" />
+            </label>
+            <label class="field">
+              ¿Reutilización tapón minicap?
+              <select id="f09_reutilizaMinicap">
+                <option value="NO">NO</option>
+                <option value="SI">SI</option>
+              </select>
+            </label>
+          </div>
+
+          <span class="rx-group-label">Presencia de Factores Predisponentes:</span>
+          <div class="pill-options" id="f09_factoresGroup">
+            <label class="pill-chk"><input type="checkbox" value="Infección de sitio de salida" /> Infección de sitio de salida</label>
+            <label class="pill-chk"><input type="checkbox" value="Infección del tunel" /> Infección del túnel</label>
+            <label class="pill-chk"><input type="checkbox" value="Portador nasal" /> Portador nasal</label>
+          </div>
+        </div>
+
+        <!-- 3. REVISIÓN DE LA TÉCNICA -->
+        <div class="profile-section">
+          <div class="profile-section-head">
+            <h3>3. Revisión de la Técnica</h3>
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">
+              Fecha de la revisión
+              <input type="date" id="f09_revFecha" />
+            </label>
+            <label class="field">
+              Personas a las que se revisa
+              <select id="f09_revPersona">
+                <option value="Paciente">Paciente</option>
+                <option value="Familiar">Familiar</option>
+                <option value="Paciente y Familiar">Paciente y Familiar</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </label>
+            <label class="field">
+              Especifique (si Otro)
+              <input type="text" id="f09_revOtro" />
+            </label>
+            <label class="field">
+              Próxima revisión
+              <input type="date" id="f09_revProxima" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              Visita domiciliaria (Fecha / Sí / No)
+              <input type="text" id="f09_visitaDom" placeholder="Ej. Programada / No" />
+            </label>
+            <label class="field">
+              Responsable de la visita
+              <input type="text" id="f09_respVisita" />
+            </label>
+            <label class="field">
+              Observaciones revisión
+              <input type="text" id="f09_revObs" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. TRATAMIENTO INICIAL -->
+        <div class="profile-section">
+          <div class="profile-section-head">
+            <h3>4. Tratamiento (Hoja 1)</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addRowTx09()">+ Agregar Antibiótico</button>
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">
+              Tipo de infección tratada
+              <select id="f09_txTipoInf">
+                <option value="Peritonitis">Peritonitis</option>
+                <option value="I.S.S.">I.S.S.</option>
+                <option value="Infección del tunel">Infección del túnel</option>
+              </select>
+            </label>
+            <label class="field">
+              Fecha inicio de tratamiento
+              <input type="date" id="f09_txFechaInicio" />
+            </label>
+          </div>
+          <div id="f09_txRowsContainer"></div>
+        </div>
+
+        <!-- 5. CULTIVO, 6. HOSPITALIZACIÓN Y 7. RESULTADO FINAL (HOJA 2) -->
+        <div class="profile-section">
+          <div class="profile-section-head">
+            <h3>5. Cultivo · 6. Hospitalización · 7. Resultado Final (Hoja 2)</h3>
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">
+              Fecha de cultivo
+              <input type="date" id="f09_cultivoFecha" />
+            </label>
+            <label class="field">
+              Resultado de cultivo
+              <input type="text" id="f09_cultivoRes" />
+            </label>
+            <label class="field">
+              ¿Se modificó esquema con cultivo?
+              <select id="f09_cultivoMod">
+                <option value="NO">NO</option>
+                <option value="SI">SI</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">
+              Fecha inicio esquema modificado
+              <input type="date" id="f09_cultivoFechaMod" />
+            </label>
+            <label class="field">
+              Duración del tratamiento
+              <input type="text" id="f09_cultivoDuracion" placeholder="Ej. 14 días" />
+            </label>
+            <label class="field">
+              ¿Cómo se modificó?
+              <input type="text" id="f09_cultivoComo" placeholder="Ajuste dirigido por antibiograma" />
+            </label>
+          </div>
+
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">
+              6. Fecha ingreso hosp.
+              <input type="date" id="f09_hospIngFecha" />
+            </label>
+            <label class="field">
+              Dx. de ingreso
+              <input type="text" id="f09_hospIngDx" />
+            </label>
+            <label class="field">
+              Fecha egreso hosp.
+              <input type="date" id="f09_hospEgrFecha" />
+            </label>
+            <label class="field">
+              Dx. de egreso
+              <input type="text" id="f09_hospEgrDx" />
+            </label>
+            <label class="field">
+              N° de días hosp.
+              <input type="text" id="f09_hospDias" />
+            </label>
+          </div>
+
+          <label class="field">
+            7. Resultado Final del Episodio
+            <select id="f09_resultadoFinal">
+              <option value="En tratamiento activo">En tratamiento activo</option>
+              <option value="Resuelto">Resuelto</option>
+              <option value="No resuelto">No resuelto</option>
+              <option value="Retiro del cateter">Retiro del catéter</option>
+              <option value="Paso a hemodialisis temporal">Paso a hemodiálisis temporal</option>
+              <option value="Paso a hemodiálisis definitiva">Paso a hemodiálisis definitiva</option>
+              <option value="Defunción">Defunción</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- 8. SEGUIMIENTO DEL TRATAMIENTO ANTIMICROBIANO (HOJA 2) -->
+        <div class="profile-section">
+          <div class="profile-section-head">
+            <h3>8. Seguimiento del Tratamiento Antimicrobiano (Tabla Hoja 2)</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addRowSeg09()">+ Agregar Fila Seguimiento</button>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">
+            Precargado automáticamente con los citoquímicos (fecha, celularidad, Gram) y tratamiento del episodio; puedes añadir o editar filas antes de imprimir.
+          </div>
+          <div id="f09_segRowsContainer"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalDp09')">Cancelar</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="guardarSoloDp09()">💾 Solo Guardar</button>
+          <button type="button" class="btn btn-primary" onclick="guardarYImprimirDp09()">🖨️ Guardar e Imprimir Hoja 1 y 2</button>
         </div>
       </div>
     </div>
@@ -2706,7 +3209,10 @@
                   <strong>Tratamiento iniciado:</strong> ${escapeHtml(ep.tratamiento)}
                 </div>
               </div>
-              <button type="button" class="btn btn-danger-soft btn-sm" onclick="eliminarEpisodioInfeccion('${ep.id}')" title="Eliminar episodio">✕</button>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <button type="button" class="btn btn-lab btn-sm" onclick="abrirFormatoDp09('${ep.id}')" title="Llenar e imprimir FR-HRP-DP-09 (Hoja 1 y 2)">📋 Formato DP-09</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="eliminarEpisodioInfeccion('${ep.id}')" title="Eliminar episodio">✕</button>
+              </div>
             </div>
             ${citoHtml}
           </div>
@@ -3137,6 +3643,570 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+
+    // =========================================================================
+    // FORMATO OFICIAL FR-HRP-DP-09 (CONTROL POR PERITONITIS - HOJA 1 Y 2)
+    // =========================================================================
+    const LOGO_DP09_ISSSTE = "data:image/jpeg;base64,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";
+    const LOGO_DP09_BANNER = "data:image/jpeg;base64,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";
+    const LOGO_DP09_FOOTER = "data:image/jpeg;base64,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";
+
+    let activeDp09EpisodeId = null;
+    let tempTx09Rows = [];
+    let tempSeg09Rows = [];
+
+    function abrirFormatoDp09(epId) {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p) return;
+      const ep = (p.infecciones || []).find(i => i.id === epId);
+      if (!ep) return;
+
+      activeDp09EpisodeId = epId;
+      const d = ep.dp09 || {};
+      const rx = p.prescripcion || {};
+
+      document.getElementById('dp09ModalTitle').textContent = `📋 FR-HRP-DP-09 (Hoja 1 y 2) — ${p.nombre}`;
+      document.getElementById('f09_modalidad').value = d.modalidad || rx.modalidad || "DPCA";
+      document.getElementById('f09_fechaIngresoMod').value = d.fechaIngresoMod || p.fechaCurso || "";
+      document.getElementById('f09_afiliacion').value = d.afiliacion || p.expediente || "";
+
+      document.getElementById('f09_fechaInicio').value = d.fechaInicio || ep.fecha || "";
+      document.getElementById('f09_tipoEpisodio').value = d.tipoEpisodio || ((p.infecciones || []).length > 1 ? "Episodio subsecuente" : "1er Episodio");
+      document.getElementById('f09_tiempoSubsecuente').value = d.tiempoSubsecuente || "";
+      document.getElementById('f09_cuantoTiempo').value = d.cuantoTiempo || "";
+
+      const manifs = Array.isArray(d.manifestaciones) ? d.manifestaciones : ["Liquido turbio"];
+      document.querySelectorAll('#f09_manifGroup input[type="checkbox"]').forEach(chk => {
+        chk.checked = manifs.includes(chk.value);
+      });
+
+      document.getElementById('f09_hospPrevia').value = d.hospPrevia || "NO";
+      document.getElementById('f09_hospMotivo').value = d.hospMotivo || "";
+      document.getElementById('f09_hospDiasPrev').value = d.hospDiasPrev || "";
+      document.getElementById('f09_hospLugar').value = d.hospLugar || "";
+
+      document.getElementById('f09_desconexion').value = d.desconexion || "NO";
+      document.getElementById('f09_desconexionFecha').value = d.desconexionFecha || "";
+      document.getElementById('f09_desconexionDonde').value = d.desconexionDonde || "";
+      document.getElementById('f09_parteSistema').value = d.parteSistema || "";
+
+      document.getElementById('f09_cambiosTecnica').value = d.cambiosTecnica || "NO";
+      document.getElementById('f09_quienCambio').value = d.quienCambio || "";
+      document.getElementById('f09_fueraLugar').value = d.fueraLugar || "NO";
+      document.getElementById('f09_cambioUnidad').value = d.cambioUnidad || "NO";
+      document.getElementById('f09_quienUnidad').value = d.quienUnidad || "";
+      document.getElementById('f09_lugarUnidad').value = d.lugarUnidad || "";
+      document.getElementById('f09_cambioMaterial').value = d.cambioMaterial || "NO";
+      document.getElementById('f09_cualMaterial').value = d.cualMaterial || "";
+      document.getElementById('f09_cambioLavado').value = d.cambioLavado || "NO";
+      document.getElementById('f09_cambioAntiseptico').value = d.cambioAntiseptico || "NO";
+      document.getElementById('f09_cualAntiseptico').value = d.cualAntiseptico || "";
+      document.getElementById('f09_reutilizaMinicap').value = d.reutilizaMinicap || "NO";
+
+      const facs = Array.isArray(d.factores) ? d.factores : (ep.tipo.includes("Sitio") ? ["Infección de sitio de salida"] : []);
+      document.querySelectorAll('#f09_factoresGroup input[type="checkbox"]').forEach(chk => {
+        chk.checked = facs.includes(chk.value);
+      });
+
+      document.getElementById('f09_revFecha').value = d.revFecha || ep.fecha || "";
+      document.getElementById('f09_revPersona').value = d.revPersona || "Paciente";
+      document.getElementById('f09_revOtro').value = d.revOtro || "";
+      document.getElementById('f09_revProxima').value = d.revProxima || "";
+      document.getElementById('f09_visitaDom').value = d.visitaDom || "";
+      document.getElementById('f09_respVisita').value = d.respVisita || "";
+      document.getElementById('f09_revObs').value = d.revObs || "";
+
+      document.getElementById('f09_txTipoInf').value = d.txTipoInf || (ep.tipo.includes("Sitio") ? "I.S.S." : ep.tipo.includes("Túnel") ? "Infección del tunel" : "Peritonitis");
+      document.getElementById('f09_txFechaInicio').value = d.txFechaInicio || ep.fecha || "";
+
+      // Precargar tabla 4 (Tratamiento)
+      if (Array.isArray(d.txRows) && d.txRows.length > 0) {
+        tempTx09Rows = d.txRows.map(r => ({ ...r }));
+      } else {
+        tempTx09Rows = [
+          { antibiotico: ep.tratamiento || "", dosis: "", via: "IP", dias: "14" },
+          { antibiotico: "", dosis: "", via: "", dias: "" }
+        ];
+      }
+      renderTx09Rows();
+
+      // Hoja 2: Cultivo, Hospitalización, Resultado Final
+      const citos = Array.isArray(ep.citoquimicos) ? sortCitoquimicosCronologico(ep.citoquimicos) : [];
+      document.getElementById('f09_cultivoFecha').value = d.cultivoFecha || (citos[0] ? citos[0].fecha : ep.fecha) || "";
+      document.getElementById('f09_cultivoRes').value = d.cultivoRes || ep.microorganismo || "";
+      document.getElementById('f09_cultivoMod').value = d.cultivoMod || "NO";
+      document.getElementById('f09_cultivoFechaMod').value = d.cultivoFechaMod || "";
+      document.getElementById('f09_cultivoDuracion').value = d.cultivoDuracion || "";
+      document.getElementById('f09_cultivoComo').value = d.cultivoComo || "";
+
+      document.getElementById('f09_hospIngFecha').value = d.hospIngFecha || "";
+      document.getElementById('f09_hospIngDx').value = d.hospIngDx || (p.cama ? "Peritonitis asociada a DP" : "");
+      document.getElementById('f09_hospEgrFecha').value = d.hospEgrFecha || "";
+      document.getElementById('f09_hospEgrDx').value = d.hospEgrDx || "";
+      document.getElementById('f09_hospDias').value = d.hospDias || "";
+
+      const resMap = {
+        "Resuelto con tratamiento médico": "Resuelto",
+        "Retiro de catéter Tenckhoff": "Retiro del cateter",
+        "Paso a hemodiálisis temporal": "Paso a hemodialisis temporal",
+        "Paso a hemodiálisis definitiva": "Paso a hemodiálisis definitiva",
+        "Defunción": "Defunción",
+        "Peritonitis refractaria / Recidivante": "No resuelto"
+      };
+      document.getElementById('f09_resultadoFinal').value = d.resultadoFinal || resMap[ep.resolucion] || "En tratamiento activo";
+
+      // Precargar tabla 8 (Seguimiento antimicrobiano + citoquímicos)
+      if (Array.isArray(d.segRows) && d.segRows.length > 0) {
+        tempSeg09Rows = d.segRows.map(r => ({ ...r }));
+      } else if (citos.length > 0) {
+        tempSeg09Rows = citos.map((c, idx) => ({
+          fecha: c.fecha || "",
+          celularidad: `${c.celulas} (${c.diferencial})`,
+          gram: c.gram || "",
+          cultivo: idx === 0 ? (ep.microorganismo || "") : "",
+          medicamento: idx === 0 ? (ep.tratamiento || "") : "",
+          dosis: "",
+          via: idx === 0 ? "IP" : "",
+          dias: "",
+          diasHosp: ""
+        }));
+      } else {
+        tempSeg09Rows = [
+          { fecha: ep.fecha || "", celularidad: "", gram: "", cultivo: ep.microorganismo || "", medicamento: ep.tratamiento || "", dosis: "", via: "IP", dias: "", diasHosp: "" }
+        ];
+      }
+      renderSeg09Rows();
+
+      openModal('modalDp09');
+    }
+
+    function renderTx09Rows() {
+      const box = document.getElementById('f09_txRowsContainer');
+      box.innerHTML = tempTx09Rows.map((r, idx) => `
+        <div class="form-row" style="margin-bottom:6px; align-items:end;">
+          <label class="field">
+            Antibiótico
+            <input type="text" value="${escapeHtml(r.antibiotico)}" oninput="tempTx09Rows[${idx}].antibiotico=this.value" placeholder="Ej. Vancomicina" />
+          </label>
+          <label class="field">
+            Dosis
+            <input type="text" value="${escapeHtml(r.dosis)}" oninput="tempTx09Rows[${idx}].dosis=this.value" placeholder="Ej. 1 g c/5 días" />
+          </label>
+          <label class="field">
+            Vía
+            <input type="text" value="${escapeHtml(r.via)}" oninput="tempTx09Rows[${idx}].via=this.value" placeholder="IP / IV / VO" />
+          </label>
+          <label class="field">
+            N° de días
+            <input type="text" value="${escapeHtml(r.dias)}" oninput="tempTx09Rows[${idx}].dias=this.value" placeholder="14" />
+          </label>
+        </div>
+      `).join('');
+    }
+
+    function addRowTx09() {
+      tempTx09Rows.push({ antibiotico: "", dosis: "", via: "", dias: "" });
+      renderTx09Rows();
+    }
+
+    function renderSeg09Rows() {
+      const box = document.getElementById('f09_segRowsContainer');
+      box.innerHTML = tempSeg09Rows.map((r, idx) => `
+        <div style="border:1px solid var(--border); border-radius:8px; padding:8px; margin-bottom:6px; background:#f8fafc;">
+          <div class="form-row" style="margin-bottom:5px;">
+            <label class="field">Fecha <input type="date" value="${escapeHtml(r.fecha)}" oninput="tempSeg09Rows[${idx}].fecha=this.value" /></label>
+            <label class="field">Celularidad <input type="text" value="${escapeHtml(r.celularidad)}" oninput="tempSeg09Rows[${idx}].celularidad=this.value" placeholder="Cel/mm3 · %PMN" /></label>
+            <label class="field">Tinción Gram <input type="text" value="${escapeHtml(r.gram)}" oninput="tempSeg09Rows[${idx}].gram=this.value" /></label>
+            <label class="field">Cultivo <input type="text" value="${escapeHtml(r.cultivo)}" oninput="tempSeg09Rows[${idx}].cultivo=this.value" /></label>
+          </div>
+          <div class="form-row">
+            <label class="field">Medicamento <input type="text" value="${escapeHtml(r.medicamento)}" oninput="tempSeg09Rows[${idx}].medicamento=this.value" /></label>
+            <label class="field">Dosis <input type="text" value="${escapeHtml(r.dosis)}" oninput="tempSeg09Rows[${idx}].dosis=this.value" /></label>
+            <label class="field">Vía <input type="text" value="${escapeHtml(r.via)}" oninput="tempSeg09Rows[${idx}].via=this.value" /></label>
+            <label class="field">Días <input type="text" value="${escapeHtml(r.dias)}" oninput="tempSeg09Rows[${idx}].dias=this.value" /></label>
+            <label class="field">Días Hosp. <input type="text" value="${escapeHtml(r.diasHosp)}" oninput="tempSeg09Rows[${idx}].diasHosp=this.value" /></label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addRowSeg09() {
+      tempSeg09Rows.push({ fecha: getTodayISO(), celularidad: "", gram: "", cultivo: "", medicamento: "", dosis: "", via: "IP", dias: "", diasHosp: "" });
+      renderSeg09Rows();
+    }
+
+    function collectDp09FormData() {
+      const manifs = Array.from(document.querySelectorAll('#f09_manifGroup input:checked')).map(c => c.value);
+      const facs = Array.from(document.querySelectorAll('#f09_factoresGroup input:checked')).map(c => c.value);
+      return {
+        modalidad: document.getElementById('f09_modalidad').value,
+        fechaIngresoMod: document.getElementById('f09_fechaIngresoMod').value,
+        afiliacion: document.getElementById('f09_afiliacion').value.trim(),
+        fechaInicio: document.getElementById('f09_fechaInicio').value,
+        tipoEpisodio: document.getElementById('f09_tipoEpisodio').value,
+        tiempoSubsecuente: document.getElementById('f09_tiempoSubsecuente').value,
+        cuantoTiempo: document.getElementById('f09_cuantoTiempo').value.trim(),
+        manifestaciones: manifs,
+        hospPrevia: document.getElementById('f09_hospPrevia').value,
+        hospMotivo: document.getElementById('f09_hospMotivo').value.trim(),
+        hospDiasPrev: document.getElementById('f09_hospDiasPrev').value.trim(),
+        hospLugar: document.getElementById('f09_hospLugar').value.trim(),
+        desconexion: document.getElementById('f09_desconexion').value,
+        desconexionFecha: document.getElementById('f09_desconexionFecha').value,
+        desconexionDonde: document.getElementById('f09_desconexionDonde').value.trim(),
+        parteSistema: document.getElementById('f09_parteSistema').value,
+        cambiosTecnica: document.getElementById('f09_cambiosTecnica').value,
+        quienCambio: document.getElementById('f09_quienCambio').value.trim(),
+        fueraLugar: document.getElementById('f09_fueraLugar').value,
+        cambioUnidad: document.getElementById('f09_cambioUnidad').value,
+        quienUnidad: document.getElementById('f09_quienUnidad').value,
+        lugarUnidad: document.getElementById('f09_lugarUnidad').value,
+        cambioMaterial: document.getElementById('f09_cambioMaterial').value,
+        cualMaterial: document.getElementById('f09_cualMaterial').value.trim(),
+        cambioLavado: document.getElementById('f09_cambioLavado').value,
+        cambioAntiseptico: document.getElementById('f09_cambioAntiseptico').value,
+        cualAntiseptico: document.getElementById('f09_cualAntiseptico').value.trim(),
+        reutilizaMinicap: document.getElementById('f09_reutilizaMinicap').value,
+        factores: facs,
+        revFecha: document.getElementById('f09_revFecha').value,
+        revPersona: document.getElementById('f09_revPersona').value,
+        revOtro: document.getElementById('f09_revOtro').value.trim(),
+        revProxima: document.getElementById('f09_revProxima').value,
+        visitaDom: document.getElementById('f09_visitaDom').value.trim(),
+        respVisita: document.getElementById('f09_respVisita').value.trim(),
+        revObs: document.getElementById('f09_revObs').value.trim(),
+        txTipoInf: document.getElementById('f09_txTipoInf').value,
+        txFechaInicio: document.getElementById('f09_txFechaInicio').value,
+        txRows: tempTx09Rows,
+        cultivoFecha: document.getElementById('f09_cultivoFecha').value,
+        cultivoRes: document.getElementById('f09_cultivoRes').value.trim(),
+        cultivoMod: document.getElementById('f09_cultivoMod').value,
+        cultivoFechaMod: document.getElementById('f09_cultivoFechaMod').value,
+        cultivoDuracion: document.getElementById('f09_cultivoDuracion').value.trim(),
+        cultivoComo: document.getElementById('f09_cultivoComo').value.trim(),
+        hospIngFecha: document.getElementById('f09_hospIngFecha').value,
+        hospIngDx: document.getElementById('f09_hospIngDx').value.trim(),
+        hospEgrFecha: document.getElementById('f09_hospEgrFecha').value,
+        hospEgrDx: document.getElementById('f09_hospEgrDx').value.trim(),
+        hospDias: document.getElementById('f09_hospDias').value.trim(),
+        resultadoFinal: document.getElementById('f09_resultadoFinal').value,
+        segRows: tempSeg09Rows
+      };
+    }
+
+    async function guardarSoloDp09() {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p) return;
+      const ep = (p.infecciones || []).find(i => i.id === activeDp09EpisodeId);
+      if (!ep) return;
+      ep.dp09 = collectDp09FormData();
+      await syncPatient(p);
+      showToast("Datos del formato FR-HRP-DP-09 guardados.");
+      return { p, ep };
+    }
+
+    function chkBox(cond) {
+      return `<span class="dp09-chk">${cond ? 'X' : '&nbsp;'}</span>`;
+    }
+
+    function fmtD(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split('-');
+      return d && m && y ? `${d}/${m}/${y}` : iso;
+    }
+
+    function renderDp09Header(hojaNum) {
+      return `
+        <div class="dp09-banner"><img src="${LOGO_DP09_BANNER}" alt="" /></div>
+        <table class="dp09-hdr-table">
+          <tr>
+            <td rowspan="4" style="width:74px; text-align:center;"><img src="${LOGO_DP09_ISSSTE}" style="height:54px; width:auto;" alt="ISSSTE" /></td>
+            <td rowspan="4" class="dp09-hdr-center" style="font-size:9.5px;">
+              HOSPITAL REGIONAL PUEBLA<br>
+              COORDINACIÓN DE MEDICINA INTERNA<br>
+              DIÁLISIS PERITONEAL<br>
+              <span style="font-size:10px;">FORMATO DE CONTROL POR PERITONITIS</span>
+            </td>
+            <td style="width:92px;"><strong>Hoja:</strong></td>
+            <td style="width:78px; text-align:center;"><strong>${hojaNum} de 2</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Código</strong></td>
+            <td style="text-align:center;"><strong>FR-HRP-DP-09</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Revisión:</strong></td>
+            <td style="text-align:center;"><strong>2</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Fecha de elaboración:<br>Fecha de actualización:</strong></td>
+            <td style="text-align:center;">05/06/2021<br>12/06/2023</td>
+          </tr>
+        </table>
+      `;
+    }
+
+    async function guardarYImprimirDp09() {
+      const res = await guardarSoloDp09();
+      if (!res) return;
+      const { p, ep } = res;
+      const d = ep.dp09;
+
+      // Rellenar filas mínimas de tabla 4 y tabla 8 para apariencia fiel al formato oficial
+      const txDisplay = [...d.txRows];
+      while (txDisplay.length < 3) txDisplay.push({ antibiotico: "", dosis: "", via: "", dias: "" });
+
+      const segDisplay = [...d.segRows];
+      while (segDisplay.length < 7) segDisplay.push({ fecha: "", celularidad: "", gram: "", cultivo: "", medicamento: "", dosis: "", via: "", dias: "", diasHosp: "" });
+
+      const hoja1 = `
+        <div class="dp09-page">
+          ${renderDp09Header(1)}
+          <div class="dp09-subbar">HOSPITAL REGIONAL PUEBLA</div>
+
+          <table class="dp09-tbl">
+            <tr>
+              <td style="width:62%;"><span class="dp09-lbl">PACIENTE:</span> <span class="dp09-val">${escapeHtml(p.nombre)}</span></td>
+              <td style="width:38%;"><span class="dp09-lbl">AFILIACIÓN:</span> <span class="dp09-val">${escapeHtml(d.afiliacion)}</span></td>
+            </tr>
+            <tr>
+              <td>
+                <span class="dp09-lbl">MODALIDAD:</span> &nbsp;
+                ${chkBox(d.modalidad === 'DPCA')} DPCA &nbsp;&nbsp;
+                ${chkBox(d.modalidad === 'DPA')} DPA &nbsp;&nbsp;
+                ${chkBox(d.modalidad === 'DPA c/cambio diurno')} DPA c/cambio diurno
+              </td>
+              <td><span class="dp09-lbl">FECHA INGRESO A ESTA MODALIDAD:</span> <span class="dp09-val">${escapeHtml(fmtD(d.fechaIngresoMod))}</span></td>
+            </tr>
+          </table>
+
+          <div class="dp09-sec-bar">1. INICIO DE LA PERITONITIS</div>
+          <table class="dp09-tbl">
+            <tr>
+              <td style="width:26%;"><span class="dp09-lbl">FECHA DE INICIO:</span><br><span class="dp09-val">${escapeHtml(fmtD(d.fechaInicio))}</span></td>
+              <td style="width:38%;">
+                <span class="dp09-lbl">TIPO DE EPISODIO:</span><br>
+                ${chkBox(d.tipoEpisodio === '1er Episodio')} 1er Episodio<br>
+                ${chkBox(d.tipoEpisodio === 'Episodio subsecuente')} Episodio subsecuente &nbsp;
+                ${chkBox(d.tiempoSubsecuente === '< Mes')} &lt; Mes &nbsp;
+                ${chkBox(d.tiempoSubsecuente === '> Mes')} &gt; Mes<br>
+                ¿Cuánto tiempo despues? <span class="dp09-val">${escapeHtml(d.cuantoTiempo)}</span>
+              </td>
+              <td style="width:36%;">
+                <span class="dp09-lbl">MANIFESTACIONES CLINICAS:</span><br>
+                ${chkBox(d.manifestaciones.includes('Liquido turbio'))} Liquido turbio<br>
+                ${chkBox(d.manifestaciones.includes('Dolor abdominal'))} Dolor abdominal<br>
+                ${chkBox(d.manifestaciones.includes('Fiebre'))} Fiebre
+              </td>
+            </tr>
+          </table>
+
+          <div class="dp09-sec-bar">2. CAUSA DE LA PERITONITIS</div>
+          <table class="dp09-tbl">
+            <tr>
+              <td style="width:34%;">
+                <span class="dp09-lbl">HOSPITALIZACIÓN:</span> &nbsp; ${chkBox(d.hospPrevia === 'SI')} SI &nbsp; ${chkBox(d.hospPrevia === 'NO')} NO<br>
+                Motivo: <span class="dp09-val">${escapeHtml(d.hospMotivo)}</span><br>
+                Dias previos al evento: <span class="dp09-val">${escapeHtml(d.hospDiasPrev)}</span><br>
+                Lugar: <span class="dp09-val">${escapeHtml(d.hospLugar)}</span>
+              </td>
+              <td style="width:36%;">
+                <span class="dp09-lbl">DESCONEXION ACCIDENTAL:</span> &nbsp; ${chkBox(d.desconexion === 'SI')} SI &nbsp; ${chkBox(d.desconexion === 'NO')} NO<br>
+                Fecha: <span class="dp09-val">${escapeHtml(fmtD(d.desconexionFecha))}</span> &nbsp; ¿Dónde? <span class="dp09-val">${escapeHtml(d.desconexionDonde)}</span><br>
+                <span class="dp09-lbl">Parte del sistema:</span><br>
+                ${chkBox(d.parteSistema === 'Tapón')} Tapón &nbsp; ${chkBox(d.parteSistema === 'Conector')} Conector<br>
+                ${chkBox(d.parteSistema === 'Linea transfer.')} Linea transfer. &nbsp; ${chkBox(d.parteSistema === 'Sist bolsa Gemela')} Sist bolsa Gemela<br>
+                ${chkBox(d.parteSistema === 'Catéter')} Catéter &nbsp; ${chkBox(d.parteSistema === 'Sist Home Choice')} Sist Home Choice
+              </td>
+              <td style="width:30%;">
+                <span class="dp09-lbl">CAMBIOS EN LA TÉCNICA:</span> &nbsp; ${chkBox(d.cambiosTecnica === 'SI')} SI &nbsp; ${chkBox(d.cambiosTecnica === 'NO')} NO<br>
+                ¿Quién? <span class="dp09-val">${escapeHtml(d.quienCambio)}</span><br>
+                ¿El cambio se realizó fuera del lugar acostumbrado? ${chkBox(d.fueraLugar === 'SI')} SI ${chkBox(d.fueraLugar === 'NO')} NO<br>
+                ¿Le realizaron algún cambio? ${chkBox(d.cambioUnidad === 'SI')} SI ${chkBox(d.cambioUnidad === 'NO')} NO<br>
+                ¿Quién le realizo el cambio? ${chkBox(d.quienUnidad === 'Médico')} Médico ${chkBox(d.quienUnidad === 'Enfra.')} Enfra. ${chkBox(d.quienUnidad === 'Familiar')} Familiar
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="dp09-lbl">Lugar donde le realizaron el cambio:</span><br>
+                ${chkBox(d.lugarUnidad === 'Urgencias')} Urgencias &nbsp; ${chkBox(d.lugarUnidad === 'Piso')} Piso<br>
+                ${chkBox(d.lugarUnidad === 'Consultorio')} Consultorio &nbsp; ${chkBox(d.lugarUnidad === 'Otra unidad')} Otra unidad
+              </td>
+              <td>
+                ¿Cambios en el material utilizado? ${chkBox(d.cambioMaterial === 'SI')} SI ${chkBox(d.cambioMaterial === 'NO')} NO · ¿Cuál? <span class="dp09-val">${escapeHtml(d.cualMaterial)}</span><br>
+                ¿Cambios en el lavado y secado de manos? ${chkBox(d.cambioLavado === 'SI')} SI ${chkBox(d.cambioLavado === 'NO')} NO<br>
+                ¿Cambio de soluciones antisépticas? ${chkBox(d.cambioAntiseptico === 'SI')} SI ${chkBox(d.cambioAntiseptico === 'NO')} NO · ¿Cuál? <span class="dp09-val">${escapeHtml(d.cualAntiseptico)}</span><br>
+                ¿Reutilización del tapon minicap? ${chkBox(d.reutilizaMinicap === 'SI')} SI ${chkBox(d.reutilizaMinicap === 'NO')} NO
+              </td>
+              <td>
+                <span class="dp09-lbl">Presencia de Factores predisponentes:</span><br>
+                ${chkBox(d.factores.includes('Infección de sitio de salida'))} Infección de sitio de salida<br>
+                ${chkBox(d.factores.includes('Infección del tunel'))} Infección del tunel<br>
+                ${chkBox(d.factores.includes('Portador nasal'))} Portador nasal
+              </td>
+            </tr>
+          </table>
+
+          <div class="dp09-sec-bar">3. REVISIÓN DE LA TÉCNICA</div>
+          <table class="dp09-tbl">
+            <tr>
+              <td style="width:24%;"><span class="dp09-lbl">Fecha de la revisión:</span><br><span class="dp09-val">${escapeHtml(fmtD(d.revFecha))}</span></td>
+              <td style="width:42%;">
+                <span class="dp09-lbl">Personas a las que se revisa la técnica:</span><br>
+                ${chkBox(d.revPersona.includes('Paciente'))} Paciente &nbsp;
+                ${chkBox(d.revPersona.includes('Familiar'))} Familiar &nbsp;
+                ${chkBox(d.revPersona === 'Otro')} Otro<br>
+                Especifique: <span class="dp09-val">${escapeHtml(d.revOtro)}</span>
+              </td>
+              <td style="width:34%;">
+                <span class="dp09-lbl">Proxima revisión:</span> <span class="dp09-val">${escapeHtml(fmtD(d.revProxima))}</span><br>
+                <span class="dp09-lbl">Visita domiciliaria:</span> <span class="dp09-val">${escapeHtml(d.visitaDom)}</span><br>
+                <span class="dp09-lbl">Responsable de la visita:</span> <span class="dp09-val">${escapeHtml(d.respVisita)}</span>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="3"><span class="dp09-lbl">Observaciones:</span> <span class="dp09-val">${escapeHtml(d.revObs)}</span></td>
+            </tr>
+          </table>
+
+          <div class="dp09-sec-bar">4. TRATAMIENTO</div>
+          <table class="dp09-tbl">
+            <tr>
+              <td colspan="2">
+                ${chkBox(d.txTipoInf === 'I.S.S.')} I.S.S. &nbsp;&nbsp;&nbsp;
+                ${chkBox(d.txTipoInf === 'Infección del tunel')} Infección del tunel &nbsp;&nbsp;&nbsp;
+                ${chkBox(d.txTipoInf === 'Peritonitis')} Peritonitis
+              </td>
+              <td colspan="2"><span class="dp09-lbl">Fecha inicio de tratamiento:</span> <span class="dp09-val">${escapeHtml(fmtD(d.txFechaInicio))}</span></td>
+            </tr>
+            <tr>
+              <th style="width:38%;">Antibiotico</th>
+              <th style="width:26%;">Dosis</th>
+              <th style="width:18%;">Vía</th>
+              <th style="width:18%;">N° de días</th>
+            </tr>
+            ${txDisplay.map(r => `
+              <tr>
+                <td style="height:15px;"><span class="dp09-val">${escapeHtml(r.antibiotico)}</span></td>
+                <td><span class="dp09-val">${escapeHtml(r.dosis)}</span></td>
+                <td style="text-align:center;"><span class="dp09-val">${escapeHtml(r.via)}</span></td>
+                <td style="text-align:center;"><span class="dp09-val">${escapeHtml(r.dias)}</span></td>
+              </tr>
+            `).join('')}
+          </table>
+
+          <div class="dp09-foot">
+            <div>*ESTE FORMATO SE REALIZARÁ CADA VEZ QUE UN PACIENTE PRESENTE PERITONITIS<br>Copia Controlada</div>
+            <img src="${LOGO_DP09_FOOTER}" alt="" />
+          </div>
+        </div>
+      `;
+
+      const hoja2 = `
+        <div class="dp09-page">
+          ${renderDp09Header(2)}
+
+          <div class="dp09-sec-bar">5. CULTIVO</div>
+          <table class="dp09-tbl">
+            <tr>
+              <td style="width:28%;"><span class="dp09-lbl">Fecha de cultivo:</span><br><span class="dp09-val">${escapeHtml(fmtD(d.cultivoFecha))}</span></td>
+              <td style="width:72%;"><span class="dp09-lbl">Resultado de cultivo:</span><br><span class="dp09-val">${escapeHtml(d.cultivoRes)}</span></td>
+            </tr>
+            <tr>
+              <td>
+                <span class="dp09-lbl">Con base a resultados ¿se modifico esquema de antibiótico?</span><br>
+                ${chkBox(d.cultivoMod === 'SI')} SI &nbsp;&nbsp; ${chkBox(d.cultivoMod === 'NO')} NO
+              </td>
+              <td>
+                <span class="dp09-lbl">Fecha de inicio:</span> <span class="dp09-val">${escapeHtml(fmtD(d.cultivoFechaMod))}</span> &nbsp;&nbsp;&nbsp;
+                <span class="dp09-lbl">Duracion del tratamiento:</span> <span class="dp09-val">${escapeHtml(d.cultivoDuracion)}</span><br>
+                <span class="dp09-lbl">¿Cómo?</span> <span class="dp09-val">${escapeHtml(d.cultivoComo)}</span>
+              </td>
+            </tr>
+          </table>
+
+          <div class="dp09-sec-bar">6. HOSPITALIZACIÓN</div>
+          <table class="dp09-tbl">
+            <tr>
+              <td style="width:24%;"><span class="dp09-lbl">Fecha de ingreso:</span><br><span class="dp09-val">${escapeHtml(fmtD(d.hospIngFecha))}</span></td>
+              <td style="width:76%;"><span class="dp09-lbl">Dx. De ingreso:</span><br><span class="dp09-val">${escapeHtml(d.hospIngDx)}</span></td>
+            </tr>
+            <tr>
+              <td><span class="dp09-lbl">Fecha de egreso:</span><br><span class="dp09-val">${escapeHtml(fmtD(d.hospEgrFecha))}</span></td>
+              <td>
+                <span class="dp09-lbl">Dx. De egreso:</span> <span class="dp09-val">${escapeHtml(d.hospEgrDx)}</span>
+                &nbsp;&nbsp;&nbsp; <span class="dp09-lbl">N° de días:</span> <span class="dp09-val">${escapeHtml(d.hospDias)}</span>
+              </td>
+            </tr>
+          </table>
+
+          <div class="dp09-sec-bar">7. RESULTADO FINAL</div>
+          <table class="dp09-tbl">
+            <tr>
+              <td style="width:32%;">
+                ${chkBox(d.resultadoFinal === 'Resuelto')} Resuelto<br>
+                ${chkBox(d.resultadoFinal === 'No resuelto')} No resuelto
+              </td>
+              <td style="width:44%;">
+                ${chkBox(d.resultadoFinal === 'Retiro del cateter')} Retiro del cateter<br>
+                ${chkBox(d.resultadoFinal === 'Paso a hemodialisis temporal')} Paso a hemodialisis temporal<br>
+                ${chkBox(d.resultadoFinal === 'Paso a hemodiálisis definitiva')} Paso a hemodiálisis definitiva
+              </td>
+              <td style="width:24%;">
+                ${chkBox(d.resultadoFinal === 'Defunción')} Defunción
+              </td>
+            </tr>
+          </table>
+
+          <div class="dp09-sec-bar">8. SEGUIMIENTO DEL TRATAMIENTO ANTIMICROBIANO</div>
+          <table class="dp09-tbl">
+            <thead>
+              <tr>
+                <th style="width:11%;">FECHA</th>
+                <th style="width:14%;">CELULARIDAD</th>
+                <th style="width:12%;">TINCIÓN DE GRAM</th>
+                <th style="width:14%;">CULTIVO</th>
+                <th style="width:16%;">MEDICAMENTO</th>
+                <th style="width:11%;">DOSIS</th>
+                <th style="width:7%;">VIA</th>
+                <th style="width:7%;">DÍAS</th>
+                <th style="width:8%;">DÍAS HOSP.</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${segDisplay.map(r => `
+                <tr>
+                  <td style="height:17px; text-align:center;"><span class="dp09-val">${escapeHtml(fmtD(r.fecha))}</span></td>
+                  <td><span class="dp09-val">${escapeHtml(r.celularidad)}</span></td>
+                  <td><span class="dp09-val">${escapeHtml(r.gram)}</span></td>
+                  <td><span class="dp09-val">${escapeHtml(r.cultivo)}</span></td>
+                  <td><span class="dp09-val">${escapeHtml(r.medicamento)}</span></td>
+                  <td><span class="dp09-val">${escapeHtml(r.dosis)}</span></td>
+                  <td style="text-align:center;"><span class="dp09-val">${escapeHtml(r.via)}</span></td>
+                  <td style="text-align:center;"><span class="dp09-val">${escapeHtml(r.dias)}</span></td>
+                  <td style="text-align:center;"><span class="dp09-val">${escapeHtml(r.diasHosp)}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div class="dp09-foot">
+            <div>Copia Controlada</div>
+            <img src="${LOGO_DP09_FOOTER}" alt="" />
+          </div>
+        </div>
+      `;
+
+      const printSheet = document.getElementById('printSheet');
+      printSheet.innerHTML = hoja1 + hoja2;
+
+      document.body.classList.add('printing-form');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-form');
+      }, 400);
     }
 
     updateDateHeader();
