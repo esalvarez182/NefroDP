@@ -1320,7 +1320,7 @@
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
+      <div class="brand" onclick="irAInicioNefroDP()" style="cursor:pointer;" title="Ir a la página de inicio de NefroDP">
         <div class="brand-badge">DP</div>
         <div>
           <h1>NefroDP <span style="font-weight:400; font-size:13px; opacity:0.85;">| Reciente Ingreso Diálisis Peritoneal</span></h1>
@@ -1347,9 +1347,7 @@
         <button class="btn btn-ghost-white" onclick="openModal('modalManual')">
           <span>+ Manual</span>
         </button>
-        <button class="btn btn-ghost-white" onclick="openModal('modalFirebase')" title="Configurar API Key Firebase">
-          <span>⚙️ Firebase</span>
-        </button>
+
         <button class="btn btn-ghost-white" onclick="imprimirListaDP()" title="Imprimir pase">
           <span>🖨️</span>
         </button>
@@ -1382,7 +1380,7 @@
         <table>
           <thead>
             <tr>
-              <th>Paciente (Ordenado por Cama ↓↑ · Click → Perfil DP)</th>
+              <th>Paciente</th>
               <th class="center">TNK</th>
               <th class="center">Hoja Qx</th>
               <th class="center">Consentimiento</th>
@@ -1407,7 +1405,9 @@
     <div class="modal" style="max-width:880px;">
       <div class="modal-header">
         <h2 id="perfHeaderTitle">👤 Perfil Clínico — Diálisis Peritoneal</h2>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-lab btn-sm" id="btnTopHojaQx" onclick="accionTopHojaQx()">📄 Hoja Qx</button>
+          <input type="file" id="perfHojaQxInput" accept=".pdf,application/pdf" style="display:none;" onchange="subirPdfHojaQx(event)" />
           <button type="button" class="btn btn-lab btn-sm" onclick="abrirLabDesdePerfil()">🧪 Solicitar Lab / Rx</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modalPerfil')">✕</button>
         </div>
@@ -1524,7 +1524,10 @@
         <div class="profile-section">
           <div class="profile-section-head">
             <h3>📅 Próxima Cita y Pendientes a Revisar</h3>
-            <span class="tag" id="perfCitaTag">Sin cita programada</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="tag" id="perfCitaTag">Sin cita programada</span>
+              <button type="button" class="btn btn-danger-soft btn-sm" onclick="eliminarProximaCita()">🗑️ Eliminar cita</button>
+            </div>
           </div>
           <div class="form-row">
             <label class="field" style="max-width:210px;">
@@ -1536,26 +1539,6 @@
               <input type="text" id="perfProximaCitaNotas" placeholder="Ej. Revisar cultivo, ajustar solución, valorar retiro puntos..." />
             </label>
           </div>
-        </div>
-
-        <!-- 2C. HOJA QUIRÚRGICA (PDF TRANSQUIRÚRGICO) -->
-        <div class="profile-section">
-          <div class="profile-section-head">
-            <h3>📄 Hoja Quirúrgica y Detalles Transquirúrgicos (PDF)</h3>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <label class="btn btn-lab btn-sm" style="cursor:pointer;">
-                ⬆️ Subir PDF Hoja Qx
-                <input type="file" id="perfHojaQxInput" accept=".pdf,application/pdf" style="display:none;" onchange="subirPdfHojaQx(event)" />
-              </label>
-              <button type="button" class="btn btn-primary btn-sm" id="btnVerHojaQx" style="display:none;" onclick="verReimprimirHojaQx()">👁️ Ver / Reimprimir PDF</button>
-              <button type="button" class="btn btn-danger-soft btn-sm" id="btnEliminarHojaQx" style="display:none;" onclick="eliminarPdfHojaQx()" title="Quitar PDF">✕</button>
-            </div>
-          </div>
-          <div id="perfHojaQxStatus" style="font-size:12px; color:var(--muted); margin-bottom:6px;">Sin PDF de hoja quirúrgica cargado.</div>
-          <label class="field">
-            Notas / Hallazgos transquirúrgicos relevantes
-            <input type="text" id="perfNotasQx" placeholder="Ej. Colocación sin incidentes, omentectomía parcial, prueba permeabilidad adecuada..." />
-          </label>
         </div>
 
         <!-- 3. HISTORIAL DE PERITONITIS E INFECCIONES DE SITIO DE SALIDA + CITOQUÍMICOS -->
@@ -3049,12 +3032,35 @@
 
       empty.style.display = "none";
       tbody.innerHTML = filtered.map(p => {
+        const isHosp = isCurrentlyHospitalized(p);
         const demo = [
           p.edad ? `${escapeHtml(p.edad)}a` : '',
           p.sexo ? escapeHtml(p.sexo) : ''
         ].filter(Boolean).join('/');
         const rxBadge = getRxShortLabel(p.prescripcion);
         const infCount = Array.isArray(p.infecciones) ? p.infecciones.length : 0;
+
+        if (!isHosp) {
+          return `
+            <tr>
+              <td colspan="7" class="patient-cell">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="patient-name-link" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil clínico">
+                    ${escapeHtml(p.nombre)}
+                  </button>
+                  <span style="font-size:12px; color:var(--muted);">Exp: <strong>${escapeHtml(p.expediente || 'S/E')}</strong></span>
+                  ${demo ? `<span style="font-size:12px; color:var(--muted);">· ${demo}</span>` : ''}
+                  ${rxBadge ? `<span class="badge-rx">💧 ${escapeHtml(rxBadge)}</span>` : ''}
+                  ${infCount > 0 ? `<span class="badge-inf">🦠 ${infCount} ep.</span>` : ''}
+                  <span class="badge-bed" style="background:#fef3c7; color:#92400e;">Programa DP · No hospitalizado (click en nombre para perfil)</span>
+                </div>
+              </td>
+              <td class="center action-cell no-print">
+                <button class="btn btn-primary btn-sm" onclick="abrirPerfilPaciente('${p.id}')">Ver Perfil</button>
+              </td>
+            </tr>
+          `;
+        }
 
         return `
           <tr>
@@ -3073,7 +3079,6 @@
                 ${infCount > 0 ? `<span class="badge-inf">🦠 ${infCount} ep.</span>` : ''}
                 ${p.proximaCitaFecha ? `<span class="badge-doc" style="background:#eef2ff; color:#3730a3; border-color:#c7d2fe;">📅 Cita: ${escapeHtml(p.proximaCitaFecha)}</span>` : ''}
                 ${p.hojaQxPdfData ? `<span class="badge-doc" style="background:#f0fdf4; color:#166534; border-color:#bbf7d0;">📄 PDF Qx</span>` : ''}
-                ${!isCurrentlyHospitalized(p) ? `<span class="badge-bed" style="background:#fef3c7; color:#92400e;">Programa DP · No hospitalizado</span>` : ''}
               </div>
             </td>
             <td class="center">
@@ -3175,19 +3180,53 @@
       tag.textContent = f ? `Cita: ${f}` : 'Sin cita programada';
     }
 
+    function irAInicioNefroDP() {
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) searchEl.value = "";
+      currentFilter = "all";
+      document.querySelectorAll('.chip').forEach((c, idx) => c.classList.toggle('active', idx === 0));
+      renderChecklist();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function updateHojaQxUI(p) {
-      const statusEl = document.getElementById('perfHojaQxStatus');
-      const btnVer = document.getElementById('btnVerHojaQx');
-      const btnDel = document.getElementById('btnEliminarHojaQx');
+      const btnTop = document.getElementById('btnTopHojaQx');
+      if (!btnTop) return;
       if (p && p.hojaQxPdfData) {
-        statusEl.innerHTML = `✅ Archivo cargado: <strong>${escapeHtml(p.hojaQxPdfName || 'Hoja_Quirurgica.pdf')}</strong>`;
-        btnVer.style.display = 'inline-flex';
-        btnDel.style.display = 'inline-flex';
+        btnTop.textContent = "📄 Ver Hoja Qx";
+        btnTop.className = "btn btn-primary btn-sm";
+        btnTop.title = `Abrir PDF: ${p.hojaQxPdfName || 'Hoja_Quirurgica.pdf'}`;
       } else {
-        statusEl.textContent = 'Sin PDF de hoja quirúrgica cargado.';
-        btnVer.style.display = 'none';
-        btnDel.style.display = 'none';
+        btnTop.textContent = "📄 Subir Hoja Qx";
+        btnTop.className = "btn btn-lab btn-sm";
+        btnTop.title = "Subir PDF de Hoja Quirúrgica";
       }
+    }
+
+    function accionTopHojaQx() {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p) return;
+      if (p.hojaQxPdfData) {
+        verReimprimirHojaQx();
+      } else {
+        const inp = document.getElementById('perfHojaQxInput');
+        if (inp) inp.click();
+      }
+    }
+
+    async function eliminarProximaCita() {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p) return;
+      document.getElementById('perfProximaCitaFecha').value = "";
+      document.getElementById('perfProximaCitaNotas').value = "";
+      p.proximaCitaFecha = "";
+      p.proximaCitaNotas = "";
+      updateCitaTagUI();
+      recordPatientActivity(p, "Eliminó próxima cita agendada");
+      renderChecklist();
+      await syncPatient(p);
+      showToast("Próxima cita eliminada.");
     }
 
     function subirPdfHojaQx(event) {
@@ -3263,7 +3302,6 @@
       document.getElementById('perfProximaCitaNotas').value = p.proximaCitaNotas || "";
       updateCitaTagUI();
 
-      document.getElementById('perfNotasQx').value = p.notasQx || "";
       updateHojaQxUI(p);
 
       const rx = p.prescripcion || {};
@@ -3872,7 +3910,6 @@
       p.prescripcion = { ...tempRx };
       p.proximaCitaFecha = document.getElementById('perfProximaCitaFecha').value;
       p.proximaCitaNotas = document.getElementById('perfProximaCitaNotas').value.trim();
-      p.notasQx = document.getElementById('perfNotasQx').value.trim();
 
       const details = [];
       if (tempRx.modalidad) details.push(`Rx ${tempRx.modalidad}`);
