@@ -20,6 +20,8 @@
       --border: #dbe3e6;
       --danger: #b91c1c;
       --danger-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
       --radius: 12px;
     }
@@ -44,7 +46,7 @@
       box-shadow: 0 3px 12px rgba(15, 118, 110, 0.22);
     }
     .topbar-inner {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -145,6 +147,12 @@
       border: 1px solid var(--border);
     }
     .btn-outline:hover { background: #f8fafc; }
+    .btn-lab {
+      background: var(--primary-tint);
+      color: var(--primary-dark);
+      border: 1px solid #86c7b7;
+    }
+    .btn-lab:hover { background: var(--primary-soft); }
     .btn-danger-soft {
       background: var(--danger-bg);
       color: var(--danger);
@@ -153,7 +161,7 @@
 
     /* Container */
     .container {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -227,7 +235,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 960px;
+      min-width: 1040px;
     }
     thead th {
       background: var(--primary-soft);
@@ -253,12 +261,25 @@
       vertical-align: middle;
     }
 
-    .patient-cell { min-width: 235px; }
-    .patient-name {
+    .patient-cell { min-width: 245px; }
+    .patient-name-link {
       font-weight: 700;
-      color: var(--text);
-      display: block;
+      color: var(--primary-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 13.5px;
+      cursor: pointer;
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      font-family: inherit;
+    }
+    .patient-name-link:hover {
+      text-decoration: underline;
+      color: var(--primary);
     }
     .patient-meta {
       font-size: 12px;
@@ -281,6 +302,23 @@
       background: var(--primary-tint);
       color: var(--primary-dark);
       border: 1px solid var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-rx {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-inf {
+      background: var(--warn-bg);
+      color: var(--warn);
       padding: 1px 6px;
       border-radius: 5px;
       font-size: 11px;
@@ -345,7 +383,7 @@
     }
     .obs-input {
       width: 100%;
-      min-width: 195px;
+      min-width: 185px;
       border: 1px solid var(--border);
       border-radius: 7px;
       padding: 6px 8px;
@@ -360,6 +398,13 @@
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
+    }
+
+    .action-cell { white-space: nowrap; }
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     /* Modals */
@@ -378,8 +423,8 @@
       background: #fff;
       border-radius: 14px;
       width: 100%;
-      max-width: 720px;
-      max-height: 88vh;
+      max-width: 820px;
+      max-height: 92vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -392,6 +437,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
     .modal-header h2 {
       margin: 0;
@@ -403,7 +449,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
     .modal-footer {
       padding: 12px 18px;
@@ -413,10 +459,11 @@
       align-items: center;
       gap: 8px;
       background: #f8fafc;
+      flex-wrap: wrap;
     }
     .form-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
     }
     label.field {
@@ -433,6 +480,189 @@
       padding: 8px 10px;
       font-size: 13px;
       font-family: inherit;
+      background: #fff;
+    }
+
+    /* Profile Header & Sections */
+    .profile-demographics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .demo-item span {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .demo-item strong {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .profile-section {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      background: #fff;
+    }
+    .profile-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .profile-section-head h3 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Pill Checkboxes for Quick Prescription */
+    .rx-group-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+      display: block;
+    }
+    .pill-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .pill-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+    .pill-chk input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+    }
+    .pill-chk.selected {
+      background: var(--primary-tint);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .rx-summary-banner {
+      background: var(--primary-tint);
+      border: 1px solid var(--primary-soft);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      color: #0f3d38;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* Infection Cards */
+    .inf-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--warn);
+      border-radius: 9px;
+      padding: 9px 12px;
+      background: #fffbeb;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .inf-card.iss {
+      border-left-color: #0284c7;
+      background: #f0f9ff;
+    }
+    .inf-title {
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .inf-meta {
+      font-size: 12px;
+      color: #334155;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .new-inf-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .new-inf-box.open { display: flex; }
+
+    /* Lab / Rad Selector Chips & Subpanels */
+    .lab-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary-dark);
+      letter-spacing: 0.4px;
+      margin-top: 4px;
+    }
+    .study-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .study-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .study-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .subpanel-box {
+      background: var(--primary-tint);
+      border: 1px solid var(--primary-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .subpanel-box .sub-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
     }
 
     /* Hospitalizados List in Modal */
@@ -491,13 +721,125 @@
       color: var(--muted);
     }
 
+    /* Printable Official ISSSTE Forms Layer */
+    #printSheet { display: none; }
+
     @media print {
-      .topbar, .toolbar, .no-print { display: none !important; }
-      body { background: #fff; }
-      .container { max-width: 100%; padding: 0; }
-      .card { box-shadow: none; border: 1px solid #999; }
-      table { min-width: 100%; font-size: 11px; }
-      .obs-input, .date-input { border: none; padding: 0; }
+      body.printing-form .topbar,
+      body.printing-form .container,
+      body.printing-form .modal-backdrop,
+      body.printing-form .toast {
+        display: none !important;
+      }
+      body.printing-form #printSheet {
+        display: block !important;
+        background: #fff;
+        color: #000;
+        font-family: Arial, Helvetica, sans-serif;
+        padding: 0;
+        margin: 0;
+      }
+
+      body:not(.printing-form) .topbar,
+      body:not(.printing-form) .toolbar,
+      body:not(.printing-form) .no-print {
+        display: none !important;
+      }
+      body:not(.printing-form) { background: #fff; }
+      body:not(.printing-form) .container { max-width: 100%; padding: 0; }
+      body:not(.printing-form) .card { box-shadow: none; border: 1px solid #999; }
+      body:not(.printing-form) table { min-width: 100%; font-size: 11px; }
+      body:not(.printing-form) .obs-input,
+      body:not(.printing-form) .date-input { border: none; padding: 0; }
+    }
+
+    /* ISSSTE Official Form Styling */
+    .issste-page {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto 18px auto;
+      border: 2px solid #111;
+      padding: 12px 16px;
+      background: #fff;
+      font-size: 11px;
+      line-height: 1.3;
+      page-break-inside: avoid;
+    }
+    .issste-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1.5px solid #111;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .issste-inst {
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    .issste-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+    .issste-code {
+      font-size: 9px;
+      text-align: right;
+      font-weight: 700;
+    }
+    .issste-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      border-top: 1px solid #111;
+      border-left: 1px solid #111;
+      margin-bottom: 8px;
+    }
+    .issste-cell {
+      border-right: 1px solid #111;
+      border-bottom: 1px solid #111;
+      padding: 4px 6px;
+    }
+    .issste-lbl {
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: block;
+      color: #222;
+    }
+    .issste-val {
+      font-size: 11px;
+      font-weight: 600;
+      min-height: 15px;
+      display: block;
+    }
+    .issste-box {
+      border: 1px solid #111;
+      padding: 6px 8px;
+      min-height: 62px;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+    }
+    .issste-sign-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 12px;
+      text-align: center;
+      font-size: 10px;
+    }
+    .issste-sign-line {
+      border-top: 1px solid #111;
+      padding-top: 3px;
+      margin-top: 22px;
+    }
+    .issste-consent {
+      font-size: 8.5px;
+      line-height: 1.25;
+      border-top: 1px dashed #444;
+      padding-top: 5px;
+      margin-top: 6px;
     }
   </style>
 </head>
@@ -530,7 +872,7 @@
         <button class="btn btn-ghost-white" onclick="openModal('modalFirebase')" title="Configurar API Key Firebase">
           <span>⚙️ Firebase</span>
         </button>
-        <button class="btn btn-ghost-white" onclick="window.print()" title="Imprimir pase">
+        <button class="btn btn-ghost-white" onclick="imprimirListaDP()" title="Imprimir pase">
           <span>🖨️</span>
         </button>
       </div>
@@ -562,14 +904,14 @@
         <table>
           <thead>
             <tr>
-              <th>Paciente (Cama · Nombre · Expediente)</th>
+              <th>Paciente (Click en nombre → Perfil DP)</th>
               <th class="center">TNK</th>
               <th class="center">Hoja Qx</th>
               <th class="center">Consentimiento</th>
               <th class="center">DP</th>
               <th>Curso (Fecha inicio)</th>
               <th>Observaciones</th>
-              <th class="center no-print">Quitar</th>
+              <th class="center no-print">Solicitudes / Acción</th>
             </tr>
           </thead>
           <tbody id="checklistBody"></tbody>
@@ -581,6 +923,195 @@
       </div>
     </div>
   </main>
+
+  <!-- MODAL PERFIL CLÍNICO DEL PACIENTE DP -->
+  <div class="modal-backdrop" id="modalPerfil">
+    <div class="modal" style="max-width:860px;">
+      <div class="modal-header">
+        <h2 id="perfHeaderTitle">👤 Perfil Clínico — Diálisis Peritoneal</h2>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-lab btn-sm" onclick="abrirLabDesdePerfil()">🧪 Solicitar Lab / Rx</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modalPerfil')">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- 1. FICHA DEMOGRÁFICA -->
+        <div class="profile-demographics" id="perfDemographics"></div>
+
+        <!-- 2. LLENADO RÁPIDO DE PRESCRIPCIÓN DP -->
+        <div class="profile-section">
+          <div class="profile-section-head">
+            <h3>💧 Prescripción de Diálisis Peritoneal (Llenado Rápido)</h3>
+            <span class="tag" id="rxStatusTag">Sin prescripción</span>
+          </div>
+
+          <!-- Modalidad -->
+          <span class="rx-group-label">Modalidad de Diálisis:</span>
+          <div class="pill-options" id="rxModalidadGroup">
+            <label class="pill-chk" onclick="selectRxSingle('modalidad', 'DPCA', this)">
+              <input type="checkbox" id="chkModDPCA" /> DPCA (Manual)
+            </label>
+            <label class="pill-chk" onclick="selectRxSingle('modalidad', 'DPA', this)">
+              <input type="checkbox" id="chkModDPA" /> DPA (Automatizada / Cicladora)
+            </label>
+          </div>
+
+          <!-- Tipo de Solución (permite marcar una o varias concentraciones) -->
+          <span class="rx-group-label">Tipo de Solución (Concentración):</span>
+          <div class="pill-options" id="rxSolucionGroup">
+            <label class="pill-chk" onclick="toggleRxMulti('soluciones', '1.5%', this)">
+              <input type="checkbox" data-val="1.5%" /> 1.5%
+            </label>
+            <label class="pill-chk" onclick="toggleRxMulti('soluciones', '2.5%', this)">
+              <input type="checkbox" data-val="2.5%" /> 2.5%
+            </label>
+            <label class="pill-chk" onclick="toggleRxMulti('soluciones', '4.25%', this)">
+              <input type="checkbox" data-val="4.25%" /> 4.25%
+            </label>
+            <label class="pill-chk" onclick="toggleRxMulti('soluciones', 'Icodextrina', this)">
+              <input type="checkbox" data-val="Icodextrina" /> Icodextrina
+            </label>
+          </div>
+
+          <!-- Tiempo de Permanencia -->
+          <span class="rx-group-label">Tiempo de Permanencia:</span>
+          <div class="pill-options" id="rxPermanenciaGroup">
+            <label class="pill-chk" onclick="selectRxSingle('permanencia', '2 hrs', this)">
+              <input type="checkbox" data-val="2 hrs" /> 2 hrs
+            </label>
+            <label class="pill-chk" onclick="selectRxSingle('permanencia', '4 hrs', this)">
+              <input type="checkbox" data-val="4 hrs" /> 4 hrs
+            </label>
+            <label class="pill-chk" onclick="selectRxSingle('permanencia', '6 hrs', this)">
+              <input type="checkbox" data-val="6 hrs" /> 6 hrs
+            </label>
+          </div>
+
+          <!-- Campos específicos DPCA -->
+          <div id="rxCamposDPCA" style="display:none; margin-bottom:10px;">
+            <div class="form-row">
+              <label class="field">
+                Número de recambios al día (DPCA)
+                <input type="number" min="1" max="10" id="rxDpcaRecambios" placeholder="Ej. 4" oninput="updateRxSummary()" />
+              </label>
+              <label class="field">
+                Volumen por recambio (opcional)
+                <input type="text" id="rxDpcaVolumen" placeholder="Ej. 2000 ml" oninput="updateRxSummary()" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Campos específicos DPA -->
+          <div id="rxCamposDPA" style="display:none; margin-bottom:10px;">
+            <div class="form-row" style="margin-bottom:8px;">
+              <label class="field">
+                Tiempo total de terapia (DPA)
+                <input type="text" id="rxDpaTiempoTotal" placeholder="Ej. 9 hrs" oninput="updateRxSummary()" />
+              </label>
+              <label class="field">
+                Número de recambios (ciclos)
+                <input type="number" min="1" max="15" id="rxDpaRecambios" placeholder="Ej. 5" oninput="updateRxSummary()" />
+              </label>
+              <label class="field">
+                Meta de UF
+                <input type="text" id="rxDpaMetaUf" placeholder="Ej. 800 - 1000 ml" oninput="updateRxSummary()" />
+              </label>
+            </div>
+
+            <span class="rx-group-label">Drenaje en DPA:</span>
+            <div class="pill-options" id="rxDrenajeGroup" style="margin-bottom:6px;">
+              <label class="pill-chk" onclick="toggleRxMulti('drenajes', 'Drenaje inicial', this)">
+                <input type="checkbox" data-val="Drenaje inicial" /> Drenaje inicial
+              </label>
+              <label class="pill-chk" onclick="toggleRxMulti('drenajes', 'Drenaje final', this)">
+                <input type="checkbox" data-val="Drenaje final" /> Drenaje final
+              </label>
+            </div>
+          </div>
+
+          <!-- Uresis Residual y Diurético -->
+          <div class="form-row" style="margin-top:6px;">
+            <label class="field">
+              Uresis Residual (ml / 24h o estado)
+              <input type="text" id="rxUresis" placeholder="Ej. 650 ml/24h o Anuria" oninput="updateRxSummary()" />
+            </label>
+            <label class="field">
+              Diurético
+              <input type="text" id="rxDiuretico" placeholder="Ej. Furosemida 40 mg VO c/12h" oninput="updateRxSummary()" />
+            </label>
+          </div>
+
+          <div class="rx-summary-banner" id="rxSummaryText">Selecciona modalidad y parámetros para generar la prescripción.</div>
+        </div>
+
+        <!-- 3. HISTORIAL DE PERITONITIS E INFECCIONES DE SITIO DE SALIDA -->
+        <div class="profile-section">
+          <div class="profile-section-head">
+            <h3>🦠 Historial de Peritonitis e Infecciones de Sitio de Salida (ISS)</h3>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleFormInfeccion()">+ Registrar Episodio</button>
+          </div>
+
+          <!-- Formulario nuevo episodio -->
+          <div class="new-inf-box" id="formNuevaInfeccion">
+            <div class="form-row">
+              <label class="field">
+                Tipo de Infección *
+                <select id="infTipo">
+                  <option value="Peritonitis">Peritonitis asociada a DP</option>
+                  <option value="Infección de Sitio de Salida (ISS)">Infección de Sitio de Salida (ISS)</option>
+                  <option value="Infección de Túnel">Infección de Túnel</option>
+                </select>
+              </label>
+              <label class="field">
+                Fecha de inicio *
+                <input type="date" id="infFecha" />
+              </label>
+              <label class="field">
+                Microorganismo aislado
+                <input type="text" id="infGermen" placeholder="Ej. S. epidermidis / Cultivo negativo" />
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label class="field">
+                Tratamiento recibido (antibiótico, dosis, vía, días) *
+                <input type="text" id="infTratamiento" placeholder="Ej. Vancomicina IP + Ceftazidima IP x 14 días" />
+              </label>
+              <label class="field">
+                Resolución / Desenlace *
+                <select id="infResolucion">
+                  <option value="Resuelto con tratamiento médico">Resuelto con tratamiento médico</option>
+                  <option value="En tratamiento activo">En tratamiento activo</option>
+                  <option value="Retiro de catéter Tenckhoff">Retiro de catéter Tenckhoff</option>
+                  <option value="Paso a hemodiálisis temporal">Paso a hemodiálisis temporal</option>
+                  <option value="Paso a hemodiálisis definitiva">Paso a hemodiálisis definitiva</option>
+                  <option value="Peritonitis refractaria / Recidivante">Peritonitis refractaria / Recidivante</option>
+                  <option value="Defunción">Defunción</option>
+                </select>
+              </label>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleFormInfeccion()">Cancelar</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="agregarEpisodioInfeccion()">Guardar Episodio</button>
+            </div>
+          </div>
+
+          <!-- Listado historial -->
+          <div id="historialInfeccionesList"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span style="font-size:12px; color:var(--muted);">Los cambios se sincronizan en tiempo real con Firestore.</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalPerfil')">Cerrar</button>
+          <button type="button" class="btn btn-primary" onclick="guardarPerfilPaciente()">💾 Guardar Perfil y Prescripción</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL 1: HOSPITALIZADOS EN TIEMPO REAL (NEFROCENSO) -->
   <div class="modal-backdrop" id="modalHosp">
@@ -649,7 +1180,7 @@
         </div>
         <label class="field">
           Médico Tratante
-          <input type="text" id="manMedico" placeholder="Nombre del médico" />
+          <input type="text" id="manMedico" placeholder="Dr. Emmanuel Sanchez Alvarez" />
         </label>
         <label class="field">
           Observaciones iniciales
@@ -666,7 +1197,123 @@
     </div>
   </div>
 
-  <!-- MODAL 3: CONFIGURACIÓN FIREBASE -->
+  <!-- MODAL 3: SOLICITUD DE LABORATORIO Y RADIOLOGÍA (FORMATOS ISSSTE) -->
+  <div class="modal-backdrop" id="modalSolicitud">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-header">
+        <h2 id="solModalTitle">🧪 Solicitud de Laboratorio / Estudio</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modalSolicitud')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:var(--primary-tint); border:1px solid var(--primary-soft); padding:9px 12px; border-radius:9px; font-size:12.5px;" id="solPatientBanner"></div>
+
+        <div class="form-row">
+          <label class="field">
+            Diagnóstico Presuntivo / Impresión Clínica
+            <input type="text" id="solDiagnostico" value="Enfermedad renal cronica en DP" />
+          </label>
+          <label class="field">
+            Fecha de Solicitud
+            <input type="date" id="solFecha" />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="field">
+            Médico Solicitante
+            <input type="text" id="solMedico" value="Dr. Emmanuel Sanchez Alvarez" />
+          </label>
+          <label class="field">
+            Tipo de Formato
+            <select id="solFormato" onchange="cambiarTipoFormato()">
+              <option value="lab">Solicitud de Análisis Clínicos (FR-HRP-LB-19 · ISSSTE Puebla)</option>
+              <option value="rad">Solicitud de Estudio Radiológico (Rayos X · ISSSTE)</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- SECCIÓN LABORATORIOS -->
+        <div id="seccionLaboratorio">
+          <div class="lab-section-title">Perfil Rápido y Estudios Frecuentes</div>
+          <div class="study-grid" style="margin-bottom:8px;">
+            <button type="button" class="study-btn" onclick="aplicarPerfilRutina()">⭐ RUTINA DP</button>
+            <button type="button" class="study-btn" data-study="Biometría hemática completa" onclick="toggleStudy(this)">Biometría hemática</button>
+            <button type="button" class="study-btn" data-study="Química sanguínea (Glucosa, Urea, Creatinina, Ácido úrico)" onclick="toggleStudy(this)">Química sanguínea</button>
+            <button type="button" class="study-btn" data-study="Electrolitos séricos (Na, K, Cl, Ca, P, Mg)" onclick="toggleStudy(this)">Electrolitos séricos</button>
+            <button type="button" class="study-btn" data-study="Gasometría venosa" onclick="toggleStudy(this)">Gasometría venosa</button>
+            <button type="button" class="study-btn" data-study="Albúmina sérica / Proteínas totales" onclick="toggleStudy(this)">Albúmina / Proteínas</button>
+            <button type="button" class="study-btn" data-study="Perfil de hierro y ferritina" onclick="toggleStudy(this)">Hierro / Ferritina</button>
+            <button type="button" class="study-btn" data-study="PTH intacta y Vitamina D" onclick="toggleStudy(this)">PTH / Vitamina D</button>
+            <button type="button" class="study-btn" data-study="Examen general de orina (EGO)" onclick="toggleStudy(this)">EGO</button>
+            <button type="button" class="study-btn" data-study="Citoquímico y cultivo de líquido peritoneal" onclick="toggleStudy(this)">Líquido peritoneal</button>
+          </div>
+
+          <div class="lab-section-title">Paneles con Desglose (Igual a NefroPase)</div>
+          <div class="study-grid" style="margin-bottom:8px;">
+            <button type="button" class="study-btn" id="panelEsBtn" onclick="toggleSubpanel('subpanelEs', this)">+ Electrolitos séricos completos</button>
+            <button type="button" class="study-btn" id="panelCoagBtn" onclick="toggleSubpanel('subpanelCoag', this)">+ Tiempos de coagulación</button>
+            <button type="button" class="study-btn" id="panelMarcBtn" onclick="toggleSubpanel('subpanelMarc', this)">+ Marcadores tumorales</button>
+          </div>
+
+          <div class="subpanel-box" id="subpanelEs" style="display:none; margin-bottom:8px;">
+            <div class="sub-title">Desglose — Electrolitos séricos completos</div>
+            <div class="study-grid">
+              <button type="button" class="study-btn" data-study="Sodio (Na)" onclick="toggleStudy(this)">Sodio (Na)</button>
+              <button type="button" class="study-btn" data-study="Potasio (K)" onclick="toggleStudy(this)">Potasio (K)</button>
+              <button type="button" class="study-btn" data-study="Cloro (Cl)" onclick="toggleStudy(this)">Cloro (Cl)</button>
+              <button type="button" class="study-btn" data-study="Calcio sérico (Ca)" onclick="toggleStudy(this)">Calcio (Ca)</button>
+              <button type="button" class="study-btn" data-study="Fósforo sérico (P)" onclick="toggleStudy(this)">Fósforo (P)</button>
+              <button type="button" class="study-btn" data-study="Magnesio sérico (Mg)" onclick="toggleStudy(this)">Magnesio (Mg)</button>
+            </div>
+          </div>
+
+          <div class="subpanel-box" id="subpanelCoag" style="display:none; margin-bottom:8px;">
+            <div class="sub-title">Desglose — Tiempos de coagulación</div>
+            <div class="study-grid">
+              <button type="button" class="study-btn" data-study="Tiempo de protrombina (TP)" onclick="toggleStudy(this)">TP</button>
+              <button type="button" class="study-btn" data-study="INR" onclick="toggleStudy(this)">INR</button>
+              <button type="button" class="study-btn" data-study="Tiempo de tromboplastina parcial activada (TPT / TTPa)" onclick="toggleStudy(this)">TPT / TTPa</button>
+            </div>
+          </div>
+
+          <div class="subpanel-box" id="subpanelMarc" style="display:none; margin-bottom:8px;">
+            <div class="sub-title">Desglose — Marcadores tumorales</div>
+            <div class="study-grid">
+              <button type="button" class="study-btn" data-study="Antígeno carcinoembrionario (CEA)" onclick="toggleStudy(this)">CEA</button>
+              <button type="button" class="study-btn" data-study="CA 125" onclick="toggleStudy(this)">CA 125</button>
+              <button type="button" class="study-btn" data-study="Alfafetoproteína (AFP)" onclick="toggleStudy(this)">AFP</button>
+              <button type="button" class="study-btn" data-study="Antígeno prostático específico (APE / PSA)" onclick="toggleStudy(this)">APE / PSA</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN RADIOLOGÍA -->
+        <div id="seccionRadiologia" style="display:none;">
+          <div class="lab-section-title">Estudios Radiológicos Frecuentes</div>
+          <div class="study-grid" style="margin-bottom:8px;">
+            <button type="button" class="study-btn" data-study="Radiografía simple de abdomen (AP y lateral / posición de catéter Tenckhoff)" onclick="toggleStudy(this)">Rx abdomen (catéter TNK)</button>
+            <button type="button" class="study-btn" data-study="Telerradiografía de tórax (PA)" onclick="toggleStudy(this)">Tele de tórax</button>
+            <button type="button" class="study-btn" data-study="Ultrasonido renal y de vías urinarias" onclick="toggleStudy(this)">USG renal</button>
+            <button type="button" class="study-btn" data-study="Ultrasonido de pared abdominal / túnel catéter DP" onclick="toggleStudy(this)">USG pared / túnel DP</button>
+          </div>
+        </div>
+
+        <label class="field">
+          Estudios / Análisis Solicitados (editable)
+          <textarea id="solEstudiosTexto" rows="3" placeholder="Selecciona estudios arriba o escribe los análisis solicitados..."></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" onclick="limpiarSolicitud()">Limpiar</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalSolicitud')">Cerrar</button>
+          <button type="button" class="btn btn-primary" onclick="imprimirFormatoOficial()">🖨️ Generar e Imprimir Formato ISSSTE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: CONFIGURACIÓN FIREBASE -->
   <div class="modal-backdrop" id="modalFirebase">
     <div class="modal" style="max-width:540px;">
       <div class="modal-header">
@@ -709,6 +1356,9 @@
     </div>
   </div>
 
+  <!-- CONTENEDOR PARA IMPRESIÓN OFICIAL ISSSTE -->
+  <div id="printSheet"></div>
+
   <div class="toast" id="toast"></div>
 
   <!-- FIREBASE COMPAT SDK -->
@@ -723,6 +1373,8 @@
       appId: "1:123456789:web:abcdef123456"
     };
 
+    const DEFAULT_DIAGNOSIS = "Enfermedad renal cronica en DP";
+    const DEFAULT_DOCTOR = "Dr. Emmanuel Sanchez Alvarez";
     const STORAGE_KEY_DP = "nefrodp_pacientes_v2";
     const STORAGE_KEY_FB = "nefrodp_fb_config_v1";
 
@@ -730,8 +1382,32 @@
     let hospitalizados = [];
     let selectedHospIds = new Set();
     let currentFilter = "all";
+    let activePatientForLab = null;
+    let activeProfileId = null;
+    let tempRx = {
+      modalidad: "",
+      soluciones: [],
+      permanencia: "",
+      dpcaRecambios: "",
+      dpcaVolumen: "",
+      dpaTiempoTotal: "",
+      dpaRecambios: "",
+      dpaMetaUf: "",
+      drenajes: [],
+      uresis: "",
+      diuretico: ""
+    };
+    let selectedStudies = new Set();
     let db = null;
     let firebaseConnected = false;
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
     function updateDateHeader() {
       const now = new Date();
@@ -792,7 +1468,7 @@
         }
         db = firebase.firestore();
 
-        // 1. Escucha en tiempo real de NefroCenso Hospitalizados (solo actualmente hospitalizados)
+        // 1. Escucha en tiempo real de NefroCenso Hospitalizados
         db.collection("nefrocenso_hospital").onSnapshot((snap) => {
           firebaseConnected = true;
           setSyncStatus('online', 'En línea · NefroCenso activo');
@@ -808,11 +1484,9 @@
               edad: (d.edad || d.age || "").toString().trim(),
               sexo: (d.sexo || d.genero || d.sex || "").toString().trim().toUpperCase(),
               expediente: (d.expediente || d.exp || d.rfc || "").toString().trim(),
-              medico: (d.medico || d.doctor || d.tratante || d.responsable || "").toString().trim(),
-              diagnostico: (d.diagnostico || d.dx || "").toString().trim()
+              medico: (d.medico || d.doctor || d.tratante || d.responsable || "").toString().trim()
             });
           });
-          // Ordenar por cama
           list.sort((a, b) => a.cama.localeCompare(b.cama, 'es', { numeric: true }));
           hospitalizados = list;
           document.getElementById('hospCountBadge').textContent = hospitalizados.length;
@@ -832,6 +1506,9 @@
           pacientesDP = cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           saveLocal();
           renderChecklist();
+          if (activeProfileId && document.getElementById('modalPerfil').classList.contains('open')) {
+            renderHistorialInfecciones();
+          }
         }, (err) => {
           console.warn("Error leyendo nefropase_dp_pacientes:", err);
         });
@@ -968,6 +1645,8 @@
           cursoActivo: false,
           fechaCurso: "",
           observaciones: "",
+          prescripcion: null,
+          infecciones: [],
           createdAt: Date.now()
         };
         pacientesDP.unshift(nuevo);
@@ -985,10 +1664,18 @@
       return !!(p.tnk && p.hojaQx && p.consentimiento && p.dp && p.cursoActivo);
     }
 
+    function getRxShortLabel(rx) {
+      if (!rx || !rx.modalidad) return "";
+      const sols = (rx.soluciones || []).join('/');
+      const rec = rx.modalidad === 'DPCA'
+        ? (rx.dpcaRecambios ? `${rx.dpcaRecambios} rec` : '')
+        : (rx.dpaRecambios ? `${rx.dpaRecambios} ciclos` : '');
+      return [rx.modalidad, sols, rx.permanencia, rec].filter(Boolean).join(' · ');
+    }
+
     function renderChecklist() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
 
-      // Contadores
       document.getElementById('cntAll').textContent = pacientesDP.length;
       document.getElementById('cntPending').textContent = pacientesDP.filter(p => !isComplete(p)).length;
       document.getElementById('cntNoTnk').textContent = pacientesDP.filter(p => !p.tnk).length;
@@ -1026,18 +1713,24 @@
           p.edad ? `${escapeHtml(p.edad)}a` : '',
           p.sexo ? escapeHtml(p.sexo) : ''
         ].filter(Boolean).join('/');
+        const rxBadge = getRxShortLabel(p.prescripcion);
+        const infCount = Array.isArray(p.infecciones) ? p.infecciones.length : 0;
 
         return `
           <tr>
             <td class="patient-cell">
-              <span class="patient-name">
-                ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span> ` : ''}
-                ${escapeHtml(p.nombre)}
-              </span>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : ''}
+                <button type="button" class="patient-name-link" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil clínico, prescripción e historial de infecciones">
+                  ${escapeHtml(p.nombre)}
+                </button>
+              </div>
               <div class="patient-meta">
                 <span>Exp: <strong>${escapeHtml(p.expediente || 'S/E')}</strong></span>
                 ${demo ? `<span>· ${demo}</span>` : ''}
                 ${p.medico ? `<span class="badge-doc">Dr(a). ${escapeHtml(p.medico)}</span>` : ''}
+                ${rxBadge ? `<span class="badge-rx">💧 ${escapeHtml(rxBadge)}</span>` : ''}
+                ${infCount > 0 ? `<span class="badge-inf">🦠 ${infCount} ep.</span>` : ''}
               </div>
             </td>
             <td class="center">
@@ -1072,8 +1765,11 @@
             <td>
               <textarea class="obs-input" placeholder="Observaciones..." onchange="updateObs('${p.id}', this.value)">${escapeHtml(p.observaciones || '')}</textarea>
             </td>
-            <td class="center no-print">
-              <button class="btn btn-danger-soft btn-sm" onclick="removePatient('${p.id}')" title="Quitar de NefroDP">✕</button>
+            <td class="center action-cell no-print">
+              <div class="action-group">
+                <button class="btn btn-lab btn-sm" onclick="abrirSolicitudPaciente('${p.id}')" title="Solicitar laboratorio o estudio">🧪 Lab</button>
+                <button class="btn btn-danger-soft btn-sm" onclick="removePatient('${p.id}')" title="Quitar de NefroDP">✕</button>
+              </div>
             </td>
           </tr>
         `;
@@ -1085,7 +1781,7 @@
       if (!p) return;
       p[field] = val;
       if (field === 'cursoActivo' && val && !p.fechaCurso) {
-        p.fechaCurso = new Date().toISOString().slice(0, 10);
+        p.fechaCurso = getTodayISO();
       }
       renderChecklist();
       syncPatient(p);
@@ -1120,6 +1816,508 @@
       showToast("Paciente eliminado.");
     }
 
+    // =========================================================================
+    // PERFIL DE PACIENTE: PRESCRIPCIÓN RÁPIDA + HISTORIAL DE PERITONITIS / ISS
+    // =========================================================================
+    function abrirPerfilPaciente(id) {
+      const p = pacientesDP.find(x => x.id === id);
+      if (!p) return;
+      activeProfileId = id;
+      if (!Array.isArray(p.infecciones)) p.infecciones = [];
+
+      document.getElementById('perfHeaderTitle').textContent = `👤 ${p.nombre}`;
+      document.getElementById('perfDemographics').innerHTML = `
+        <div class="demo-item"><span>Nombre</span><strong>${escapeHtml(p.nombre)}</strong></div>
+        <div class="demo-item"><span>Expediente</span><strong>${escapeHtml(p.expediente || 'S/E')}</strong></div>
+        <div class="demo-item"><span>Edad</span><strong>${escapeHtml(p.edad ? p.edad + ' años' : 'No reg.')}</strong></div>
+        <div class="demo-item"><span>Sexo</span><strong>${escapeHtml(p.sexo || 'No reg.')}</strong></div>
+        <div class="demo-item"><span>Cama</span><strong>${escapeHtml(p.cama || 'S/C')}</strong></div>
+      `;
+
+      const rx = p.prescripcion || {};
+      tempRx = {
+        modalidad: rx.modalidad || "",
+        soluciones: Array.isArray(rx.soluciones) ? [...rx.soluciones] : [],
+        permanencia: rx.permanencia || "",
+        dpcaRecambios: rx.dpcaRecambios || "",
+        dpcaVolumen: rx.dpcaVolumen || "",
+        dpaTiempoTotal: rx.dpaTiempoTotal || "",
+        dpaRecambios: rx.dpaRecambios || "",
+        dpaMetaUf: rx.dpaMetaUf || "",
+        drenajes: Array.isArray(rx.drenajes) ? [...rx.drenajes] : [],
+        uresis: rx.uresis || "",
+        diuretico: rx.diuretico || ""
+      };
+
+      // Sincronizar UI de prescripción
+      document.getElementById('rxDpcaRecambios').value = tempRx.dpcaRecambios;
+      document.getElementById('rxDpcaVolumen').value = tempRx.dpcaVolumen;
+      document.getElementById('rxDpaTiempoTotal').value = tempRx.dpaTiempoTotal;
+      document.getElementById('rxDpaRecambios').value = tempRx.dpaRecambios;
+      document.getElementById('rxDpaMetaUf').value = tempRx.dpaMetaUf;
+      document.getElementById('rxUresis').value = tempRx.uresis;
+      document.getElementById('rxDiuretico').value = tempRx.diuretico;
+
+      syncRxCheckboxesUI();
+      updateRxSummary();
+
+      // Cerrar formulario nuevo episodio y renderizar historial
+      document.getElementById('formNuevaInfeccion').classList.remove('open');
+      document.getElementById('infFecha').value = getTodayISO();
+      renderHistorialInfecciones();
+
+      openModal('modalPerfil');
+    }
+
+    function abrirLabDesdePerfil() {
+      if (!activeProfileId) return;
+      closeModal('modalPerfil');
+      abrirSolicitudPaciente(activeProfileId);
+    }
+
+    function selectRxSingle(key, val, labelEl) {
+      tempRx[key] = (tempRx[key] === val) ? "" : val;
+      syncRxCheckboxesUI();
+      updateRxSummary();
+    }
+
+    function toggleRxMulti(key, val, labelEl) {
+      const idx = tempRx[key].indexOf(val);
+      if (idx >= 0) tempRx[key].splice(idx, 1);
+      else tempRx[key].push(val);
+      syncRxCheckboxesUI();
+      updateRxSummary();
+    }
+
+    function syncRxCheckboxesUI() {
+      // Modalidad
+      const chkDpca = document.getElementById('chkModDPCA');
+      const chkDpa = document.getElementById('chkModDPA');
+      chkDpca.checked = tempRx.modalidad === 'DPCA';
+      chkDpa.checked = tempRx.modalidad === 'DPA';
+      chkDpca.closest('.pill-chk').classList.toggle('selected', chkDpca.checked);
+      chkDpa.closest('.pill-chk').classList.toggle('selected', chkDpa.checked);
+
+      document.getElementById('rxCamposDPCA').style.display = tempRx.modalidad === 'DPCA' ? 'block' : 'none';
+      document.getElementById('rxCamposDPA').style.display = tempRx.modalidad === 'DPA' ? 'block' : 'none';
+
+      // Soluciones
+      document.querySelectorAll('#rxSolucionGroup .pill-chk').forEach(lbl => {
+        const inp = lbl.querySelector('input');
+        const active = tempRx.soluciones.includes(inp.dataset.val);
+        inp.checked = active;
+        lbl.classList.toggle('selected', active);
+      });
+
+      // Permanencia
+      document.querySelectorAll('#rxPermanenciaGroup .pill-chk').forEach(lbl => {
+        const inp = lbl.querySelector('input');
+        const active = tempRx.permanencia === inp.dataset.val;
+        inp.checked = active;
+        lbl.classList.toggle('selected', active);
+      });
+
+      // Drenajes DPA
+      document.querySelectorAll('#rxDrenajeGroup .pill-chk').forEach(lbl => {
+        const inp = lbl.querySelector('input');
+        const active = tempRx.drenajes.includes(inp.dataset.val);
+        inp.checked = active;
+        lbl.classList.toggle('selected', active);
+      });
+    }
+
+    function updateRxSummary() {
+      tempRx.dpcaRecambios = document.getElementById('rxDpcaRecambios').value.trim();
+      tempRx.dpcaVolumen = document.getElementById('rxDpcaVolumen').value.trim();
+      tempRx.dpaTiempoTotal = document.getElementById('rxDpaTiempoTotal').value.trim();
+      tempRx.dpaRecambios = document.getElementById('rxDpaRecambios').value.trim();
+      tempRx.dpaMetaUf = document.getElementById('rxDpaMetaUf').value.trim();
+      tempRx.uresis = document.getElementById('rxUresis').value.trim();
+      tempRx.diuretico = document.getElementById('rxDiuretico').value.trim();
+
+      const tag = document.getElementById('rxStatusTag');
+      const banner = document.getElementById('rxSummaryText');
+
+      if (!tempRx.modalidad) {
+        tag.textContent = "Sin modalidad";
+        banner.textContent = "Selecciona DPCA o DPA y marca las casillas para armar la prescripción.";
+        return;
+      }
+
+      tag.textContent = tempRx.modalidad;
+      const parts = [`Modalidad: ${tempRx.modalidad}`];
+      if (tempRx.soluciones.length) parts.push(`Solución: ${tempRx.soluciones.join(' + ')}`);
+      if (tempRx.permanencia) parts.push(`Permanencia: ${tempRx.permanencia}`);
+
+      if (tempRx.modalidad === 'DPCA') {
+        if (tempRx.dpcaRecambios) parts.push(`${tempRx.dpcaRecambios} recambios/día`);
+        if (tempRx.dpcaVolumen) parts.push(`Vol: ${tempRx.dpcaVolumen}`);
+      } else {
+        if (tempRx.dpaTiempoTotal) parts.push(`Tiempo total: ${tempRx.dpaTiempoTotal}`);
+        if (tempRx.dpaRecambios) parts.push(`${tempRx.dpaRecambios} ciclos`);
+        if (tempRx.dpaMetaUf) parts.push(`Meta UF: ${tempRx.dpaMetaUf}`);
+        if (tempRx.drenajes.length) parts.push(tempRx.drenajes.join(' + '));
+      }
+
+      if (tempRx.uresis) parts.push(`Uresis residual: ${tempRx.uresis}`);
+      if (tempRx.diuretico) parts.push(`Diurético: ${tempRx.diuretico}`);
+
+      banner.textContent = parts.join(' · ');
+    }
+
+    // Historial de Peritonitis / ISS
+    function toggleFormInfeccion() {
+      const box = document.getElementById('formNuevaInfeccion');
+      box.classList.toggle('open');
+      if (box.classList.contains('open')) {
+        document.getElementById('infFecha').value = getTodayISO();
+        document.getElementById('infGermen').value = "";
+        document.getElementById('infTratamiento').value = "";
+      }
+    }
+
+    async function agregarEpisodioInfeccion() {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p) return;
+
+      const tipo = document.getElementById('infTipo').value;
+      const fecha = document.getElementById('infFecha').value;
+      const microorganismo = document.getElementById('infGermen').value.trim() || "Pendiente / Cultivo negativo";
+      const tratamiento = document.getElementById('infTratamiento').value.trim();
+      const resolucion = document.getElementById('infResolucion').value;
+
+      if (!fecha || !tratamiento) {
+        showToast("Ingresa fecha y tratamiento recibido.");
+        return;
+      }
+
+      if (!Array.isArray(p.infecciones)) p.infecciones = [];
+      p.infecciones.unshift({
+        id: 'inf_' + Date.now(),
+        tipo,
+        fecha,
+        microorganismo,
+        tratamiento,
+        resolucion
+      });
+
+      renderHistorialInfecciones();
+      renderChecklist();
+      toggleFormInfeccion();
+      await syncPatient(p);
+      showToast("Episodio registrado en historial.");
+    }
+
+    async function eliminarEpisodioInfeccion(infId) {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p || !Array.isArray(p.infecciones)) return;
+      if (!confirm("¿Eliminar este episodio del historial?")) return;
+      p.infecciones = p.infecciones.filter(i => i.id !== infId);
+      renderHistorialInfecciones();
+      renderChecklist();
+      await syncPatient(p);
+      showToast("Episodio eliminado.");
+    }
+
+    function renderHistorialInfecciones() {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      const container = document.getElementById('historialInfeccionesList');
+      if (!p || !Array.isArray(p.infecciones) || p.infecciones.length === 0) {
+        container.innerHTML = `<div style="padding:14px; text-align:center; font-size:12.5px; color:var(--muted); background:#f8fafc; border-radius:8px;">Sin cuadros previos de peritonitis ni infecciones de sitio de salida registrados.</div>`;
+        return;
+      }
+
+      container.innerHTML = p.infecciones.map(ep => {
+        const isIss = ep.tipo.toLowerCase().includes('sitio') || ep.tipo.toLowerCase().includes('túnel');
+        return `
+          <div class="inf-card ${isIss ? 'iss' : ''}">
+            <div>
+              <div class="inf-title">
+                <span>${isIss ? '🩹' : '⚠️'} ${escapeHtml(ep.tipo)}</span>
+                <span class="tag">📅 ${escapeHtml(ep.fecha)}</span>
+                <span class="badge-doc">${escapeHtml(ep.resolucion)}</span>
+              </div>
+              <div class="inf-meta">
+                <strong>Microorganismo aislado:</strong> ${escapeHtml(ep.microorganismo)}<br/>
+                <strong>Tratamiento:</strong> ${escapeHtml(ep.tratamiento)}
+              </div>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="eliminarEpisodioInfeccion('${ep.id}')" title="Eliminar episodio">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function guardarPerfilPaciente() {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p) return;
+      updateRxSummary();
+      p.prescripcion = { ...tempRx };
+      renderChecklist();
+      await syncPatient(p);
+      closeModal('modalPerfil');
+      showToast("Perfil y prescripción DP guardados.");
+    }
+
+    // =========================================================================
+    // SOLICITUD DE LABORATORIO / RADIOLOGÍA
+    // =========================================================================
+    function abrirSolicitudPaciente(id) {
+      const p = pacientesDP.find(x => x.id === id);
+      if (!p) return;
+      activePatientForLab = p;
+      selectedStudies.clear();
+
+      document.getElementById('solModalTitle').textContent = `🧪 Solicitud — ${p.nombre}`;
+      document.getElementById('solPatientBanner').innerHTML = `
+        <strong>Paciente:</strong> ${escapeHtml(p.nombre)} ·
+        <strong>Exp:</strong> ${escapeHtml(p.expediente || 'S/E')} ·
+        <strong>Cama:</strong> ${escapeHtml(p.cama || 'S/C')} ·
+        <strong>Edad/Sexo:</strong> ${escapeHtml(p.edad || '-')} / ${escapeHtml(p.sexo || '-')}
+      `;
+
+      document.getElementById('solDiagnostico').value = DEFAULT_DIAGNOSIS;
+      document.getElementById('solFecha').value = getTodayISO();
+      document.getElementById('solMedico').value = DEFAULT_DOCTOR;
+      document.getElementById('solFormato').value = "lab";
+      document.getElementById('solEstudiosTexto').value = "";
+
+      document.querySelectorAll('.study-btn').forEach(b => b.classList.remove('active'));
+      cambiarTipoFormato();
+      openModal('modalSolicitud');
+    }
+
+    function cambiarTipoFormato() {
+      const tipo = document.getElementById('solFormato').value;
+      document.getElementById('seccionLaboratorio').style.display = tipo === 'lab' ? 'block' : 'none';
+      document.getElementById('seccionRadiologia').style.display = tipo === 'rad' ? 'block' : 'none';
+    }
+
+    function toggleSubpanel(panelId, btn) {
+      const panel = document.getElementById(panelId);
+      const isOpen = panel.style.display === 'block';
+      panel.style.display = isOpen ? 'none' : 'block';
+      btn.classList.toggle('active', !isOpen);
+    }
+
+    function syncStudiesTextarea() {
+      const list = Array.from(selectedStudies);
+      document.getElementById('solEstudiosTexto').value = list.join(', ');
+    }
+
+    function toggleStudy(btn) {
+      const study = btn.dataset.study;
+      if (!study) return;
+      if (selectedStudies.has(study)) {
+        selectedStudies.delete(study);
+        btn.classList.remove('active');
+      } else {
+        selectedStudies.add(study);
+        btn.classList.add('active');
+      }
+      syncStudiesTextarea();
+    }
+
+    function aplicarPerfilRutina() {
+      const rutina = [
+        "Biometría hemática completa",
+        "Química sanguínea (Glucosa, Urea, Creatinina, Ácido úrico)",
+        "Electrolitos séricos (Na, K, Cl, Ca, P, Mg)",
+        "Albúmina sérica / Proteínas totales",
+        "Examen general de orina (EGO)"
+      ];
+      rutina.forEach(item => selectedStudies.add(item));
+      document.querySelectorAll('.study-btn[data-study]').forEach(btn => {
+        if (selectedStudies.has(btn.dataset.study)) btn.classList.add('active');
+      });
+      syncStudiesTextarea();
+      showToast("Perfil RUTINA cargado.");
+    }
+
+    function limpiarSolicitud() {
+      selectedStudies.clear();
+      document.querySelectorAll('.study-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('solEstudiosTexto').value = "";
+      document.getElementById('solDiagnostico').value = DEFAULT_DIAGNOSIS;
+      document.getElementById('solFecha').value = getTodayISO();
+      document.getElementById('solMedico').value = DEFAULT_DOCTOR;
+    }
+
+    function splitNombreApellidos(fullName) {
+      const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length <= 2) {
+        return { apellidos: parts.join(' '), nombres: '' };
+      }
+      return {
+        apellidos: parts.slice(0, 2).join(' '),
+        nombres: parts.slice(2).join(' ')
+      };
+    }
+
+    function formatFechaDMY(isoDate) {
+      if (!isoDate) return { dia: '', mes: '', anio: '', texto: '' };
+      const [y, m, d] = isoDate.split('-');
+      return { dia: d || '', mes: m || '', anio: y || '', texto: `${d}/${m}/${y}` };
+    }
+
+    function imprimirFormatoOficial() {
+      if (!activePatientForLab) return;
+      const p = activePatientForLab;
+      const formato = document.getElementById('solFormato').value;
+      const dx = document.getElementById('solDiagnostico').value.trim() || DEFAULT_DIAGNOSIS;
+      const fechaISO = document.getElementById('solFecha').value || getTodayISO();
+      const medico = document.getElementById('solMedico').value.trim() || DEFAULT_DOCTOR;
+      const estudios = document.getElementById('solEstudiosTexto').value.trim();
+
+      if (!estudios) {
+        showToast("Selecciona o escribe al menos un estudio solicitado.");
+        return;
+      }
+
+      const { apellidos, nombres } = splitNombreApellidos(p.nombre);
+      const f = formatFechaDMY(fechaISO);
+      const printSheet = document.getElementById('printSheet');
+
+      if (formato === 'lab') {
+        printSheet.innerHTML = `
+          <div class="issste-page">
+            <div class="issste-header">
+              <div>
+                <div class="issste-inst">ISSSTE · DELEGACIÓN PUEBLA · HOSPITAL REGIONAL PUEBLA</div>
+                <div class="issste-title">SOLICITUD DE ANÁLISIS CLÍNICOS</div>
+              </div>
+              <div class="issste-code">FR-HRP-LB-19 v4<br>CLAVE UNIDAD: 02118</div>
+            </div>
+
+            <div class="issste-grid">
+              <div class="issste-cell" style="grid-column: span 4;">
+                <span class="issste-lbl">APELLIDOS</span>
+                <span class="issste-val">${escapeHtml(apellidos)}</span>
+              </div>
+              <div class="issste-cell" style="grid-column: span 4;">
+                <span class="issste-lbl">NOMBRE (S)</span>
+                <span class="issste-val">${escapeHtml(nombres || p.nombre)}</span>
+              </div>
+              <div class="issste-cell" style="grid-column: span 4;">
+                <span class="issste-lbl">NÚMERO DE EXPEDIENTE</span>
+                <span class="issste-val">${escapeHtml(p.expediente || '')}</span>
+              </div>
+
+              <div class="issste-cell" style="grid-column: span 3;">
+                <span class="issste-lbl">SERVICIO</span>
+                <span class="issste-val">NEFROLOGIA</span>
+              </div>
+              <div class="issste-cell" style="grid-column: span 2;">
+                <span class="issste-lbl">CAMA</span>
+                <span class="issste-val">${escapeHtml(p.cama || '')}</span>
+              </div>
+              <div class="issste-cell" style="grid-column: span 2;">
+                <span class="issste-lbl">EDAD</span>
+                <span class="issste-val">${escapeHtml(p.edad || '')}</span>
+              </div>
+              <div class="issste-cell" style="grid-column: span 2;">
+                <span class="issste-lbl">SEXO</span>
+                <span class="issste-val">${escapeHtml(p.sexo || '')}</span>
+              </div>
+              <div class="issste-cell" style="grid-column: span 3;">
+                <span class="issste-lbl">FECHA (D / M / A)</span>
+                <span class="issste-val">${escapeHtml(f.texto)}</span>
+              </div>
+
+              <div class="issste-cell" style="grid-column: span 12;">
+                <span class="issste-lbl">DIAGNÓSTICO PRESUNTIVO</span>
+                <span class="issste-val">${escapeHtml(dx)}</span>
+              </div>
+            </div>
+
+            <span class="issste-lbl" style="margin-bottom:4px;">ANÁLISIS SOLICITADO</span>
+            <div class="issste-box">${escapeHtml(estudios)}</div>
+
+            <div class="issste-sign-row">
+              <div>
+                <div class="issste-sign-line"><strong>MÉDICO:</strong> ${escapeHtml(medico)} (Firma)</div>
+              </div>
+              <div>
+                <div class="issste-sign-line">Nombre y firma del paciente o familiar</div>
+              </div>
+            </div>
+
+            <div class="issste-consent">
+              En plena capacidad de mis facultades como paciente y bajo protesta de decir la verdad, declaro que me ha sido INFORMADO y entiendo las posibles complicaciones que se pueden presentar durante y posteriores a la toma de muestra sanguínea (Dolor, enrojecimiento, hematoma de la zona).
+            </div>
+          </div>
+        `;
+      } else {
+        printSheet.innerHTML = `
+          <div class="issste-page">
+            <div class="issste-header">
+              <div>
+                <div class="issste-inst">ISSSTE · SUBDIRECCIÓN GENERAL MÉDICA</div>
+                <div class="issste-title">SOLICITUD DE ESTUDIO RADIOLÓGICO</div>
+              </div>
+              <div class="issste-code">SERVICIO: NEFROLOGIA<br>FECHA: ${escapeHtml(f.texto)}</div>
+            </div>
+
+            <div class="issste-grid">
+              <div class="issste-cell" style="grid-column: span 6;">
+                <span class="issste-lbl">NOMBRE</span>
+                <span class="issste-val">${escapeHtml(p.nombre)}</span>
+              </div>
+              <div class="issste-cell" style="grid-column: span 3;">
+                <span class="issste-lbl">EXP. NÚM</span>
+                <span class="issste-val">${escapeHtml(p.expediente || '')}</span>
+              </div>
+              <div class="issste-cell" style="grid-column: span 3;">
+                <span class="issste-lbl">UBICACIÓN Y/O CUARTO</span>
+                <span class="issste-val">${escapeHtml(p.cama || '')}</span>
+              </div>
+
+              <div class="issste-cell" style="grid-column: span 3;">
+                <span class="issste-lbl">EDAD</span>
+                <span class="issste-val">${escapeHtml(p.edad || '')}</span>
+              </div>
+              <div class="issste-cell" style="grid-column: span 3;">
+                <span class="issste-lbl">SEXO</span>
+                <span class="issste-val">${escapeHtml(p.sexo || '')}</span>
+              </div>
+              <div class="issste-cell" style="grid-column: span 6;">
+                <span class="issste-lbl">FECHA</span>
+                <span class="issste-val">${escapeHtml(f.texto)}</span>
+              </div>
+
+              <div class="issste-cell" style="grid-column: span 12;">
+                <span class="issste-lbl">DIAGNÓSTICO O IMPRESIÓN CLÍNICA</span>
+                <span class="issste-val">${escapeHtml(dx)}</span>
+              </div>
+            </div>
+
+            <span class="issste-lbl" style="margin-bottom:4px;">ESTUDIO SOLICITADO</span>
+            <div class="issste-box">${escapeHtml(estudios)}</div>
+
+            <div class="issste-sign-row">
+              <div>
+                <div class="issste-sign-line"><strong>FIRMA LEGIBLE DEL DR. SOLICITANTE:</strong> ${escapeHtml(medico)}</div>
+              </div>
+              <div>
+                <div class="issste-sign-line">Preséntese con esta Solicitud al Departamento de Rayos X</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      document.body.classList.add('printing-form');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-form');
+      }, 400);
+    }
+
+    function imprimirListaDP() {
+      document.body.classList.remove('printing-form');
+      window.print();
+    }
+
     // Ingreso manual
     async function guardarIngresoManual() {
       const nombre = document.getElementById('manNombre').value.trim().toUpperCase();
@@ -1127,7 +2325,7 @@
       const cama = document.getElementById('manCama').value.trim();
       const edad = document.getElementById('manEdad').value.trim();
       const sexo = document.getElementById('manSexo').value;
-      const medico = document.getElementById('manMedico').value.trim();
+      const medico = document.getElementById('manMedico').value.trim() || DEFAULT_DOCTOR;
       const observaciones = document.getElementById('manObs').value.trim();
 
       if (!nombre) {
@@ -1150,6 +2348,8 @@
         cursoActivo: false,
         fechaCurso: "",
         observaciones,
+        prescripcion: null,
+        infecciones: [],
         createdAt: Date.now()
       };
 
@@ -1178,7 +2378,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `NefroDP_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `NefroDP_${getTodayISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
