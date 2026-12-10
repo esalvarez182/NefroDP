@@ -2260,8 +2260,12 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-primary btn-sm" onclick="guardarConfigFirebase()">Guardar y Conectar</button>
           <button class="btn btn-lab btn-sm" onclick="subirTodosLocalANube()">⬆️ Subir Pacientes Locales a la Nube</button>
-          <button class="btn btn-outline btn-sm" onclick="copiarEnlaceConCredenciales()">🔗 Copiar Enlace Automático para Celular</button>
+          <button class="btn btn-lab btn-sm" onclick="descargarHtmlPermanente()">💾 Descargar index.html Permanente para GitHub</button>
+          <button class="btn btn-outline btn-sm" onclick="copiarEnlaceConCredenciales()">🔗 Enlace Automático Celular</button>
           <button class="btn btn-outline btn-sm" onclick="exportarJSON()">⬇️ Respaldo JSON</button>
+        </div>
+        <div style="font-size:11.5px; color:#0f3d38; background:var(--primary-tint); border:1px solid var(--primary-soft); padding:8px 10px; border-radius:8px;">
+          <strong>Sincronización permanente en cualquier dispositivo:</strong> Pega tu <code>API Key</code> y <code>App ID</code> reales arriba y haz clic en <strong>💾 Descargar index.html Permanente para GitHub</strong>. Sube ese archivo descargado a tu repositorio y cualquier celular o PC se conectará en automático sin configurar nada.
         </div>
       </div>
       <div class="modal-footer">
@@ -2285,11 +2289,14 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
+    // =========================================================================
+    // CREDENCIALES FIREBASE PERMANENTES (nefropase-cloud)
+    // =========================================================================
     const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDummyKeyForNefroPaseISSSTE12345678",
+      apiKey: "AIzaSyCRVrRtLKaeBz3xGX7jAc0YUdpsMHHRDrU",
       authDomain: "nefropase-cloud.firebaseapp.com",
       projectId: "nefropase-cloud",
-      appId: "1:123456789:web:abcdef123456"
+      appId: "1:326169297387:web:dc317ed73b6ca4e76159ae"
     };
 
     const DEFAULT_DIAGNOSIS = "Enfermedad renal cronica en DP";
@@ -2406,7 +2413,7 @@
         authDomain: document.getElementById('fbAuthDomain').value.trim(),
         appId: document.getElementById('fbAppId').value.trim()
       };
-      if (!cfg.apiKey || cfg.apiKey.includes("DummyKey")) {
+      if (!cfg.apiKey || (cfg.apiKey.includes("DummyKey") || cfg.apiKey.includes("PEGA_AQUI"))) {
         showToast("Primero pega tu API Key real de Firebase y guarda.");
         return;
       }
@@ -2444,6 +2451,31 @@
       showToast(`✅ ${ok} paciente(s) sincronizados en la nube.`);
     }
 
+    function descargarHtmlPermanente() {
+      const cfg = {
+        apiKey: document.getElementById('fbApiKey').value.trim(),
+        projectId: document.getElementById('fbProjectId').value.trim() || "nefropase-cloud",
+        authDomain: document.getElementById('fbAuthDomain').value.trim() || "nefropase-cloud.firebaseapp.com",
+        appId: document.getElementById('fbAppId').value.trim()
+      };
+      if (!cfg.apiKey || (cfg.apiKey.includes("DummyKey") || cfg.apiKey.includes("PEGA_AQUI")) || cfg.apiKey.includes("PEGA_AQUI")) {
+        showToast("Primero pega tu API Key real de Firebase arriba.");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_FB, JSON.stringify(cfg));
+      const fullDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const newConfigBlock = `const DEFAULT_FIREBASE_CONFIG = ${JSON.stringify(cfg, null, 6)};`;
+      const patchedDoc = fullDoc.replace(/const DEFAULT_FIREBASE_CONFIG\s*=\s*\{[\s\S]*?\};/, newConfigBlock);
+      const blob = new Blob([patchedDoc], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("✅ index.html permanente descargado. Súbelo a GitHub.");
+    }
+
     function setSyncStatus(state, text) {
       const dot = document.getElementById('syncDot');
       const lbl = document.getElementById('syncText');
@@ -2458,7 +2490,7 @@
       document.getElementById('fbAuthDomain').value = cfg.authDomain || "";
       document.getElementById('fbAppId').value = cfg.appId || "";
 
-      if (!cfg.apiKey || cfg.apiKey.includes("DummyKey")) {
+      if (!cfg.apiKey || (cfg.apiKey.includes("DummyKey") || cfg.apiKey.includes("PEGA_AQUI"))) {
         setSyncStatus('local', 'Modo Local (Falta API Key)');
         return;
       }
