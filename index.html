@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NefroDP Cloud — Control y Agenda de Diálisis Peritoneal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #b7e0d5;
+      --primary-tint: #f0fdfa;
+      --bg: #f4f7f8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbe3e6;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff;
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 3px 12px rgba(15, 118, 110, 0.22);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.16);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 12px;
+      opacity: 0.9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+    .sync-dot.online { background: #4ade80; }
+    .sync-dot.error { background: #f87171; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-light {
+      background: #ffffff;
+      color: var(--primary-dark);
+    }
+    .btn-light:hover { background: var(--primary-tint); }
+    .btn-ghost-white {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.24);
+    }
+    .btn-ghost-white:hover { background: rgba(255,255,255,0.24); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
+
+    /* Main container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Stats & Search Bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 230px;
+      max-width: 380px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 12px 9px 34px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .kpi-val {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    /* Filter chips */
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: var(--primary);
+    }
+
+    /* Checklist Table */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 920px;
+    }
+    thead th {
+      background: var(--primary-soft);
+      color: #0f3d38;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid #99cfc1;
+      white-space: nowrap;
+    }
+    thead th.center, tbody td.center {
+      text-align: center;
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+    }
+    tbody tr:hover { background: #f8fbfb; }
+    tbody td {
+      padding: 10px;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    .patient-cell {
+      min-width: 210px;
+    }
+    .patient-name {
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+    }
+    .patient-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+    .badge-bed {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .progress-bar {
+      width: 100%;
+      max-width: 140px;
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    /* Custom Clinical Checkboxes */
+    .chk-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .chk-wrap input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border: 2px solid #94a3b8;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.15s ease;
+      margin: 0;
+    }
+    .chk-wrap input[type="checkbox"]:checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .chk-wrap input[type="checkbox"]:checked::after {
+      content: "✓";
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* Curso & Observaciones Inputs */
+    .curso-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 145px;
+    }
+    .curso-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .date-input {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      width: 132px;
+    }
+    .obs-input {
+      width: 100%;
+      min-width: 185px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      resize: vertical;
+      min-height: 36px;
+    }
+    .obs-input:focus, .date-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
+    }
+
+    /* Agenda Section */
+    .agenda-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .agenda-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .agenda-item.done {
+      opacity: 0.65;
+      border-left-color: #94a3b8;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--primary-tint);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-soft);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.22);
+    }
+    .modal-header {
+      padding: 14px 18px;
+      background: var(--primary-tint);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--primary-dark);
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #f8fafc;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+    label.field input, label.field textarea, label.field select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .censo-list {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 270px;
+      overflow-y: auto;
+    }
+    .censo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .censo-row:last-child { border-bottom: none; }
+    .censo-row.registered { background: #f8fafc; opacity: 0.7; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty-state {
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Print styling */
+    @media print {
+      .topbar, .toolbar, .filters, .no-print { display: none !important; }
+      body { background: #fff; }
+      .container { max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #999; }
+      table { min-width: 100%; font-size: 11px; }
+      .obs-input, .date-input { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">DP</div>
+        <div>
+          <h1>NefroDP Cloud <span style="font-weight:400; font-size:13px; opacity:0.85;">| Programa Diálisis Peritoneal</span></h1>
+          <div class="brand-sub">
+            <span id="todayLabel">Cargando fecha...</span>
+            <span class="sync-pill" onclick="openModal('modalFirebase')" title="Configurar Firebase Firestore">
+              <span class="sync-dot" id="syncDot"></span>
+              <span id="syncText">Conectando Firebase...</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-light" onclick="openModal('modalCenso')">
+          <span>+ Importar NefroCenso</span>
+        </button>
+        <button class="btn btn-ghost-white" onclick="openModal('modalManual')">
+          <span>+ Ingreso Manual</span>
+        </button>
+        <button class="btn btn-ghost-white" onclick="openModal('modalFirebase')" title="Sincronización Nube y Respaldo">
+          <span>☁️ Nube / JSON</span>
+        </button>
+        <button class="btn btn-ghost-white" onclick="window.print()" title="Imprimir lista">
+          <span>🖨️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPIs -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Reciente Ingreso DP</div>
+        <div class="kpi-val" id="kpiTotal">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Protocolo Completo (5/5)</div>
+        <div class="kpi-val" style="color:var(--success);" id="kpiComplete">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pendiente TNK / Qx</div>
+        <div class="kpi-val" style="color:var(--warning);" id="kpiPendingTnk">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">En Curso de Capacitación</div>
+        <div class="kpi-val" style="color:var(--primary);" id="kpiCurso">0</div>
+      </div>
+    </section>
+
+    <!-- TABS & SEARCH -->
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabBtnChecklist" onclick="switchTab('checklist')">📋 Reciente Ingreso (Checklist)</button>
+        <button class="tab-btn" id="tabBtnAgenda" onclick="switchTab('agenda')">📅 Agenda DP y Cursos</button>
+      </div>
+
+      <div class="search-box">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Buscar por nombre, expediente u observaciones..." oninput="renderAll()" />
+      </div>
+    </div>
+
+    <!-- VIEW 1: CHECKLIST RECIENTE INGRESO -->
+    <section id="viewChecklist">
+      <div class="filters">
+        <button class="chip active" data-filter="all" onclick="setFilter('all', this)">Todos</button>
+        <button class="chip" data-filter="pending" onclick="setFilter('pending', this)">Pendientes de completar</button>
+        <button class="chip" data-filter="no_tnk" onclick="setFilter('no_tnk', this)">Sin TNK</button>
+        <button class="chip" data-filter="curso" onclick="setFilter('curso', this)">Con Curso Activo</button>
+        <button class="chip" data-filter="complete" onclick="setFilter('complete', this)">Completos (5/5)</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Paciente (Nombre y Expediente)</th>
+                <th class="center">TNK</th>
+                <th class="center">Hoja Qx</th>
+                <th class="center">Consentimiento</th>
+                <th class="center">DP</th>
+                <th>Curso (Fecha de inicio)</th>
+                <th>Observaciones</th>
+                <th class="center no-print">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="checklistBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyChecklist" class="empty-state" style="display:none;">
+          <p style="font-weight:600; margin-bottom:6px;">No hay pacientes registrados en el programa DP con este filtro.</p>
+          <p style="font-size:13px; margin-top:0;">Usa <strong>"+ Importar NefroCenso"</strong> para seleccionar pacientes hospitalizados o agrega uno manualmente.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: AGENDA DP -->
+    <section id="viewAgenda" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+        <div style="font-size:13px; color:var(--muted);">
+          Incluye automáticamente las fechas de inicio de curso de capacitación y eventos programados (curaciones, retiro de puntos, PET).
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modalEvento')">+ Agendar Cita / Evento DP</button>
+      </div>
+      <div class="agenda-grid" id="agendaList"></div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: IMPORTAR DESDE NEFROCENSO -->
+  <div class="modal-backdrop" id="modalCenso">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🔗 Vincular e Importar desde NefroCenso</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modalCenso')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:var(--primary-tint); border:1px solid var(--primary-soft); padding:10px 12px; border-radius:9px; font-size:12.5px; color:#0f3d38;">
+          <strong>1. Sincronización directa con NefroPase / Firebase o pegado rápido:</strong> Puedes cargar los hospitalizados sincronizados en la nube desde tu censo o pegar aquí las filas copiadas de <code>Nefrocenso.xlsx</code> / Google Sheets. Solo se importarán los que selecciones.
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="cargarDesdeNubeCenso()">☁️ Leer Hospitalizados desde Firebase</button>
+          <button class="btn btn-outline btn-sm" onclick="cargarEjemploCenso()">📋 Probar con Ejemplo de Censo</button>
+        </div>
+
+        <label class="field">
+          Pegar filas de NefroCenso (Cama, Nombre, Expediente, Diagnóstico):
+          <textarea id="censoRawInput" rows="4" placeholder="Ejemplo:
+304-A | JUAN PEREZ LOPEZ | 482910-85 | ERC G5 / UREMIA
+312-B | MARIA ELENA TORRES | 910234-72 | LRA SOBRE ERC / INICIO DP"></textarea>
+        </label>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button class="btn btn-outline btn-sm" onclick="parsearCensoTexto()">🔍 Detectar Pacientes del Texto</button>
+          <span id="censoCountLabel" style="font-size:12px; color:var(--muted);">0 detectados</span>
+        </div>
+
+        <div class="censo-list" id="censoPreviewList">
+          <div style="padding:18px; text-align:center; font-size:12.5px; color:var(--muted);">
+            Pega el texto del censo o carga desde Firebase para elegir quiénes ingresan a Diálisis Peritoneal.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('modalCenso')">Cancelar</button>
+        <button class="btn btn-primary" onclick="importarSeleccionadosCenso()">Agregar Seleccionados al Programa DP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: INGRESO MANUAL -->
+  <div class="modal-backdrop" id="modalManual">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h2>➕ Nuevo Ingreso a Programa DP</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modalManual')">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          Nombre Completo del Paciente *
+          <input type="text" id="manNombre" placeholder="Ej. ROBERTO MARTINEZ SANCHEZ" />
+        </label>
+        <div class="form-row">
+          <label class="field">
+            Expediente *
+            <input type="text" id="manExpediente" placeholder="Ej. 519283-80" />
+          </label>
+          <label class="field">
+            Cama / Ubicación
+            <input type="text" id="manCama" placeholder="Ej. 308-A o Ambulatorio" />
+          </label>
+        </div>
+        <label class="field">
+          Fecha inicio de curso (opcional)
+          <input type="date" id="manFechaCurso" />
+        </label>
+        <label class="field">
+          Observaciones iniciales
+          <textarea id="manObs" rows="2" placeholder="Tipo de catéter, valoración quirúrgica, pendiente laboratorio..."></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('modalManual')">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarIngresoManual()">Guardar Paciente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: NUEVO EVENTO AGENDA -->
+  <div class="modal-backdrop" id="modalEvento">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h2>📅 Agendar Seguimiento DP</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modalEvento')">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          Paciente
+          <select id="evPaciente"></select>
+        </label>
+        <div class="form-row">
+          <label class="field">
+            Fecha
+            <input type="date" id="evFecha" />
+          </label>
+          <label class="field">
+            Tipo de actividad
+            <select id="evTipo">
+              <option value="Inicio Curso DP">Inicio Curso DP</option>
+              <option value="Curación / Revisión Orificio">Curación / Revisión Orificio</option>
+              <option value="Retiro de Puntos">Retiro de Puntos</option>
+              <option value="Inicio Recambios / DPCA">Inicio Recambios / DPCA</option>
+              <option value="Prueba PET / Kt/V">Prueba PET / Kt/V</option>
+              <option value="Consulta Control DP">Consulta Control DP</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          Notas de agenda
+          <textarea id="evNotas" rows="2" placeholder="Indicaciones o turno..."></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('modalEvento')">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarEventoAgenda()">Guardar en Agenda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: FIREBASE & RESPALDO -->
+  <div class="modal-backdrop" id="modalFirebase">
+    <div class="modal" style="max-width:580px;">
+      <div class="modal-header">
+        <h2>☁️ Conexión Firebase (NefroPase Cloud) y Respaldo</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modalFirebase')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:12.5px; color:var(--muted);">
+          Preconfigurado con tu proyecto <strong>nefropase-cloud</strong> usando colecciones exclusivas (<code>nefropase_dp_pacientes</code> y <code>nefropase_dp_agenda</code>) para no interferir con hemodiálisis. Si actualizas tu <code>apiKey</code> en Firebase Console, pégala aquí y guarda.
+        </p>
+        <div class="form-row">
+          <label class="field">
+            API Key
+            <input type="text" id="fbApiKey" />
+          </label>
+          <label class="field">
+            Project ID
+            <input type="text" id="fbProjectId" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            Auth Domain
+            <input type="text" id="fbAuthDomain" />
+          </label>
+          <label class="field">
+            App ID
+            <input type="text" id="fbAppId" />
+          </label>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="guardarConfigFirebase()">Guardar y Reconectar Firebase</button>
+          <button class="btn btn-outline btn-sm" onclick="subirTodoAFirebase()">⬆️ Forzar Subida Local → Nube</button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); width:100%;">
+        <div style="font-size:12.5px; font-weight:600;">Respaldo Rápido Portátil (JSON):</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="exportarJSON()">⬇️ Descargar Respaldo JSON</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            ⬆️ Importar JSON
+            <input type="file" accept=".json" style="display:none;" onchange="importarJSON(event)" />
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('modalFirebase')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- FIREBASE COMPAT SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    // Configuración por defecto vinculada a nefropase-cloud
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDummyKeyForNefroPaseISSSTE12345678",
+      authDomain: "nefropase-cloud.firebaseapp.com",
+      projectId: "nefropase-cloud",
+      appId: "1:123456789:web:abcdef123456"
+    };
+
+    const STORAGE_KEY_PATIENTS = "nefrodp_pacientes_v1";
+    const STORAGE_KEY_AGENDA = "nefrodp_agenda_v1";
+    const STORAGE_KEY_FB = "nefrodp_fb_config_v1";
+
+    let pacientes = [];
+    let agenda = [];
+    let currentFilter = "all";
+    let censoDetectados = [];
+    let db = null;
+    let firebaseConnected = false;
+
+    // Inicializar fecha actual en encabezado
+    function updateDateHeader() {
+      const now = new Date();
+      const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      const str = now.toLocaleDateString('es-MX', opts);
+      document.getElementById('todayLabel').textContent = str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // Cargar estado local
+    function loadLocalData() {
+      try {
+        pacientes = JSON.parse(localStorage.getItem(STORAGE_KEY_PATIENTS)) || [];
+        agenda = JSON.parse(localStorage.getItem(STORAGE_KEY_AGENDA)) || [];
+      } catch (e) {
+        pacientes = [];
+        agenda = [];
+      }
+    }
+
+    function saveLocalData() {
+      localStorage.setItem(STORAGE_KEY_PATIENTS, JSON.stringify(pacientes));
+      localStorage.setItem(STORAGE_KEY_AGENDA, JSON.stringify(agenda));
+    }
+
+    // Firebase init
+    function getFirebaseConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_FB));
+        if (saved && saved.apiKey && saved.projectId) return saved;
+      } catch (e) {}
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById('syncDot');
+      const lbl = document.getElementById('syncText');
+      dot.className = 'sync-dot' + (state === 'online' ? ' online' : state === 'error' ? ' error' : '');
+      lbl.textContent = text;
+    }
+
+    function initFirebase() {
+      const cfg = getFirebaseConfig();
+      document.getElementById('fbApiKey').value = cfg.apiKey || "";
+      document.getElementById('fbProjectId').value = cfg.projectId || "";
+      document.getElementById('fbAuthDomain').value = cfg.authDomain || "";
+      document.getElementById('fbAppId').value = cfg.appId || "";
+
+      if (!cfg.apiKey || cfg.apiKey.includes("DummyKey")) {
+        setSyncStatus('local', 'Modo Local (Configura API Key)');
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        db = firebase.firestore();
+
+        // Escucha en tiempo real pacientes DP
+        db.collection("nefropase_dp_pacientes").onSnapshot((snap) => {
+          firebaseConnected = true;
+          setSyncStatus('online', 'Nube Activa (nefropase-cloud)');
+          const cloudList = [];
+          snap.forEach(doc => cloudList.push({ id: doc.id, ...doc.data() }));
+          if (cloudList.length > 0 || pacientes.length === 0) {
+            pacientes = cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            saveLocalData();
+            renderAll();
+          }
+        }, (err) => {
+          console.warn("Firestore listener error:", err);
+          firebaseConnected = false;
+          setSyncStatus('error', 'Local (Error reglas/red)');
+        });
+
+        // Escucha en tiempo real agenda DP
+        db.collection("nefropase_dp_agenda").onSnapshot((snap) => {
+          const cloudAgenda = [];
+          snap.forEach(doc => cloudAgenda.push({ id: doc.id, ...doc.data() }));
+          if (cloudAgenda.length > 0 || agenda.length === 0) {
+            agenda = cloudAgenda;
+            saveLocalData();
+            renderAgenda();
+          }
+        });
+      } catch (e) {
+        console.error(e);
+        setSyncStatus('error', 'Modo Local');
+      }
+    }
+
+    function guardarConfigFirebase() {
+      const cfg = {
+        apiKey: document.getElementById('fbApiKey').value.trim(),
+        projectId: document.getElementById('fbProjectId').value.trim(),
+        authDomain: document.getElementById('fbAuthDomain').value.trim(),
+        appId: document.getElementById('fbAppId').value.trim()
+      };
+      localStorage.setItem(STORAGE_KEY_FB, JSON.stringify(cfg));
+      showToast("Configuración guardada. Recargando conexión...");
+      setTimeout(() => location.reload(), 600);
+    }
+
+    async function syncPatientToCloud(p) {
+      saveLocalData();
+      if (db && firebaseConnected) {
+        try {
+          await db.collection("nefropase_dp_pacientes").doc(p.id).set(p, { merge: true });
+        } catch (e) {
+          console.warn("Error guardando paciente en nube:", e);
+        }
+      }
+    }
+
+    async function deletePatientFromCloud(id) {
+      saveLocalData();
+      if (db && firebaseConnected) {
+        try {
+          await db.collection("nefropase_dp_pacientes").doc(id).delete();
+        } catch (e) {}
+      }
+    }
+
+    async function syncAgendaToCloud(ev) {
+      saveLocalData();
+      if (db && firebaseConnected) {
+        try {
+          await db.collection("nefropase_dp_agenda").doc(ev.id).set(ev, { merge: true });
+        } catch (e) {}
+      }
+    }
+
+    async function subirTodoAFirebase() {
+      if (!db) {
+        showToast("Configura una API Key válida primero.");
+        return;
+      }
+      try {
+        for (const p of pacientes) {
+          await db.collection("nefropase_dp_pacientes").doc(p.id).set(p, { merge: true });
+        }
+        for (const ev of agenda) {
+          await db.collection("nefropase_dp_agenda").doc(ev.id).set(ev, { merge: true });
+        }
+        showToast("Datos locales subidos a Firestore.");
+      } catch (e) {
+        showToast("No se pudo subir: verifica tu API Key o reglas de Firestore.");
+      }
+    }
+
+    // Cálculo de progreso checklist
+    function getProgress(p) {
+      let count = 0;
+      if (p.tnk) count++;
+      if (p.hojaQx) count++;
+      if (p.consentimiento) count++;
+      if (p.dp) count++;
+      if (p.cursoActivo) count++;
+      return count;
+    }
+
+    // Render KPIs y Checklist
+    function renderAll() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      // KPIs
+      document.getElementById('kpiTotal').textContent = pacientes.length;
+      document.getElementById('kpiComplete').textContent = pacientes.filter(p => getProgress(p) === 5).length;
+      document.getElementById('kpiPendingTnk').textContent = pacientes.filter(p => !p.tnk).length;
+      document.getElementById('kpiCurso').textContent = pacientes.filter(p => p.cursoActivo).length;
+
+      // Filtrado
+      const filtered = pacientes.filter(p => {
+        const matchSearch = !q ||
+          (p.nombre || "").toLowerCase().includes(q) ||
+          (p.expediente || "").toLowerCase().includes(q) ||
+          (p.observaciones || "").toLowerCase().includes(q);
+        if (!matchSearch) return false;
+
+        const prog = getProgress(p);
+        if (currentFilter === 'pending') return prog < 5;
+        if (currentFilter === 'no_tnk') return !p.tnk;
+        if (currentFilter === 'curso') return !!p.cursoActivo;
+        if (currentFilter === 'complete') return prog === 5;
+        return true;
+      });
+
+      const tbody = document.getElementById('checklistBody');
+      const emptyBox = document.getElementById('emptyChecklist');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyBox.style.display = "block";
+      } else {
+        emptyBox.style.display = "none";
+        tbody.innerHTML = filtered.map(p => {
+          const prog = getProgress(p);
+          const pct = Math.round((prog / 5) * 100);
+          return `
+            <tr>
+              <td class="patient-cell">
+                <span class="patient-name">${escapeHtml(p.nombre)}</span>
+                <div class="patient-meta">
+                  <span>Exp: <strong>${escapeHtml(p.expediente || 'S/E')}</strong></span>
+                  ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : ''}
+                  <span>• ${prog}/5</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+              </td>
+              <td class="center">
+                <label class="chk-wrap" title="Catéter Tenckhoff (TNK)">
+                  <input type="checkbox" ${p.tnk ? 'checked' : ''} onchange="toggleField('${p.id}', 'tnk', this.checked)" />
+                </label>
+              </td>
+              <td class="center">
+                <label class="chk-wrap" title="Hoja Quirúrgica">
+                  <input type="checkbox" ${p.hojaQx ? 'checked' : ''} onchange="toggleField('${p.id}', 'hojaQx', this.checked)" />
+                </label>
+              </td>
+              <td class="center">
+                <label class="chk-wrap" title="Consentimiento Informado">
+                  <input type="checkbox" ${p.consentimiento ? 'checked' : ''} onchange="toggleField('${p.id}', 'consentimiento', this.checked)" />
+                </label>
+              </td>
+              <td class="center">
+                <label class="chk-wrap" title="Ingreso / Registro Programa DP">
+                  <input type="checkbox" ${p.dp ? 'checked' : ''} onchange="toggleField('${p.id}', 'dp', this.checked)" />
+                </label>
+              </td>
+              <td>
+                <div class="curso-box">
+                  <label class="curso-top">
+                    <input type="checkbox" ${p.cursoActivo ? 'checked' : ''} onchange="toggleField('${p.id}', 'cursoActivo', this.checked)" />
+                    <span>En curso</span>
+                  </label>
+                  <input type="date" class="date-input" value="${p.fechaCurso || ''}" onchange="updateCursoDate('${p.id}', this.value)" />
+                </div>
+              </td>
+              <td>
+                <textarea class="obs-input" placeholder="Agregar observaciones..." onchange="updateObs('${p.id}', this.value)">${escapeHtml(p.observaciones || '')}</textarea>
+              </td>
+              <td class="center no-print">
+                <button class="btn btn-danger-soft btn-sm" onclick="eliminarPaciente('${p.id}')" title="Eliminar del listado">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderAgenda();
+    }
+
+    function toggleField(id, field, val) {
+      const p = pacientes.find(x => x.id === id);
+      if (!p) return;
+      p[field] = val;
+      if (field === 'cursoActivo' && val && !p.fechaCurso) {
+        p.fechaCurso = new Date().toISOString().slice(0, 10);
+      }
+      renderAll();
+      syncPatientToCloud(p);
+    }
+
+    function updateCursoDate(id, val) {
+      const p = pacientes.find(x => x.id === id);
+      if (!p) return;
+      p.fechaCurso = val;
+      if (val) p.cursoActivo = true;
+      renderAll();
+      syncPatientToCloud(p);
+    }
+
+    function updateObs(id, val) {
+      const p = pacientes.find(x => x.id === id);
+      if (!p) return;
+      p.observaciones = val;
+      syncPatientToCloud(p);
+    }
+
+    function eliminarPaciente(id) {
+      if (!confirm("¿Quitar este paciente de la lista de reciente ingreso DP?")) return;
+      pacientes = pacientes.filter(x => x.id !== id);
+      renderAll();
+      deletePatientFromCloud(id);
+      showToast("Paciente eliminado.");
+    }
+
+    // Agenda DP
+    function renderAgenda() {
+      const listEl = document.getElementById('agendaList');
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      // Combinar fechas de inicio de curso + eventos manuales
+      const combined = [];
+
+      pacientes.forEach(p => {
+        if (p.fechaCurso) {
+          combined.push({
+            id: 'curso_' + p.id,
+            auto: true,
+            fecha: p.fechaCurso,
+            paciente: p.nombre,
+            expediente: p.expediente,
+            tipo: 'Inicio Curso Capacitación DP',
+            notas: p.observaciones || 'Capacitación de paciente / familiar',
+            completado: false
+          });
+        }
+      });
+
+      agenda.forEach(ev => combined.push(ev));
+
+      combined.sort((a, b) => (a.fecha || '9999-99-99').localeCompare(b.fecha || '9999-99-99'));
+
+      const filtered = combined.filter(item =>
+        !q ||
+        (item.paciente || '').toLowerCase().includes(q) ||
+        (item.tipo || '').toLowerCase().includes(q) ||
+        (item.notas || '').toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="card empty-state">No hay cursos o citas programadas todavía.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => `
+        <div class="agenda-item ${item.completado ? 'done' : ''}">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+              <strong>📅 ${item.fecha || 'Sin fecha'}</strong>
+              <span class="tag">${escapeHtml(item.tipo)}</span>
+            </div>
+            <div style="font-weight:700; font-size:14px;">${escapeHtml(item.paciente)} <span style="font-weight:400; color:var(--muted); font-size:12px;">(${escapeHtml(item.expediente || 'S/E')})</span></div>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">${escapeHtml(item.notas || '')}</div>
+          </div>
+          ${!item.auto ? `
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline btn-sm" onclick="toggleEvento('${item.id}')">${item.completado ? 'Reabrir' : '✓ Listo'}</button>
+              <button class="btn btn-danger-soft btn-sm" onclick="eliminarEvento('${item.id}')">✕</button>
+            </div>
+          ` : '<span style="font-size:11px; color:var(--muted);">Sincronizado desde Checklist</span>'}
+        </div>
+      `).join('');
+    }
+
+    function guardarEventoAgenda() {
+      const pId = document.getElementById('evPaciente').value;
+      const p = pacientes.find(x => x.id === pId);
+      const fecha = document.getElementById('evFecha').value;
+      const tipo = document.getElementById('evTipo').value;
+      const notas = document.getElementById('evNotas').value.trim();
+
+      if (!p || !fecha) {
+        showToast("Selecciona paciente y fecha.");
+        return;
+      }
+
+      const ev = {
+        id: 'ev_' + Date.now(),
+        pacienteId: p.id,
+        paciente: p.nombre,
+        expediente: p.expediente,
+        fecha,
+        tipo,
+        notas,
+        completado: false
+      };
+
+      agenda.push(ev);
+      syncAgendaToCloud(ev);
+      closeModal('modalEvento');
+      renderAgenda();
+      showToast("Cita agregada a Agenda DP.");
+    }
+
+    function toggleEvento(id) {
+      const ev = agenda.find(x => x.id === id);
+      if (!ev) return;
+      ev.completado = !ev.completado;
+      syncAgendaToCloud(ev);
+      renderAgenda();
+    }
+
+    function eliminarEvento(id) {
+      agenda = agenda.filter(x => x.id !== id);
+      saveLocalData();
+      if (db && firebaseConnected) {
+        db.collection("nefropase_dp_agenda").doc(id).delete().catch(()=>{});
+      }
+      renderAgenda();
+    }
+
+    // NefroCenso Parser & Import
+    function cargarEjemploCenso() {
+      document.getElementById('censoRawInput').value =
+`302-A\tCARLOS MENDOZA RUIZ\t394812-78\tERC G5 / URGENCIA DIALITICA
+305-B\tLAURA PATRICIA GOMEZ\t827361-84\tERC G5 / PROTOCOLO TNK
+310-A\tJOSE LUIS HERNANDEZ\t192837-65\tLRA AKIN 3 / HEMODIALISIS
+314-B\tANA SOFIA VAZQUEZ\t657483-90\tERC G5 / INICIO DP`;
+      parsearCensoTexto();
+    }
+
+    async function cargarDesdeNubeCenso() {
+      if (!db) {
+        showToast("Firebase no está conectado; pega el texto del censo abajo.");
+        return;
+      }
+      try {
+        // Intenta leer colección compartida de NefroPase si existe
+        const snap = await db.collection("pacientes").get();
+        const encontrados = [];
+        snap.forEach(doc => {
+          const d = doc.data();
+          if (d && (d.nombre || d.name)) {
+            encontrados.push({
+              cama: d.cama || d.bed || "",
+              nombre: (d.nombre || d.name || "").toUpperCase(),
+              expediente: d.expediente || d.exp || "",
+              dx: d.diagnostico || d.dx || ""
+            });
+          }
+        });
+        if (encontrados.length === 0) {
+          showToast("No se encontraron hospitalizados en la colección 'pacientes'. Pega el censo manualmente.");
+          return;
+        }
+        censoDetectados = encontrados;
+        renderCensoPreview();
+        showToast(`${encontrados.length} pacientes leídos desde Firebase.`);
+      } catch (e) {
+        showToast("Error leyendo NefroCenso de la nube. Usa el cuadro de pegado.");
+      }
+    }
+
+    function parsearCensoTexto() {
+      const raw = document.getElementById('censoRawInput').value.trim();
+      if (!raw) {
+        showToast("Pega primero las filas de NefroCenso.");
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+
+      for (const line of lines) {
+        if (/^(cama|nombre|externos)/i.test(line)) continue;
+        // Soporta separación por tabulador, barra vertical o múltiples espacios
+        const parts = line.includes('\t')
+          ? line.split('\t').map(s => s.trim())
+          : line.includes('|')
+            ? line.split('|').map(s => s.trim())
+            : line.split(/\s{2,}/).map(s => s.trim());
+
+        let cama = "", nombre = "", expediente = "", dx = "";
+
+        if (parts.length >= 3) {
+          cama = parts[0];
+          nombre = parts[1];
+          expediente = parts[2];
+          dx = parts.slice(3).join(" ");
+        } else if (parts.length === 2) {
+          nombre = parts[0];
+          expediente = parts[1];
+        } else {
+          // Intentar extraer expediente numérico tipo 123456-80
+          const expMatch = line.match(/\b\d{4,10}(?:-\d{1,4})?\b/);
+          expediente = expMatch ? expMatch[0] : "";
+          nombre = line.replace(expediente, "").trim();
+        }
+
+        if (nombre) {
+          parsed.push({
+            cama,
+            nombre: nombre.toUpperCase(),
+            expediente,
+            dx
+          });
+        }
+      }
+
+      censoDetectados = parsed;
+      renderCensoPreview();
+    }
+
+    function renderCensoPreview() {
+      const box = document.getElementById('censoPreviewList');
+      document.getElementById('censoCountLabel').textContent = `${censoDetectados.length} detectados`;
+
+      if (censoDetectados.length === 0) {
+        box.innerHTML = `<div style="padding:16px; text-align:center; font-size:12.5px; color:var(--muted);">No se detectaron filas válidas.</div>`;
+        return;
+      }
+
+      box.innerHTML = censoDetectados.map((item, idx) => {
+        const already = pacientes.some(p =>
+          (item.expediente && p.expediente === item.expediente) ||
+          p.nombre.toLowerCase() === item.nombre.toLowerCase()
+        );
+        return `
+          <label class="censo-row ${already ? 'registered' : ''}">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input type="checkbox" class="censo-chk" data-idx="${idx}" ${already ? 'disabled' : ''} />
+              <div>
+                <div style="font-weight:700; font-size:13px;">
+                  ${item.cama ? `<span class="badge-bed">${escapeHtml(item.cama)}</span> ` : ''}
+                  ${escapeHtml(item.nombre)}
+                </div>
+                <div style="font-size:12px; color:var(--muted);">
+                  Exp: ${escapeHtml(item.expediente || 'S/E')} ${item.dx ? '• ' + escapeHtml(item.dx) : ''}
+                </div>
+              </div>
+            </div>
+            ${already ? '<span class="tag">Ya en DP</span>' : ''}
+          </label>
+        `;
+      }).join('');
+    }
+
+    function importarSeleccionadosCenso() {
+      const checks = Array.from(document.querySelectorAll('.censo-chk:checked'));
+      if (checks.length === 0) {
+        showToast("Selecciona al menos un paciente para ingresar a DP.");
+        return;
+      }
+
+      let added = 0;
+      checks.forEach(chk => {
+        const item = censoDetectados[Number(chk.dataset.idx)];
+        if (!item) return;
+        const nuevo = {
+          id: 'dp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          nombre: item.nombre,
+          expediente: item.expediente,
+          cama: item.cama,
+          tnk: false,
+          hojaQx: false,
+          consentimiento: false,
+          dp: false,
+          cursoActivo: false,
+          fechaCurso: "",
+          observaciones: item.dx || "",
+          createdAt: Date.now()
+        };
+        pacientes.unshift(nuevo);
+        syncPatientToCloud(nuevo);
+        added++;
+      });
+
+      renderAll();
+      closeModal('modalCenso');
+      showToast(`${added} paciente(s) ingresados al programa DP.`);
+    }
+
+    // Ingreso Manual
+    function guardarIngresoManual() {
+      const nombre = document.getElementById('manNombre').value.trim().toUpperCase();
+      const expediente = document.getElementById('manExpediente').value.trim();
+      const cama = document.getElementById('manCama').value.trim();
+      const fechaCurso = document.getElementById('manFechaCurso').value;
+      const obs = document.getElementById('manObs').value.trim();
+
+      if (!nombre) {
+        showToast("El nombre del paciente es obligatorio.");
+        return;
+      }
+
+      const nuevo = {
+        id: 'dp_' + Date.now(),
+        nombre,
+        expediente,
+        cama,
+        tnk: false,
+        hojaQx: false,
+        consentimiento: false,
+        dp: false,
+        cursoActivo: !!fechaCurso,
+        fechaCurso,
+        observaciones: obs,
+        createdAt: Date.now()
+      };
+
+      pacientes.unshift(nuevo);
+      syncPatientToCloud(nuevo);
+      renderAll();
+
+      document.getElementById('manNombre').value = "";
+      document.getElementById('manExpediente').value = "";
+      document.getElementById('manCama').value = "";
+      document.getElementById('manFechaCurso').value = "";
+      document.getElementById('manObs').value = "";
+      closeModal('modalManual');
+      showToast("Paciente registrado en programa DP.");
+    }
+
+    // Respaldo JSON
+    function exportarJSON() {
+      const payload = { exportedAt: new Date().toISOString(), pacientes, agenda };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `NefroDP_respaldo_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importarJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.pacientes)) pacientes = data.pacientes;
+          if (Array.isArray(data.agenda)) agenda = data.agenda;
+          saveLocalData();
+          renderAll();
+          showToast("Respaldo JSON restaurado correctamente.");
+        } catch (err) {
+          showToast("Archivo JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // UI Helpers
+    function switchTab(tab) {
+      document.getElementById('viewChecklist').style.display = tab === 'checklist' ? 'block' : 'none';
+      document.getElementById('viewAgenda').style.display = tab === 'agenda' ? 'block' : 'none';
+      document.getElementById('tabBtnChecklist').classList.toggle('active', tab === 'checklist');
+      document.getElementById('tabBtnAgenda').classList.toggle('active', tab === 'agenda');
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderAll();
+    }
+
+    function openModal(id) {
+      if (id === 'modalEvento') {
+        const sel = document.getElementById('evPaciente');
+        sel.innerHTML = pacientes.map(p => `<option value="${p.id}">${escapeHtml(p.nombre)} (${escapeHtml(p.expediente || 'S/E')})</option>`).join('');
+        document.getElementById('evFecha').value = new Date().toISOString().slice(0, 10);
+      }
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Boot
+    updateDateHeader();
+    loadLocalData();
+    renderAll();
+    initFirebase();
+  </script>
+</body>
+</html>
