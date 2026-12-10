@@ -2259,6 +2259,8 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-primary btn-sm" onclick="guardarConfigFirebase()">Guardar y Conectar</button>
+          <button class="btn btn-lab btn-sm" onclick="subirTodosLocalANube()">⬆️ Subir Pacientes Locales a la Nube</button>
+          <button class="btn btn-outline btn-sm" onclick="copiarEnlaceConCredenciales()">🔗 Copiar Enlace Automático para Celular</button>
           <button class="btn btn-outline btn-sm" onclick="exportarJSON()">⬇️ Respaldo JSON</button>
         </div>
       </div>
@@ -2373,12 +2375,73 @@
       localStorage.setItem(STORAGE_KEY_DP, JSON.stringify(pacientesDP));
     }
 
+    function applyHashFirebaseConfig() {
+      try {
+        if (window.location.hash && window.location.hash.includes("fb=")) {
+          const raw = decodeURIComponent(window.location.hash.split("fb=")[1].split("&")[0]);
+          const parsed = JSON.parse(atob(raw));
+          if (parsed && parsed.apiKey && parsed.projectId) {
+            localStorage.setItem(STORAGE_KEY_FB, JSON.stringify(parsed));
+            history.replaceState(null, "", window.location.pathname + window.location.search);
+          }
+        }
+      } catch (e) {
+        console.warn("No se pudo leer configuración del enlace:", e);
+      }
+    }
+
     function getFirebaseConfig() {
+      applyHashFirebaseConfig();
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_FB));
         if (saved && saved.apiKey && saved.projectId) return saved;
       } catch (e) {}
       return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    function copiarEnlaceConCredenciales() {
+      const cfg = {
+        apiKey: document.getElementById('fbApiKey').value.trim(),
+        projectId: document.getElementById('fbProjectId').value.trim(),
+        authDomain: document.getElementById('fbAuthDomain').value.trim(),
+        appId: document.getElementById('fbAppId').value.trim()
+      };
+      if (!cfg.apiKey || cfg.apiKey.includes("DummyKey")) {
+        showToast("Primero pega tu API Key real de Firebase y guarda.");
+        return;
+      }
+      const encoded = btoa(JSON.stringify(cfg));
+      const fullUrl = `${window.location.origin}${window.location.pathname}#fb=${encodeURIComponent(encoded)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullUrl).then(() => {
+          showToast("✅ Enlace copiado. Ábrelo en tu celular para sincronizar en automático.");
+        }).catch(() => {
+          prompt("Copia este enlace y ábrelo en tu celular:", fullUrl);
+        });
+      } else {
+        prompt("Copia este enlace y ábrelo en tu celular:", fullUrl);
+      }
+    }
+
+    async function subirTodosLocalANube() {
+      if (!db || !firebaseConnected) {
+        showToast("Primero conecta tu API Key real de Firebase.");
+        return;
+      }
+      if (pacientesDP.length === 0) {
+        showToast("No hay pacientes locales para subir.");
+        return;
+      }
+      let ok = 0;
+      for (const p of pacientesDP) {
+        try {
+          await db.collection("nefropase_dp_pacientes").doc(p.id).set(p, { merge: true });
+          ok++;
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      showToast(`✅ ${ok} paciente(s) sincronizados en la nube.`);
     }
 
     function setSyncStatus(state, text) {
@@ -2435,12 +2498,24 @@
           setSyncStatus('error', 'Error de permisos Firestore');
         });
 
-        // 2. Escucha en tiempo real de pacientes seleccionados en NefroDP
-        db.collection("nefropase_dp_pacientes").onSnapshot((snap) => {
+        // 2. Escucha en tiempo real de pacientes seleccionados en NefroDP (con subida automática de pendientes locales)
+        let initialMergeDone = false;
+        db.collection("nefropase_dp_pacientes").onSnapshot(async (snap) => {
           firebaseConnected = true;
-          const cloudList = [];
-          snap.forEach(doc => cloudList.push({ id: doc.id, ...doc.data() }));
-          pacientesDP = sortPatientsByBed(cloudList);
+          const cloudMap = new Map();
+          snap.forEach(doc => cloudMap.set(doc.id, { id: doc.id, ...doc.data() }));
+
+          if (!initialMergeDone) {
+            initialMergeDone = true;
+            for (const localP of pacientesDP) {
+              if (!cloudMap.has(localP.id)) {
+                cloudMap.set(localP.id, localP);
+                db.collection("nefropase_dp_pacientes").doc(localP.id).set(localP, { merge: true }).catch(() => {});
+              }
+            }
+          }
+
+          pacientesDP = sortPatientsByBed(Array.from(cloudMap.values()));
           saveLocal();
           renderChecklist();
           if (activeProfileId && document.getElementById('modalPerfil').classList.contains('open')) {
