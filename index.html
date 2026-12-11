@@ -2437,6 +2437,127 @@
     let db = null;
     let firebaseConnected = false;
 
+
+    function normalizeUpperName(raw) {
+      return String(raw || '').toUpperCase().trim();
+    }
+
+
+    // =========================================================================
+    // EDICIÓN DE DATOS DEL PACIENTE (NOMBRE EN MAYÚSCULAS) Y BOTÓN ELIMINAR
+    // =========================================================================
+    let editingPatientMetaId = null;
+
+    function abrirEditarPaciente(id) {
+      const p = pacientesDP.find(x => x.id === id);
+      if (!p) return;
+      editingPatientMetaId = id;
+      let modal = document.getElementById('modalEditarPaciente');
+      if (!modal) {
+        const div = document.createElement('div');
+        div.className = 'modal-backdrop';
+        div.id = 'modalEditarPaciente';
+        div.innerHTML = `
+          <div class="modal" style="max-width:520px;">
+            <div class="modal-header">
+              <h2>✏️ Editar Datos del Paciente</h2>
+              <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modalEditarPaciente')">✕</button>
+            </div>
+            <div class="modal-body">
+              <label class="field">
+                Nombre Completo (MAYÚSCULAS) *
+                <input type="text" id="editPatNombre" oninput="this.value = this.value.toUpperCase()" />
+              </label>
+              <div class="form-row">
+                <label class="field">
+                  NSS / Expediente *
+                  <input type="text" id="editPatExpediente" oninput="this.value = this.value.toUpperCase()" />
+                </label>
+                <label class="field">
+                  Cama
+                  <input type="text" id="editPatCama" />
+                </label>
+              </div>
+              <div class="form-row">
+                <label class="field">
+                  Edad
+                  <input type="text" id="editPatEdad" />
+                </label>
+                <label class="field">
+                  Sexo
+                  <select id="editPatSexo">
+                    <option value="">Seleccionar...</option>
+                    <option value="M">Masculino (M)</option>
+                    <option value="F">Femenino (F)</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field">
+                Médico Tratante
+                <input type="text" id="editPatMedico" />
+              </label>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-danger-soft btn-sm" id="btnEliminarDesdeModalEdit">🗑️ Eliminar paciente</button>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-outline" onclick="closeModal('modalEditarPaciente')">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="guardarEdicionPaciente()">💾 Guardar cambios</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(div);
+        modal = div;
+      }
+
+      document.getElementById('editPatNombre').value = normalizeUpperName(p.nombre);
+      document.getElementById('editPatExpediente').value = String(p.expediente || '').toUpperCase();
+      document.getElementById('editPatCama').value = p.cama || '';
+      document.getElementById('editPatEdad').value = p.edad || '';
+      document.getElementById('editPatSexo').value = String(p.sexo || '').toUpperCase();
+      document.getElementById('editPatMedico').value = p.medico || '';
+      document.getElementById('btnEliminarDesdeModalEdit').onclick = async function() {
+        closeModal('modalEditarPaciente');
+        await removePatient(id);
+      };
+      openModal('modalEditarPaciente');
+    }
+
+    async function guardarEdicionPaciente() {
+      if (!editingPatientMetaId) return;
+      const p = pacientesDP.find(x => x.id === editingPatientMetaId);
+      if (!p) return;
+
+      const nuevoNombre = normalizeUpperName(document.getElementById('editPatNombre').value);
+      const rawExp = document.getElementById('editPatExpediente').value.trim().toUpperCase();
+      const normExp = normalizeNSS(rawExp) || rawExp;
+      const nuevaCama = document.getElementById('editPatCama').value.trim();
+      const nuevaEdad = document.getElementById('editPatEdad').value.trim();
+      const nuevoSexo = document.getElementById('editPatSexo').value.trim().toUpperCase();
+      const nuevoMedico = document.getElementById('editPatMedico').value.trim();
+
+      if (!nuevoNombre) {
+        showToast("El nombre del paciente no puede estar vacío.");
+        return;
+      }
+
+      p.nombre = nuevoNombre;
+      if (normExp) p.expediente = normExp;
+      p.cama = nuevaCama;
+      p.edad = nuevaEdad;
+      p.sexo = nuevoSexo;
+      p.medico = nuevoMedico;
+
+      recordPatientActivity(p, `Editó datos del paciente: ${nuevoNombre}`);
+      renderChecklist();
+      if (activeProfileId === p.id && document.getElementById('modalPerfil').classList.contains('open')) {
+        abrirPerfilPaciente(p.id);
+      }
+      await syncPatient(p);
+      closeModal('modalEditarPaciente');
+      showToast("✅ Datos del paciente actualizados en MAYÚSCULAS.");
+    }
+
     function getTodayISO() {
       const now = new Date();
       const y = now.getFullYear();
@@ -2572,7 +2693,7 @@
 
     function loadLocal() {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_DP)) || [];
+        const raw = (JSON.parse(localStorage.getItem(STORAGE_KEY_DP)) || []).map(x => ({ ...x, nombre: normalizeUpperName(x.nombre) }));
         pacientesDP = sortPatientsByBed(deduplicatePatientsList(raw));
       } catch (e) {
         pacientesDP = [];
@@ -2581,6 +2702,7 @@
 
     function saveLocal() {
       pacientesDP = sortPatientsByBed(deduplicatePatientsList(pacientesDP));
+      pacientesDP = pacientesDP.map(x => ({ ...x, nombre: normalizeUpperName(x.nombre) }));
       localStorage.setItem(STORAGE_KEY_DP, JSON.stringify(pacientesDP));
     }
 
@@ -3047,7 +3169,7 @@
               <td colspan="7" class="patient-cell">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                   <button type="button" class="patient-name-link" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil clínico">
-                    ${escapeHtml(p.nombre)}
+                    ${escapeHtml(normalizeUpperName(p.nombre))}
                   </button>
                   <span style="font-size:12px; color:var(--muted);">Exp: <strong>${escapeHtml(String(p.expediente || 'S/E').toUpperCase())}</strong></span>
                   ${demo ? `<span style="font-size:12px; color:var(--muted);">· ${demo}</span>` : ''}
@@ -3057,7 +3179,7 @@
                 </div>
               </td>
               <td class="center action-cell no-print">
-                <button class="btn btn-primary btn-sm" onclick="abrirPerfilPaciente('${p.id}')">Ver Perfil</button>
+                <div class="action-group"><button class="btn btn-outline btn-sm" onclick="abrirEditarPaciente('${p.id}')" title="Editar datos del paciente">✏️ Editar</button><button class="btn btn-danger-soft btn-sm" onclick="removePatient('${p.id}')" title="Eliminar paciente">🗑️ Eliminar</button></div>
               </td>
             </tr>
           `;
@@ -3069,7 +3191,7 @@
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : ''}
                 <button type="button" class="patient-name-link" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil clínico, prescripción e historial de infecciones">
-                  ${escapeHtml(p.nombre)}
+                  ${escapeHtml(normalizeUpperName(p.nombre))}
                 </button>
               </div>
               <div class="patient-meta">
@@ -3117,7 +3239,8 @@
             <td class="center action-cell no-print">
               <div class="action-group">
                 <button class="btn btn-lab btn-sm" onclick="abrirSolicitudPaciente('${p.id}')" title="Solicitar laboratorio o estudio">🧪 Lab</button>
-                <button class="btn btn-danger-soft btn-sm" onclick="removePatient('${p.id}')" title="Quitar de NefroDP">✕</button>
+                <button class="btn btn-outline btn-sm" onclick="abrirEditarPaciente('${p.id}')" title="Editar datos del paciente">✏️ Editar</button>
+                <button class="btn btn-danger-soft btn-sm" onclick="removePatient('${p.id}')" title="Eliminar paciente">🗑️ Eliminar</button>
               </div>
             </td>
           </tr>
@@ -3291,7 +3414,7 @@
 
       document.getElementById('perfHeaderTitle').textContent = `👤 ${p.nombre}`;
       document.getElementById('perfDemographics').innerHTML = `
-        <div class="demo-item"><span>Nombre</span><strong>${escapeHtml(p.nombre)}</strong></div>
+        <div class="demo-item"><span>Nombre</span><strong>${escapeHtml(normalizeUpperName(p.nombre))}</strong></div>
         <div class="demo-item"><span>NSS / Expediente</span><strong>${escapeHtml(String(p.expediente || 'S/E').toUpperCase())}</strong></div>
         <div class="demo-item"><span>Edad</span><strong>${escapeHtml(p.edad ? p.edad + ' años' : 'No reg.')}</strong></div>
         <div class="demo-item"><span>Sexo</span><strong>${escapeHtml(p.sexo || 'No reg.')}</strong></div>
@@ -3967,7 +4090,7 @@
               <div>
                 <div class="inf-title">
                   ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : ''}
-                  <button type="button" class="patient-name-link" onclick="closeModal('modalResumenDia'); abrirPerfilPaciente('${p.id}')">${escapeHtml(p.nombre)}</button>
+                  <button type="button" class="patient-name-link" onclick="closeModal('modalResumenDia'); abrirPerfilPaciente('${p.id}')">${escapeHtml(normalizeUpperName(p.nombre))}</button>
                   <span class="tag">${escapeHtml(String(p.expediente || 'S/E').toUpperCase())}</span>
                   ${isIssOrPerit ? `<span class="badge-inf">🦠 Episodio Infeccioso Reportado</span>` : ''}
                 </div>
@@ -4063,7 +4186,7 @@
                 <div>
                   <div class="inf-title">
                     ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : ''}
-                    <button type="button" class="patient-name-link" onclick="closeModal('modalAgendados'); abrirPerfilPaciente('${p.id}')">${escapeHtml(p.nombre)}</button>
+                    <button type="button" class="patient-name-link" onclick="closeModal('modalAgendados'); abrirPerfilPaciente('${p.id}')">${escapeHtml(normalizeUpperName(p.nombre))}</button>
                     <span class="tag">${escapeHtml(String(p.expediente || 'S/E').toUpperCase())}</span>
                   </div>
                   <div class="inf-meta">
@@ -4087,7 +4210,7 @@
               <div>
                 <div style="font-weight:700; font-size:13px;">
                   <span class="tag">📅 ${escapeHtml(p.proximaCitaFecha)}</span>
-                  ${escapeHtml(p.nombre)} <span style="color:var(--muted); font-weight:500;">(${escapeHtml(String(p.expediente || 'S/E').toUpperCase())})</span>
+                  ${escapeHtml(normalizeUpperName(p.nombre))} <span style="color:var(--muted); font-weight:500;">(${escapeHtml(String(p.expediente || 'S/E').toUpperCase())})</span>
                 </div>
                 <div style="font-size:12px; color:var(--muted); margin-top:2px;">
                   <strong>Revisar:</strong> ${escapeHtml(p.proximaCitaNotas || 'Sin nota')} ·
@@ -4117,7 +4240,7 @@
 
       document.getElementById('solModalTitle').textContent = `🧪 Solicitud — ${p.nombre}`;
       document.getElementById('solPatientBanner').innerHTML = `
-        <strong>Paciente:</strong> ${escapeHtml(p.nombre)} ·
+        <strong>Paciente:</strong> ${escapeHtml(normalizeUpperName(p.nombre))} ·
         <strong>Exp:</strong> ${escapeHtml(String(p.expediente || 'S/E').toUpperCase())} ·
         <strong>Cama:</strong> ${escapeHtml(p.cama || 'S/C')} ·
         <strong>Edad/Sexo:</strong> ${escapeHtml(p.edad || '-')} / ${escapeHtml(p.sexo || '-')}
@@ -4335,7 +4458,7 @@
 
     // Ingreso manual con validación obligatoria de NSS / Expediente y unificación de duplicados
     async function guardarIngresoManual() {
-      const nombre = document.getElementById('manNombre').value.trim().toUpperCase();
+      const nombre = normalizeUpperName(document.getElementById('manNombre').value);
       const rawExp = document.getElementById('manExpediente').value.trim();
       const normExp = normalizeNSS(rawExp);
       const cama = document.getElementById('manCama').value.trim();
