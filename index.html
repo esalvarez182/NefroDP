@@ -1408,6 +1408,7 @@
         <h2 id="perfHeaderTitle">👤 Perfil Clínico — Diálisis Peritoneal</h2>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <button type="button" class="btn btn-lab btn-sm" id="btnTopHojaQx" onclick="accionTopHojaQx()">📄 Hoja Qx</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="btnEliminarHojaQx" style="display:none;" onclick="eliminarPdfHojaQx()" title="Eliminar PDF de Hoja Quirúrgica">🗑️ Eliminar Hoja Qx</button>
           <input type="file" id="perfHojaQxInput" accept=".pdf,application/pdf" style="display:none;" onchange="subirPdfHojaQx(event)" />
           <button type="button" class="btn btn-lab btn-sm" onclick="abrirLabDesdePerfil()">🧪 Solicitar Lab / Rx</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modalPerfil')">✕</button>
@@ -1715,7 +1716,7 @@
             </label>
             <label class="field">
               Afiliación / Expediente
-              <input type="text" id="f09_afiliacion" oninput="this.value = this.value.toUpperCase()" />
+              <input type="text" id="f09_afiliacion" maxlength="13" placeholder="Ej. SAAE910913-10" oninput="applyNSSMask(this)" onblur="finalizeNSSOnBlur(this)" />
             </label>
           </div>
         </div>
@@ -2120,7 +2121,7 @@
         <div class="form-row">
           <label class="field">
             Expediente *
-            <input type="text" id="manExpediente" placeholder="Ej. SAAE910913-10 o SAAE910913/1" oninput="this.value = this.value.toUpperCase()" />
+            <input type="text" id="manExpediente" maxlength="13" placeholder="Ej. SAAE910913-10" oninput="applyNSSMask(this)" onblur="finalizeNSSOnBlur(this)" />
           </label>
           <label class="field">
             Cama
@@ -2374,6 +2375,7 @@
       <div class="modal-header">
         <h2 id="visorPdfTitle">📄 Hoja Quirúrgica (PDF)</h2>
         <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-danger-soft btn-sm" id="btnVisorEliminarHojaQx" style="display:none;" onclick="eliminarPdfHojaQx()">🗑️ Eliminar Hoja Qx</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="imprimirPdfFrame()">🖨️ Imprimir / Descargar</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modalVisorPdf')">✕</button>
         </div>
@@ -2445,7 +2447,7 @@
 
 
     // =========================================================================
-    // EDICIÓN DE DATOS DEL PACIENTE (NOMBRE EN MAYÚSCULAS) Y BOTÓN ELIMINAR
+    // EDICIÓN DE DATOS DEL PACIENTE (NOMBRE EN MAYÚSCULAS + NSS ESTÁNDAR + UNIFICACIÓN)
     // =========================================================================
     let editingPatientMetaId = null;
 
@@ -2471,8 +2473,8 @@
               </label>
               <div class="form-row">
                 <label class="field">
-                  NSS / Expediente *
-                  <input type="text" id="editPatExpediente" oninput="this.value = this.value.toUpperCase()" />
+                  NSS / Expediente (4 letras + 6 números - 2 números) *
+                  <input type="text" id="editPatExpediente" maxlength="13" placeholder="Ej. SAAE910913-10" oninput="applyNSSMask(this)" onblur="finalizeNSSOnBlur(this)" />
                 </label>
                 <label class="field">
                   Cama
@@ -2512,7 +2514,8 @@
       }
 
       document.getElementById('editPatNombre').value = normalizeUpperName(p.nombre);
-      document.getElementById('editPatExpediente').value = String(p.expediente || '').toUpperCase();
+      const currentNormExp = normalizeNSS(p.expediente) || formatNSSInputLive(p.expediente || '');
+      document.getElementById('editPatExpediente').value = currentNormExp;
       document.getElementById('editPatCama').value = p.cama || '';
       document.getElementById('editPatEdad').value = p.edad || '';
       document.getElementById('editPatSexo').value = String(p.sexo || '').toUpperCase();
@@ -2531,7 +2534,7 @@
 
       const nuevoNombre = normalizeUpperName(document.getElementById('editPatNombre').value);
       const rawExp = document.getElementById('editPatExpediente').value.trim().toUpperCase();
-      const normExp = normalizeNSS(rawExp) || rawExp;
+      const normExp = normalizeNSS(rawExp);
       const nuevaCama = document.getElementById('editPatCama').value.trim();
       const nuevaEdad = document.getElementById('editPatEdad').value.trim();
       const nuevoSexo = document.getElementById('editPatSexo').value.trim().toUpperCase();
@@ -2541,22 +2544,61 @@
         showToast("El nombre del paciente no puede estar vacío.");
         return;
       }
+      if (!normExp) {
+        showToast("NSS inválido: debe tener 4 letras, 6 números, guion y 2 números (ej. SAAE910913-10).");
+        return;
+      }
 
       p.nombre = nuevoNombre;
-      if (normExp) p.expediente = normExp;
+      p.expediente = normExp;
       p.cama = nuevaCama;
       p.edad = nuevaEdad;
       p.sexo = nuevoSexo;
       p.medico = nuevoMedico;
+      p.updatedAt = Date.now();
 
-      recordPatientActivity(p, `Editó datos del paciente: ${nuevoNombre}`);
-      renderChecklist();
-      if (activeProfileId === p.id && document.getElementById('modalPerfil').classList.contains('open')) {
-        abrirPerfilPaciente(p.id);
+      const targetKey = nssCompareKey(normExp);
+      const duplicate = pacientesDP.find(x => x.id !== p.id && nssCompareKey(x.expediente) === targetKey);
+
+      let finalPatient = p;
+      if (duplicate) {
+        const dupTs = Number(duplicate.updatedAt || duplicate.createdAt || 0);
+        const curTs = Number(p.updatedAt || Date.now());
+        const [olderRec, newerRec] = curTs >= dupTs ? [duplicate, p] : [p, duplicate];
+        finalPatient = mergePatientRecords(olderRec, newerRec, duplicate.id);
+        finalPatient.nombre = nuevoNombre;
+        finalPatient.expediente = normExp;
+        if (nuevaCama) finalPatient.cama = nuevaCama;
+        if (nuevaEdad) finalPatient.edad = nuevaEdad;
+        if (nuevoSexo) finalPatient.sexo = nuevoSexo;
+        if (nuevoMedico) finalPatient.medico = nuevoMedico;
+        finalPatient.updatedAt = Date.now();
+
+        recordPatientActivity(finalPatient, `Unificó perfil por NSS ${normExp} con datos más recientes`);
+        pacientesDP = pacientesDP.filter(x => x.id !== p.id && x.id !== duplicate.id);
+        pacientesDP.push(finalPatient);
+
+        if (navigator.onLine && db && firebaseConnected) {
+          try {
+            await db.collection("nefropase_dp_pacientes").doc(p.id).delete();
+          } catch (e) {
+            if (typeof enqueueOfflineChange === "function") enqueueOfflineChange(p.id, true);
+          }
+        } else if (typeof enqueueOfflineChange === "function") {
+          enqueueOfflineChange(p.id, true);
+        }
+        showToast(`✅ Pacientes unificados bajo NSS ${normExp} con datos más recientes.`);
+      } else {
+        recordPatientActivity(p, `Editó datos del paciente: ${nuevoNombre} (${normExp})`);
+        showToast("✅ Datos del paciente actualizados.");
       }
-      await syncPatient(p);
+
+      renderChecklist();
+      if ((activeProfileId === p.id || (duplicate && activeProfileId === duplicate.id)) && document.getElementById('modalPerfil').classList.contains('open')) {
+        abrirPerfilPaciente(finalPatient.id);
+      }
+      await syncPatient(finalPatient);
       closeModal('modalEditarPaciente');
-      showToast("✅ Datos del paciente actualizados en MAYÚSCULAS.");
     }
 
     function getTodayISO() {
@@ -2567,19 +2609,74 @@
       return `${y}-${m}-${d}`;
     }
 
+    // Enmascaramiento estricto conforme el usuario escribe o pega el NSS:
+    // 4 letras + 6 números + '-' automático + hasta 2 números
+    function formatNSSInputLive(raw) {
+      if (!raw) return "";
+      let s = String(raw).toUpperCase().replace(/\//g, '-');
+      let letters = "";
+      let idx = 0;
+      while (idx < s.length && letters.length < 4) {
+        const ch = s[idx];
+        if (/[A-ZÑ]/.test(ch)) {
+          letters += ch;
+        }
+        idx++;
+      }
+      if (letters.length < 4) {
+        return letters;
+      }
+
+      let digits6 = "";
+      while (idx < s.length && digits6.length < 6) {
+        const ch = s[idx];
+        if (/[0-9]/.test(ch)) {
+          digits6 += ch;
+        }
+        idx++;
+      }
+      if (digits6.length < 6) {
+        return letters + digits6;
+      }
+
+      let suffix = "";
+      while (idx < s.length && suffix.length < 2) {
+        const ch = s[idx];
+        if (/[0-9]/.test(ch)) {
+          suffix += ch;
+        }
+        idx++;
+      }
+      return `${letters}${digits6}-${suffix}`;
+    }
+
+    function applyNSSMask(inputEl) {
+      if (!inputEl) return;
+      const formatted = formatNSSInputLive(inputEl.value);
+      if (inputEl.value !== formatted) {
+        inputEl.value = formatted;
+      }
+    }
+
+    function finalizeNSSOnBlur(inputEl) {
+      if (!inputEl) return;
+      const norm = normalizeNSS(inputEl.value);
+      if (norm) {
+        inputEl.value = norm;
+      }
+    }
+
     // Normalizador de NSS / Expediente:
-    // 4 letras iniciales + 6 dígitos + (- o /) + 2 dígitos (si solo hay 1 dígito al final, el último es 0)
-    // No distingue entre '-' y '/' para identificar o unificar duplicados.
+    // 4 letras iniciales + 6 dígitos + '-' + 2 dígitos (si solo hay 1 dígito al final, el último es 0).
+    // Convierte cualquier '/' en '-' para estandarizar todos los registros.
     function normalizeNSS(raw) {
       if (!raw) return "";
-      let s = String(raw).toUpperCase().trim().replace(/\s+/g, '');
-      // Formato estándar con separador - o /
-      let m = s.match(/^([A-ZÑ]{4})(\d{6})[-\/](\d{1,2})$/);
+      let s = String(raw).toUpperCase().trim().replace(/\s+/g, '').replace(/\//g, '-');
+      let m = s.match(/^([A-ZÑ]{4})(\d{6})-(\d{1,2})$/);
       if (m) {
         const suffix = m[3].length === 1 ? m[3] + '0' : m[3];
         return `${m[1]}${m[2]}-${suffix}`;
       }
-      // Sin separador pero con 11 o 12 caracteres (4 letras + 6 dígitos + 1 o 2 dígitos)
       m = s.match(/^([A-ZÑ]{4})(\d{6})(\d{1,2})$/);
       if (m) {
         const suffix = m[3].length === 1 ? m[3] + '0' : m[3];
@@ -2594,53 +2691,78 @@
       return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     }
 
+    function mergePatientRecords(olderRec, newerRec, keepId) {
+      const mergedInf = [...(olderRec.infecciones || [])];
+      for (const inf of (newerRec.infecciones || [])) {
+        const idx = mergedInf.findIndex(x => x.id === inf.id || (x.tipo === inf.tipo && x.fecha === inf.fecha && x.tratamiento === inf.tratamiento));
+        if (idx >= 0) {
+          mergedInf[idx] = { ...mergedInf[idx], ...inf };
+        } else {
+          mergedInf.push(inf);
+        }
+      }
+      const mergedLogs = [...(newerRec.activityLog || []), ...(olderRec.activityLog || [])]
+        .filter((v, i, arr) => arr.findIndex(t => t.date === v.date && t.time === v.time && t.summary === v.summary) === i)
+        .slice(0, 30);
+
+      const mergedObs = [newerRec.observaciones, olderRec.observaciones]
+        .filter(Boolean)
+        .filter((v, idx, arr) => arr.indexOf(v) === idx)
+        .join(' | ');
+
+      const normExp = normalizeNSS(newerRec.expediente) || normalizeNSS(olderRec.expediente) || String(newerRec.expediente || olderRec.expediente || '').toUpperCase().replace(/\//g, '-');
+
+      return {
+        ...olderRec,
+        ...newerRec,
+        id: keepId || olderRec.id || newerRec.id,
+        nombre: normalizeUpperName(newerRec.nombre || olderRec.nombre),
+        expediente: normExp,
+        cama: newerRec.cama || olderRec.cama || "",
+        edad: newerRec.edad || olderRec.edad || "",
+        sexo: newerRec.sexo || olderRec.sexo || "",
+        medico: newerRec.medico || olderRec.medico || "",
+        tnk: !!(olderRec.tnk || newerRec.tnk),
+        hojaQx: !!(olderRec.hojaQx || newerRec.hojaQx),
+        consentimiento: !!(olderRec.consentimiento || newerRec.consentimiento),
+        dp: !!(olderRec.dp || newerRec.dp),
+        cursoActivo: !!(olderRec.cursoActivo || newerRec.cursoActivo),
+        fechaCurso: newerRec.fechaCurso || olderRec.fechaCurso || "",
+        observaciones: mergedObs,
+        prescripcion: (newerRec.prescripcion && newerRec.prescripcion.modalidad) ? newerRec.prescripcion : (olderRec.prescripcion || newerRec.prescripcion || null),
+        proximaCitaFecha: newerRec.proximaCitaFecha || olderRec.proximaCitaFecha || "",
+        proximaCitaNotas: newerRec.proximaCitaNotas || olderRec.proximaCitaNotas || "",
+        hojaQxPdfData: newerRec.hojaQxPdfData || olderRec.hojaQxPdfData || "",
+        hojaQxPdfName: newerRec.hojaQxPdfName || olderRec.hojaQxPdfName || "",
+        notasQx: newerRec.notasQx || olderRec.notasQx || "",
+        infecciones: mergedInf,
+        activityLog: mergedLogs,
+        updatedAt: Math.max(Number(olderRec.updatedAt || 0), Number(newerRec.updatedAt || 0), Date.now())
+      };
+    }
+
     function deduplicatePatientsList(list) {
       const byKey = new Map();
-      for (const item of list) {
+      for (const rawItem of list) {
+        const item = { ...rawItem };
+        item.nombre = normalizeUpperName(item.nombre);
         const normExp = normalizeNSS(item.expediente);
-        if (normExp) item.expediente = normExp;
-        const key = normExp ? nssCompareKey(normExp) : ('NAME_' + String(item.nombre || '').trim().toUpperCase());
+        if (normExp) {
+          item.expediente = normExp;
+        } else if (item.expediente) {
+          item.expediente = String(item.expediente).toUpperCase().replace(/\//g, '-').trim();
+        }
+        const key = normExp ? nssCompareKey(normExp) : ('NAME_' + item.nombre);
         if (!key) continue;
 
         if (!byKey.has(key)) {
-          byKey.set(key, { ...item });
+          byKey.set(key, item);
         } else {
-          // Unificar duplicados conservando toda la información clínica acumulada
           const existing = byKey.get(key);
-          const mergedInf = [...(existing.infecciones || [])];
-          for (const inf of (item.infecciones || [])) {
-            if (!mergedInf.some(x => x.id === inf.id || (x.tipo === inf.tipo && x.fecha === inf.fecha && x.tratamiento === inf.tratamiento))) {
-              mergedInf.push(inf);
-            }
-          }
-          const mergedObs = [existing.observaciones, item.observaciones]
-            .filter(Boolean)
-            .filter((v, idx, arr) => arr.indexOf(v) === idx)
-            .join(' | ');
-
-          byKey.set(key, {
-            ...existing,
-            ...item,
-            id: existing.id, // Mantener el ID original en Firestore
-            cama: item.cama || existing.cama || "",
-            edad: item.edad || existing.edad || "",
-            sexo: item.sexo || existing.sexo || "",
-            medico: item.medico || existing.medico || "",
-            tnk: !!(existing.tnk || item.tnk),
-            hojaQx: !!(existing.hojaQx || item.hojaQx),
-            consentimiento: !!(existing.consentimiento || item.consentimiento),
-            dp: !!(existing.dp || item.dp),
-            cursoActivo: !!(existing.cursoActivo || item.cursoActivo),
-            fechaCurso: item.fechaCurso || existing.fechaCurso || "",
-            observaciones: mergedObs,
-            prescripcion: item.prescripcion || existing.prescripcion || null,
-            proximaCitaFecha: item.proximaCitaFecha || existing.proximaCitaFecha || "",
-            proximaCitaNotas: item.proximaCitaNotas || existing.proximaCitaNotas || "",
-            hojaQxPdfData: item.hojaQxPdfData || existing.hojaQxPdfData || "",
-            hojaQxPdfName: item.hojaQxPdfName || existing.hojaQxPdfName || "",
-            notasQx: item.notasQx || existing.notasQx || "",
-            infecciones: mergedInf
-          });
+          const existingTs = Number(existing.updatedAt || existing.createdAt || 0);
+          const itemTs = Number(item.updatedAt || item.createdAt || 0);
+          const [olderRec, newerRec] = itemTs >= existingTs ? [existing, item] : [item, existing];
+          byKey.set(key, mergePatientRecords(olderRec, newerRec, existing.id));
         }
       }
       return Array.from(byKey.values());
@@ -2851,7 +2973,7 @@
               nombre: nombre.toUpperCase(),
               edad: (d.edad || d.age || "").toString().trim(),
               sexo: (d.sexo || d.genero || d.sex || "").toString().trim().toUpperCase(),
-              expediente: (d.expediente || d.exp || d.rfc || "").toString().trim().toUpperCase(),
+              expediente: (normalizeNSS(d.expediente || d.exp || d.rfc || "") || (d.expediente || d.exp || d.rfc || "").toString().trim().toUpperCase().replace(/\//g, '-')),
               medico: (d.medico || d.doctor || d.tratante || d.responsable || "").toString().trim()
             });
           });
@@ -3179,7 +3301,7 @@
                   <button type="button" class="patient-name-link" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil clínico">
                     ${escapeHtml(normalizeUpperName(p.nombre))}
                   </button>
-                  <span style="font-size:12px; color:var(--muted);">Exp: <strong>${escapeHtml(String(p.expediente || 'S/E').toUpperCase())}</strong></span>
+                  <span style="font-size:12px; color:var(--muted);">Exp: <strong>${escapeHtml((normalizeNSS(p.expediente) || String(p.expediente || 'S/E').toUpperCase().replace(/\//g, '-')))}</strong></span>
                   ${demo ? `<span style="font-size:12px; color:var(--muted);">· ${demo}</span>` : ''}
                   ${rxBadge ? `<span class="badge-rx">💧 ${escapeHtml(rxBadge)}</span>` : ''}
                   ${infCount > 0 ? `<span class="badge-inf">🦠 ${infCount} ep.</span>` : ''}
@@ -3203,7 +3325,7 @@
                 </button>
               </div>
               <div class="patient-meta">
-                <span>Exp: <strong>${escapeHtml(String(p.expediente || 'S/E').toUpperCase())}</strong></span>
+                <span>Exp: <strong>${escapeHtml((normalizeNSS(p.expediente) || String(p.expediente || 'S/E').toUpperCase().replace(/\//g, '-')))}</strong></span>
                 ${demo ? `<span>· ${demo}</span>` : ''}
                 ${p.medico ? `<span class="badge-doc">Dr(a). ${escapeHtml(p.medico)}</span>` : ''}
                 ${rxBadge ? `<span class="badge-rx">💧 ${escapeHtml(rxBadge)}</span>` : ''}
@@ -3328,15 +3450,18 @@
 
     function updateHojaQxUI(p) {
       const btnTop = document.getElementById('btnTopHojaQx');
+      const btnDel = document.getElementById('btnEliminarHojaQx');
       if (!btnTop) return;
       if (p && p.hojaQxPdfData) {
         btnTop.textContent = "📄 Ver Hoja Qx";
         btnTop.className = "btn btn-primary btn-sm";
         btnTop.title = `Abrir PDF: ${p.hojaQxPdfName || 'Hoja_Quirurgica.pdf'}`;
+        if (btnDel) btnDel.style.display = "inline-flex";
       } else {
         btnTop.textContent = "📄 Subir Hoja Qx";
         btnTop.className = "btn btn-lab btn-sm";
         btnTop.title = "Subir PDF de Hoja Quirúrgica";
+        if (btnDel) btnDel.style.display = "none";
       }
     }
 
@@ -3394,6 +3519,8 @@
       const p = pacientesDP.find(x => x.id === activeProfileId);
       if (!p || !p.hojaQxPdfData) return;
       document.getElementById('visorPdfTitle').textContent = `📄 Hoja Quirúrgica — ${p.nombre}`;
+      const btnVDel = document.getElementById('btnVisorEliminarHojaQx');
+      if (btnVDel) btnVDel.style.display = 'inline-flex';
       document.getElementById('visorPdfIframe').src = p.hojaQxPdfData;
       openModal('modalVisorPdf');
     }
@@ -3412,8 +3539,13 @@
       if (!confirm("¿Eliminar el PDF de Hoja Quirúrgica de este paciente?")) return;
       p.hojaQxPdfData = "";
       p.hojaQxPdfName = "";
+      p.hojaQx = false;
+      recordPatientActivity(p, "Eliminó PDF de Hoja Quirúrgica");
       updateHojaQxUI(p);
       renderChecklist();
+      if (document.getElementById('modalVisorPdf').classList.contains('open')) {
+        closeModal('modalVisorPdf');
+      }
       await syncPatient(p);
       showToast("PDF de Hoja Quirúrgica eliminado.");
     }
@@ -3427,10 +3559,13 @@
       document.getElementById('perfHeaderTitle').textContent = `👤 ${p.nombre}`;
       document.getElementById('perfDemographics').innerHTML = `
         <div class="demo-item"><span>Nombre</span><strong>${escapeHtml(normalizeUpperName(p.nombre))}</strong></div>
-        <div class="demo-item"><span>NSS / Expediente</span><strong>${escapeHtml(String(p.expediente || 'S/E').toUpperCase())}</strong></div>
+        <div class="demo-item"><span>NSS / Expediente</span><strong>${escapeHtml((normalizeNSS(p.expediente) || String(p.expediente || 'S/E').toUpperCase().replace(/\//g, '-')))}</strong></div>
         <div class="demo-item"><span>Edad</span><strong>${escapeHtml(p.edad ? p.edad + ' años' : 'No reg.')}</strong></div>
         <div class="demo-item"><span>Sexo</span><strong>${escapeHtml(p.sexo || 'No reg.')}</strong></div>
         <div class="demo-item"><span>Cama</span><strong>${escapeHtml(p.cama || 'S/C')}</strong></div>
+        <div class="demo-item" style="display:flex; align-items:center; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="abrirEditarPaciente('${p.id}')">✏️ Editar Nombre / NSS</button>
+        </div>
       `;
 
       // Próxima cita y Hoja Qx PDF
@@ -4103,7 +4238,7 @@
                 <div class="inf-title">
                   ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : ''}
                   <button type="button" class="patient-name-link" onclick="closeModal('modalResumenDia'); abrirPerfilPaciente('${p.id}')">${escapeHtml(normalizeUpperName(p.nombre))}</button>
-                  <span class="tag">${escapeHtml(String(p.expediente || 'S/E').toUpperCase())}</span>
+                  <span class="tag">${escapeHtml((normalizeNSS(p.expediente) || String(p.expediente || 'S/E').toUpperCase().replace(/\//g, '-')))}</span>
                   ${isIssOrPerit ? `<span class="badge-inf">🦠 Episodio Infeccioso Reportado</span>` : ''}
                 </div>
                 <div class="inf-meta">
@@ -4199,7 +4334,7 @@
                   <div class="inf-title">
                     ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : ''}
                     <button type="button" class="patient-name-link" onclick="closeModal('modalAgendados'); abrirPerfilPaciente('${p.id}')">${escapeHtml(normalizeUpperName(p.nombre))}</button>
-                    <span class="tag">${escapeHtml(String(p.expediente || 'S/E').toUpperCase())}</span>
+                    <span class="tag">${escapeHtml((normalizeNSS(p.expediente) || String(p.expediente || 'S/E').toUpperCase().replace(/\//g, '-')))}</span>
                   </div>
                   <div class="inf-meta">
                     <strong>Qué revisar hoy:</strong> ${escapeHtml(p.proximaCitaNotas || 'Valoración general DP')}<br/>
@@ -4222,7 +4357,7 @@
               <div>
                 <div style="font-weight:700; font-size:13px;">
                   <span class="tag">📅 ${escapeHtml(p.proximaCitaFecha)}</span>
-                  ${escapeHtml(normalizeUpperName(p.nombre))} <span style="color:var(--muted); font-weight:500;">(${escapeHtml(String(p.expediente || 'S/E').toUpperCase())})</span>
+                  ${escapeHtml(normalizeUpperName(p.nombre))} <span style="color:var(--muted); font-weight:500;">(${escapeHtml((normalizeNSS(p.expediente) || String(p.expediente || 'S/E').toUpperCase().replace(/\//g, '-')))})</span>
                 </div>
                 <div style="font-size:12px; color:var(--muted); margin-top:2px;">
                   <strong>Revisar:</strong> ${escapeHtml(p.proximaCitaNotas || 'Sin nota')} ·
@@ -4253,7 +4388,7 @@
       document.getElementById('solModalTitle').textContent = `🧪 Solicitud — ${p.nombre}`;
       document.getElementById('solPatientBanner').innerHTML = `
         <strong>Paciente:</strong> ${escapeHtml(normalizeUpperName(p.nombre))} ·
-        <strong>Exp:</strong> ${escapeHtml(String(p.expediente || 'S/E').toUpperCase())} ·
+        <strong>Exp:</strong> ${escapeHtml((normalizeNSS(p.expediente) || String(p.expediente || 'S/E').toUpperCase().replace(/\//g, '-')))} ·
         <strong>Cama:</strong> ${escapeHtml(p.cama || 'S/C')} ·
         <strong>Edad/Sexo:</strong> ${escapeHtml(p.edad || '-')} / ${escapeHtml(p.sexo || '-')}
       `;
@@ -5038,6 +5173,8 @@
 
         closeModal('modalDp09');
         document.getElementById('visorPdfTitle').textContent = `📋 FR-HRP-DP-09 Requisitado — ${p.nombre}`;
+        const btnVDel09 = document.getElementById('btnVisorEliminarHojaQx');
+        if (btnVDel09) btnVDel09.style.display = 'none';
         const frame = document.getElementById('visorPdfIframe');
         frame.src = blobUrl;
         openModal('modalVisorPdf');
