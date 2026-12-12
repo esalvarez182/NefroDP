@@ -2412,6 +2412,7 @@
     const DEFAULT_DOCTOR = "Dr. Emmanuel Sanchez Alvarez";
     const STORAGE_KEY_DP = "nefrodp_pacientes_v2";
     const STORAGE_KEY_FB = "nefrodp_fb_config_v1";
+    const STORAGE_KEY_HOSP = "nefrodp_hosp_cache_v1";
 
     let pacientesDP = [];
     let hospitalizados = [];
@@ -2695,6 +2696,12 @@
       try {
         const raw = (JSON.parse(localStorage.getItem(STORAGE_KEY_DP)) || []).map(x => ({ ...x, nombre: normalizeUpperName(x.nombre) }));
         pacientesDP = sortPatientsByBed(deduplicatePatientsList(raw));
+        const rawHosp = JSON.parse(localStorage.getItem(STORAGE_KEY_HOSP)) || [];
+        if (Array.isArray(rawHosp) && rawHosp.length) {
+          hospitalizados = sortPatientsByBed(rawHosp);
+          const badge = document.getElementById("hospCountBadge");
+          if (badge) badge.textContent = hospitalizados.length;
+        }
       } catch (e) {
         pacientesDP = [];
       }
@@ -2849,6 +2856,7 @@
             });
           });
           hospitalizados = sortPatientsByBed(list);
+          try { localStorage.setItem(STORAGE_KEY_HOSP, JSON.stringify(hospitalizados)); } catch (e) {}
           document.getElementById('hospCountBadge').textContent = hospitalizados.length;
           if (document.getElementById('modalHosp').classList.contains('open')) {
             renderHospitalizadosModal();
@@ -3284,10 +3292,14 @@
       pacientesDP = pacientesDP.filter(x => x.id !== id);
       saveLocal();
       renderChecklist();
-      if (db && firebaseConnected) {
+      if (navigator.onLine && db && firebaseConnected) {
         try {
           await db.collection("nefropase_dp_pacientes").doc(id).delete();
-        } catch (e) {}
+        } catch (e) {
+          if (typeof enqueueOfflineChange === "function") enqueueOfflineChange(id, true);
+        }
+      } else {
+        if (typeof enqueueOfflineChange === "function") enqueueOfflineChange(id, true);
       }
       showToast("Paciente eliminado.");
     }
@@ -5035,7 +5047,244 @@
         showToast("Error generando PDF requisitado: " + err.message);
       }
     }
-updateDateHeader();
+
+    // =========================================================================
+    // GUARDADO EN TIEMPO REAL, AVISO INTELIGENTE AL SALIR Y MODO OFFLINE
+    // =========================================================================
+    let hasUnsavedChanges = false;
+    let realtimeSaveTimer = null;
+    let pendingRealtimePatients = new Set();
+    const OFFLINE_QUEUE_KEY = "nefrodp_offline_sync_queue_v1";
+    let offlineQueue = [];
+
+    function setUnsavedState(dirty) {
+      hasUnsavedChanges = !!dirty;
+      if (!hasUnsavedChanges) {
+        window.onbeforeunload = null;
+      } else {
+        window.onbeforeunload = function(e) {
+          if (!hasUnsavedChanges) return undefined;
+          e.preventDefault();
+          e.returnValue = '';
+          return '';
+        };
+      }
+    }
+
+    function loadOfflineQueue() {
+      try {
+        offlineQueue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY)) || [];
+      } catch (e) {
+        offlineQueue = [];
+      }
+    }
+
+    function saveOfflineQueue() {
+      try {
+        localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(offlineQueue));
+      } catch (e) {}
+    }
+
+    function enqueueOfflineChange(patientId, deleted = false) {
+      if (!patientId) return;
+      offlineQueue = offlineQueue.filter(item => item.id !== patientId);
+      offlineQueue.push({
+        id: patientId,
+        deleted: !!deleted,
+        queuedAt: Date.now()
+      });
+      saveOfflineQueue();
+      if (!navigator.onLine || !firebaseConnected) {
+        setSyncStatus('local', `Sin red · ${offlineQueue.length} cambio(s) en cola`);
+      }
+    }
+
+    async function flushOfflineQueue() {
+      loadOfflineQueue();
+      if (!navigator.onLine || !db) return;
+      if (!firebaseConnected) {
+        try {
+          await db.enableNetwork();
+          firebaseConnected = true;
+        } catch (e) {}
+      }
+      if (offlineQueue.length === 0) {
+        setSyncStatus('online', 'En línea · Sincronizado');
+        return;
+      }
+
+      const remaining = [];
+      for (const item of offlineQueue) {
+        try {
+          if (item.deleted) {
+            await db.collection("nefropase_dp_pacientes").doc(item.id).delete();
+          } else {
+            const pt = pacientesDP.find(x => x.id === item.id);
+            if (pt) {
+              await db.collection("nefropase_dp_pacientes").doc(pt.id).set(pt, { merge: true });
+            }
+          }
+        } catch (err) {
+          remaining.push(item);
+        }
+      }
+      offlineQueue = remaining;
+      saveOfflineQueue();
+      if (offlineQueue.length === 0) {
+        setSyncStatus('online', 'En línea · Cambios actualizados');
+        showToast("🌐 Conexión restaurada: cambios sincronizados en la nube.");
+      } else {
+        setSyncStatus('local', `Pendientes de red: ${offlineQueue.length}`);
+      }
+    }
+
+    // Interceptar syncPatient para guardar siempre local, manejar hasUnsavedChanges y encolar offline
+    const _baseSyncPatient = syncPatient;
+    syncPatient = async function(p) {
+      if (!p) return;
+      setUnsavedState(true);
+      saveLocal();
+      if (!navigator.onLine || !db || !firebaseConnected) {
+        enqueueOfflineChange(p.id, false);
+        pendingRealtimePatients.delete(p.id);
+        if (pendingRealtimePatients.size === 0) setUnsavedState(false);
+        return;
+      }
+      try {
+        await _baseSyncPatient(p);
+        offlineQueue = offlineQueue.filter(it => it.id !== p.id);
+        saveOfflineQueue();
+        setSyncStatus('online', 'En línea · Tiempo real');
+      } catch (e) {
+        enqueueOfflineChange(p.id, false);
+      } finally {
+        pendingRealtimePatients.delete(p.id);
+        if (pendingRealtimePatients.size === 0) setUnsavedState(false);
+      }
+    };
+
+    async function flushRealtimeSaves() {
+      if (pendingRealtimePatients.size === 0) {
+        setUnsavedState(false);
+        return;
+      }
+      const ids = Array.from(pendingRealtimePatients);
+      pendingRealtimePatients.clear();
+      saveLocal();
+      for (const pid of ids) {
+        const pt = pacientesDP.find(x => x.id === pid);
+        if (pt) {
+          await syncPatient(pt);
+        }
+      }
+      if (pendingRealtimePatients.size === 0) {
+        setUnsavedState(false);
+      }
+    }
+
+    function scheduleRealtimePatientSave(patientId, actionSummary) {
+      const p = pacientesDP.find(x => x.id === patientId);
+      if (!p) return;
+      if (actionSummary) {
+        const today = getTodayISO();
+        p.lastModifiedDate = today;
+        p.updatedAt = Date.now();
+        if (!Array.isArray(p.activityLog)) p.activityLog = [];
+        const existingTodayIdx = p.activityLog.findIndex(l => l.date === today && l.summary === actionSummary);
+        if (existingTodayIdx === -1) {
+          p.activityLog.unshift({
+            date: today,
+            time: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+            summary: actionSummary
+          });
+          if (p.activityLog.length > 30) p.activityLog = p.activityLog.slice(0, 30);
+        }
+      }
+      saveLocal();
+      pendingRealtimePatients.add(patientId);
+      setUnsavedState(true);
+      clearTimeout(realtimeSaveTimer);
+      realtimeSaveTimer = setTimeout(() => {
+        flushRealtimeSaves();
+      }, 250);
+    }
+
+    updateObs = function(id, val) {
+      const p = pacientesDP.find(x => x.id === id);
+      if (!p) return;
+      p.observaciones = val;
+      scheduleRealtimePatientSave(id, `Actualizó observaciones: ${val.slice(0, 60)}`);
+    };
+
+    updateDate = function(id, val) {
+      const p = pacientesDP.find(x => x.id === id);
+      if (!p) return;
+      p.fechaCurso = val;
+      if (val) p.cursoActivo = true;
+      renderChecklist();
+      scheduleRealtimePatientSave(id, `Actualizó fecha inicio curso DP: ${val}`);
+    };
+
+    document.addEventListener('input', function(e) {
+      const target = e.target;
+      if (!target) return;
+      if (target.classList && target.classList.contains('obs-input')) {
+        const tr = target.closest('tr');
+        if (tr) {
+          const btn = tr.querySelector('button[onclick^="removePatient("]');
+          if (btn) {
+            const m = btn.getAttribute('onclick').match(/removePatient\('([^']+)'\)/);
+            if (m) {
+              const p = pacientesDP.find(x => x.id === m[1]);
+              if (p) {
+                p.observaciones = target.value;
+                scheduleRealtimePatientSave(p.id, `Actualizó observaciones: ${target.value.slice(0, 60)}`);
+                return;
+              }
+            }
+          }
+        }
+      }
+      if (activeProfileId && target.closest && target.closest('#modalPerfil')) {
+        const p = pacientesDP.find(x => x.id === activeProfileId);
+        if (p) {
+          if (target.id === 'perfProximaCitaFecha') p.proximaCitaFecha = target.value;
+          if (target.id === 'perfProximaCitaNotas') p.proximaCitaNotas = target.value.trim();
+          if (target.id && target.id.startsWith('rx')) {
+            updateRxSummary();
+            p.prescripcion = { ...tempRx };
+          }
+          scheduleRealtimePatientSave(p.id, 'Editó perfil clínico en tiempo real');
+        }
+      }
+    });
+
+    function registerOfflineServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    window.addEventListener('offline', () => {
+      firebaseConnected = false;
+      setSyncStatus('local', `Sin internet · Guardado local (${offlineQueue.length} en cola)`);
+      showToast("📴 Sin conexión: los cambios se guardan localmente y subirán al volver el internet.");
+    });
+
+    window.addEventListener('online', async () => {
+      showToast("📶 Internet detectado: actualizando cambios...");
+      await flushOfflineQueue();
+    });
+
+    window.onbeforeunload = null;
+    loadOfflineQueue();
+    registerOfflineServiceWorker();
+    setTimeout(() => {
+      if (navigator.onLine) flushOfflineQueue();
+      else setSyncStatus('local', `Sin internet · Guardado local (${offlineQueue.length} en cola)`);
+    }, 1500);
+
+    updateDateHeader();
     loadLocal();
     renderChecklist();
     initFirebase();
