@@ -4706,6 +4706,20 @@
       const helv = await cultDoc.embedFont(PDFLib.StandardFonts.Helvetica);
       const cultPage = cultDoc.getPages()[0];
 
+      // Extraer rectángulos de casillas marcadas para dibujar una palomita (✓) visible en el visor
+      const checkedBoxRects = [];
+      for (const field of cForm.getFields()) {
+        try {
+          if (field.constructor && field.constructor.name === 'PDFCheckBox' && field.isChecked()) {
+            const widgets = field.acroField.getWidgets();
+            for (const w of (widgets || [])) {
+              const r = w.getRectangle();
+              checkedBoxRects.push([r.x, r.y, r.x + r.width, r.y + r.height]);
+            }
+          }
+        } catch (e) {}
+      }
+
       // Extraer rectángulos de campos de texto y ocultar sus widgets sin llamar a removeField
       const cRectMap = {};
       for (const field of cForm.getFields()) {
@@ -4756,14 +4770,15 @@
 
       // Escribir el nombre del médico que solicita el cultivo en el recuadro "Nombre y firma del médico que solicita el cultivo" (ambos tantos)
       if (medicoSolicitaCult) {
-        cultPage.drawText(medicoSolicitaCult, {
+        const safeMedCult = toPdfSafeText(medicoSolicitaCult);
+        cultPage.drawText(safeMedCult, {
           x: 158,
           y: 504,
           size: 8.5,
           font: helv,
           color: PDFLib.rgb(0, 0, 0)
         });
-        cultPage.drawText(medicoSolicitaCult, {
+        cultPage.drawText(safeMedCult, {
           x: 158,
           y: 126,
           size: 8.5,
@@ -4771,12 +4786,40 @@
           color: PDFLib.rgb(0, 0, 0)
         });
       }
+      // Dibujar palomita vectorial (✓) en cada casilla marcada
+      for (const [bx0, by0, bx1, by1] of checkedBoxRects) {
+        const bw = Math.max(8, bx1 - bx0);
+        const bh = Math.max(8, by1 - by0);
+        const cy = by0 + bh * 0.5;
+        const cx = bx0 + bw * 0.5;
+        cultPage.drawLine({
+          start: { x: cx - bw * 0.24, y: cy },
+          end: { x: cx - bw * 0.04, y: cy - bh * 0.24 },
+          thickness: 1.8,
+          color: PDFLib.rgb(0, 0, 0)
+        });
+        cultPage.drawLine({
+          start: { x: cx - bw * 0.04, y: cy - bh * 0.24 },
+          end: { x: cx + bw * 0.28, y: cy + bh * 0.24 },
+          thickness: 1.8,
+          color: PDFLib.rgb(0, 0, 0)
+        });
+      }
+
       return cultDoc;
     }
 
+    function toPdfSafeText(raw) {
+      return String(raw || "")
+        .replace(/\u0000/g, '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\x20-\x7E\xA1-\xFF]/g, ' ');
+    }
+
     function drawCleanTextInRect(page, font, text, rect, opts = {}) {
-      const str = String(text || "");
-      if (!str.trim()) return;
+      const safeStr = toPdfSafeText(text).trim();
+      if (!safeStr) return;
       const [x0, y0, x1, y1] = rect;
       const padX = opts.padX !== undefined ? opts.padX : 3;
       const maxW = Math.max(12, (x1 - x0) - padX * 2);
@@ -4784,9 +4827,6 @@
       let fontSize = opts.fontSize || 8.5;
       const align = opts.align || 'left';
       const wrap = !!opts.wrap;
-
-      // Sanitize characters that standard WinAnsi Helvetica might map awkwardly
-      const safeStr = str.replace(/\u0000/g, '');
 
       if (!wrap) {
         let measured = font.widthOfTextAtSize(safeStr, fontSize);
