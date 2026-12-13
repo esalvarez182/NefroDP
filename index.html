@@ -1408,7 +1408,6 @@
         <h2 id="perfHeaderTitle">👤 Perfil Clínico — Diálisis Peritoneal</h2>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <button type="button" class="btn btn-lab btn-sm" id="btnTopHojaQx" onclick="accionTopHojaQx()">📄 Hoja Qx</button>
-          <button type="button" class="btn btn-danger-soft btn-sm" id="btnEliminarHojaQx" style="display:none;" onclick="eliminarPdfHojaQx()" title="Eliminar PDF de Hoja Quirúrgica">🗑️ Eliminar Hoja Qx</button>
           <input type="file" id="perfHojaQxInput" accept=".pdf,application/pdf" style="display:none;" onchange="subirPdfHojaQx(event)" />
           <button type="button" class="btn btn-lab btn-sm" onclick="abrirLabDesdePerfil()">🧪 Solicitar Lab / Rx</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modalPerfil')">✕</button>
@@ -1528,13 +1527,13 @@
             <h3>📅 Próxima Cita y Pendientes a Revisar</h3>
             <div style="display:flex; gap:6px; align-items:center;">
               <span class="tag" id="perfCitaTag">Sin cita programada</span>
-              <button type="button" class="btn btn-danger-soft btn-sm" onclick="eliminarProximaCita()">🗑️ Eliminar cita</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" id="btnEliminarCita" style="display:none;" onclick="eliminarProximaCita()">🗑️ Eliminar cita</button>
             </div>
           </div>
           <div class="form-row">
             <label class="field" style="max-width:210px;">
               Fecha de próxima cita
-              <input type="date" id="perfProximaCitaFecha" onchange="updateCitaTagUI()" />
+              <input type="date" id="perfProximaCitaFecha" onchange="updateCitaTagUI()" oninput="updateCitaTagUI()" />
             </label>
             <label class="field">
               Anotaciones / Qué revisar ese día
@@ -2185,7 +2184,7 @@
         <div class="form-row">
           <label class="field">
             Médico Solicitante
-            <input type="text" id="solMedico" value="Dr. Emmanuel Sanchez Alvarez" />
+            <input type="text" id="solMedico" value="Dr. Emmanuel Sanchez Alvarez" oninput="const cm = document.getElementById('cultMedicoSolicita'); if (cm) cm.value = this.value;" />
           </label>
           <label class="field">
             Clave del Médico
@@ -2276,19 +2275,15 @@
                 *Lugar anatómico de la toma
                 <input type="text" id="cultLugarToma" placeholder="Ej. Líquido peritoneal / Sitio de salida catéter TNK" />
               </label>
+              <label class="field">
+                Nombre del médico que solicita el cultivo (editable)
+                <input type="text" id="cultMedicoSolicita" placeholder="Dr. Emmanuel Sanchez Alvarez" />
+              </label>
             </div>
             <div class="form-row">
               <label class="field">
                 Antibióticos suministrados y vía (últimos 7 días)
                 <input type="text" id="cultAntibioticos" placeholder="Ej. Ninguno / Vancomicina IP + Ceftazidima IP" />
-              </label>
-              <label class="field">
-                Nombre de quien toma el cultivo
-                <input type="text" id="cultQuienToma" placeholder="Dr. Emmanuel Sanchez Alvarez" />
-              </label>
-              <label class="field" style="max-width:130px;">
-                Hora de toma
-                <input type="time" id="cultHoraToma" />
               </label>
             </div>
           </div>
@@ -3475,7 +3470,9 @@
     function updateCitaTagUI() {
       const f = document.getElementById('perfProximaCitaFecha').value;
       const tag = document.getElementById('perfCitaTag');
+      const btnDelCita = document.getElementById('btnEliminarCita');
       tag.textContent = f ? `Cita: ${f}` : 'Sin cita programada';
+      if (btnDelCita) btnDelCita.style.display = f ? 'inline-flex' : 'none';
     }
 
     function irAInicioNefroDP() {
@@ -3490,18 +3487,15 @@
 
     function updateHojaQxUI(p) {
       const btnTop = document.getElementById('btnTopHojaQx');
-      const btnDel = document.getElementById('btnEliminarHojaQx');
       if (!btnTop) return;
       if (p && p.hojaQxPdfData) {
         btnTop.textContent = "📄 Ver Hoja Qx";
         btnTop.className = "btn btn-primary btn-sm";
         btnTop.title = `Abrir PDF: ${p.hojaQxPdfName || 'Hoja_Quirurgica.pdf'}`;
-        if (btnDel) btnDel.style.display = "inline-flex";
       } else {
         btnTop.textContent = "📄 Subir Hoja Qx";
         btnTop.className = "btn btn-lab btn-sm";
         btnTop.title = "Subir PDF de Hoja Quirúrgica";
-        if (btnDel) btnDel.style.display = "none";
       }
     }
 
@@ -4445,9 +4439,7 @@
       document.getElementById('cultLugarToma').value = "Líquido de diálisis peritoneal";
       document.getElementById('cultOtros').value = "";
       document.getElementById('cultAntibioticos').value = "Ninguno";
-      document.getElementById('cultQuienToma').value = DEFAULT_DOCTOR;
-      const now = new Date();
-      document.getElementById('cultHoraToma').value = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      document.getElementById('cultMedicoSolicita').value = DEFAULT_DOCTOR;
       document.getElementById('cultivoDetallesBox').style.display = "none";
 
       document.querySelectorAll('.study-btn').forEach(b => b.classList.remove('active'));
@@ -4606,22 +4598,7 @@
       if (rawOtrosCult) otrosParts.push(rawOtrosCult);
       const otrosCult = otrosParts.join(' · ');
       const antibioticos = (document.getElementById('cultAntibioticos')?.value || '').trim();
-      const quienToma = (document.getElementById('cultQuienToma')?.value || medico).trim();
-      const horaRaw = (document.getElementById('cultHoraToma')?.value || '').trim();
-
-      let hora12 = "";
-      let isAm = false;
-      let isPm = false;
-      if (horaRaw && horaRaw.includes(':')) {
-        const [hhStr, mmStr] = horaRaw.split(':');
-        let hh = parseInt(hhStr, 10);
-        if (!isNaN(hh)) {
-          isPm = hh >= 12;
-          isAm = hh < 12;
-          const h12 = hh % 12 === 0 ? 12 : hh % 12;
-          hora12 = `${String(h12).padStart(2, '0')}:${mmStr}`;
-        }
-      }
+      const medicoSolicitaCult = (document.getElementById('cultMedicoSolicita')?.value || medico).trim();
 
       const setCText = (name, val) => {
         try {
@@ -4729,13 +4706,14 @@
         setCText(cp.dx, dx);
         setCText(cp.otros, otrosCult);
         setCText(cp.atb, antibioticos);
-        setCText(cp.tomaNombre, quienToma);
-        setCText(cp.tomaDia, f.dia);
-        setCText(cp.tomaMes, f.mes);
-        setCText(cp.tomaAnio, f.anio);
-        setCText(cp.tomaHora, hora12);
-        if (cp.tomaAm) setCText(cp.tomaAm, isAm ? 'X' : '');
-        if (cp.tomaPm) setCText(cp.tomaPm, isPm ? 'X' : '');
+        // "Nombre de quien tomo el cultivo" siempre en blanco
+        setCText(cp.tomaNombre, "");
+        setCText(cp.tomaDia, "");
+        setCText(cp.tomaMes, "");
+        setCText(cp.tomaAnio, "");
+        setCText(cp.tomaHora, "");
+        if (cp.tomaAm) setCText(cp.tomaAm, "");
+        if (cp.tomaPm) setCText(cp.tomaPm, "");
 
         setCCheck(cp.chkF, isF);
         setCCheck(cp.chkM, isM);
@@ -4747,6 +4725,27 @@
 
       const helv = await cultDoc.embedFont(PDFLib.StandardFonts.Helvetica);
       cForm.updateFieldAppearances(helv);
+
+      // Escribir el nombre del médico que solicita el cultivo en el recuadro "Nombre y firma del médico que solicita el cultivo" (ambos tantos)
+      if (medicoSolicitaCult) {
+        const cultPage = cultDoc.getPages()[0];
+        // Tanto superior: y_pdf = 792 - 293 = 499 .. 792 - 273.6 = 518.4, x = 152.4 .. 510
+        cultPage.drawText(medicoSolicitaCult, {
+          x: 158,
+          y: 504,
+          size: 8.5,
+          font: helv,
+          color: PDFLib.rgb(0, 0, 0)
+        });
+        // Tanto inferior: y_pdf = 792 - 670.6 = 121.4 .. 792 - 651 = 141, x = 152.4 .. 510
+        cultPage.drawText(medicoSolicitaCult, {
+          x: 158,
+          y: 126,
+          size: 8.5,
+          font: helv,
+          color: PDFLib.rgb(0, 0, 0)
+        });
+      }
       return cultDoc;
     }
 
