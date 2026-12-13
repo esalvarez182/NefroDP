@@ -4902,16 +4902,11 @@
       const pdfBytes = base64ToUint8Array(LAB_TEMPLATE_PDF_B64);
       const pdfDoc = await PDFLib.PDFDocument.load(pdfBytes);
       const form = pdfDoc.getForm();
-      const page = pdfDoc.getPages()[0];
-      const helveticaFont = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
 
-      // Conservar los campos AcroForm editables y asignar sus valores para poder modificarlos en el visor
-      const setLabText = (name, val) => {
-        try {
-          const fld = form.getTextField(name);
-          if (fld) fld.setText(toPdfSafeText(val || ""));
-        } catch (e) {}
-      };
+      // Asegurar que el visor regenere apariencias con tamaño de letra uniforme (9pt) sin duplicar texto encima
+      try {
+        form.acroForm.dict.set(PDFLib.PDFName.of('NeedAppearances'), PDFLib.PDFBool.True);
+      } catch (e) {}
 
       const rectMap = {};
       for (const field of form.getFields()) {
@@ -4924,48 +4919,61 @@
         } catch (e) {}
       }
 
-      const drawByField = (name, val, opts) => {
-        setLabText(name, val);
-        const r = rectMap[name];
-        if (!r) return;
-        drawCleanTextInRect(page, helveticaFont, val, r, opts);
-      };
-
-      // Usar todo el ancho combinado de Medico + Firma para mostrar nombre y apellido con comodidad
-      const getCombinedMedicoRect = (prefix) => {
+      // Ampliar el recuadro editable de medico para abarcar todo el espacio de Medico + Firma
+      for (const prefix of ['t1', 't2']) {
         const rMed = rectMap[`${prefix}_medico`];
         const rFirm = rectMap[`${prefix}_firma_medico`];
         if (rMed && rFirm) {
-          return [
-            Math.min(rMed[0], rFirm[0]),
-            Math.min(rMed[1], rFirm[1]),
-            Math.max(rMed[2], rFirm[2]),
-            Math.max(rMed[3], rFirm[3])
-          ];
+          const x0 = Math.min(rMed[0], rFirm[0]);
+          const y0 = Math.min(rMed[1], rFirm[1]);
+          const x1 = Math.max(rMed[2], rFirm[2]);
+          const y1 = Math.max(rMed[3], rFirm[3]);
+          try {
+            const medField = form.getTextField(`${prefix}_medico`);
+            const mWidgets = medField.acroField.getWidgets() || [];
+            if (mWidgets.length > 0) {
+              mWidgets[0].setRectangle({ x: x0, y: y0, width: Math.max(60, x1 - x0), height: Math.max(14, y1 - y0) });
+            }
+          } catch (e) {}
         }
-        return rMed || rFirm || null;
+      }
+
+      const setLabField = (name, val, fontSizePt = 9) => {
+        try {
+          const fld = form.getTextField(name);
+          if (!fld) return;
+          try {
+            fld.acroField.dict.set(PDFLib.PDFName.of('DA'), PDFLib.PDFString.of(`/Helv ${fontSizePt} Tf 0 g`));
+          } catch (eDa) {}
+          try {
+            fld.acroField.dict.delete(PDFLib.PDFName.of('AP'));
+          } catch (eAp) {}
+          for (const w of (fld.acroField.getWidgets() || [])) {
+            try {
+              w.dict.delete(PDFLib.PDFName.of('AP'));
+              w.dict.set(PDFLib.PDFName.of('DA'), PDFLib.PDFString.of(`/Helv ${fontSizePt} Tf 0 g`));
+            } catch (eW) {}
+          }
+          fld.setText(toPdfSafeText(val || ""));
+        } catch (e) {}
       };
 
       for (const prefix of ['t1', 't2']) {
-        drawByField(`${prefix}_dia`, f.dia, { fontSize: 8.5, align: 'center' });
-        drawByField(`${prefix}_mes`, f.mes, { fontSize: 8.5, align: 'center' });
-        drawByField(`${prefix}_anio`, f.anio, { fontSize: 8.5, align: 'center' });
-        drawByField(`${prefix}_apellidos`, apellidos, { fontSize: 8.5, align: 'left' });
-        drawByField(`${prefix}_nombres`, nombres || p.nombre, { fontSize: 8.5, align: 'left' });
-        drawByField(`${prefix}_expediente`, expUpper, { fontSize: 8.5, align: 'center' });
-        drawByField(`${prefix}_sexo`, p.sexo || '', { fontSize: 8.5, align: 'center' });
-        drawByField(`${prefix}_edad`, p.edad || '', { fontSize: 8.5, align: 'center' });
-        drawByField(`${prefix}_analisis_solicitado`, estudios, { fontSize: 9.2, align: 'left', wrap: true });
-        drawByField(`${prefix}_diagnostico`, dx, { fontSize: 8.5, align: 'left' });
-        drawByField(`${prefix}_servicio`, 'NEFROLOGIA', { fontSize: 8.5, align: 'center' });
-        drawByField(`${prefix}_cama`, p.cama || '', { fontSize: 8.5, align: 'center' });
-        drawByField(`${prefix}_clave_medico`, claveMed, { fontSize: 8.5, align: 'center' });
-
-        setLabText(`${prefix}_medico`, medico);
-        const wideMedRect = getCombinedMedicoRect(prefix);
-        if (wideMedRect) {
-          drawCleanTextInRect(page, helveticaFont, medico, wideMedRect, { fontSize: 8.5, align: 'left', wrap: true });
-        }
+        setLabField(`${prefix}_dia`, f.dia, 9);
+        setLabField(`${prefix}_mes`, f.mes, 9);
+        setLabField(`${prefix}_anio`, f.anio, 9);
+        setLabField(`${prefix}_apellidos`, apellidos, 9);
+        setLabField(`${prefix}_nombres`, nombres || p.nombre, 9);
+        setLabField(`${prefix}_expediente`, expUpper, 9);
+        setLabField(`${prefix}_sexo`, p.sexo || '', 9);
+        setLabField(`${prefix}_edad`, p.edad || '', 9);
+        setLabField(`${prefix}_analisis_solicitado`, estudios, 9);
+        setLabField(`${prefix}_diagnostico`, dx, 9);
+        setLabField(`${prefix}_servicio`, 'NEFROLOGIA', 9);
+        setLabField(`${prefix}_cama`, p.cama || '', 9);
+        setLabField(`${prefix}_clave_medico`, claveMed, 9);
+        setLabField(`${prefix}_medico`, medico, 9);
+        setLabField(`${prefix}_firma_medico`, '', 9);
       }
 
       return pdfDoc;
