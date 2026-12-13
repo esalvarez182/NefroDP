@@ -4694,6 +4694,18 @@
       ];
 
       for (const cp of copies) {
+        setCText(cp.exp, toPdfSafeText(expUpper));
+        setCText(cp.dia, toPdfSafeText(f.dia));
+        setCText(cp.mes, toPdfSafeText(f.mes));
+        setCText(cp.anio, toPdfSafeText(f.anio));
+        setCText(cp.nombre, toPdfSafeText(normalizeUpperName(p.nombre)));
+        setCText(cp.edad, toPdfSafeText(p.edad || ''));
+        setCText(cp.servicio, 'NEFROLOGIA');
+        setCText(cp.cama, toPdfSafeText(p.cama || ''));
+        setCText(cp.lugar, toPdfSafeText(lugarToma));
+        setCText(cp.dx, toPdfSafeText(dx));
+        setCText(cp.otros, toPdfSafeText(otrosCult));
+        setCText(cp.atb, toPdfSafeText(antibioticos));
 
         setCCheck(cp.chkF, isF);
         setCCheck(cp.chkM, isM);
@@ -4706,18 +4718,29 @@
       const helv = await cultDoc.embedFont(PDFLib.StandardFonts.Helvetica);
       const cultPage = cultDoc.getPages()[0];
 
-      // Extraer rectángulos de casillas marcadas para dibujar una palomita (✓) visible en el visor
-      const checkedBoxRects = [];
+      // Extraer rectángulos de todas las casillas y marcar explícitamente las seleccionadas (LDP, Urocultivo, Sexo, etc.)
+      const allChkRectByName = {};
       for (const field of cForm.getFields()) {
         try {
-          if (field.constructor && field.constructor.name === 'PDFCheckBox' && field.isChecked()) {
-            const widgets = field.acroField.getWidgets();
-            for (const w of (widgets || [])) {
-              const r = w.getRectangle();
-              checkedBoxRects.push([r.x, r.y, r.x + r.width, r.y + r.height]);
+          if (typeof field.isChecked === 'function') {
+            const widgets = field.acroField.getWidgets() || [];
+            if (widgets.length > 0) {
+              const r = widgets[0].getRectangle();
+              allChkRectByName[field.getName()] = [r.x, r.y, r.x + r.width, r.y + r.height];
             }
           }
         } catch (e) {}
+      }
+
+      const checkedBoxRects = [];
+      for (const cp of copies) {
+        if (isF && allChkRectByName[cp.chkF]) checkedBoxRects.push(allChkRectByName[cp.chkF]);
+        if (isM && allChkRectByName[cp.chkM]) checkedBoxRects.push(allChkRectByName[cp.chkM]);
+        for (const [code, fieldName] of Object.entries(cp.studyMap || {})) {
+          if (selectedCultivos.has(code) && allChkRectByName[fieldName]) {
+            checkedBoxRects.push(allChkRectByName[fieldName]);
+          }
+        }
       }
 
       // Extraer rectángulos de campos de texto y ocultar sus widgets sin llamar a removeField
@@ -4731,13 +4754,7 @@
               const r = widgets[0].getRectangle();
               cRectMap[fname] = [r.x, r.y, r.x + r.width, r.y + r.height];
             }
-            for (const w of (widgets || [])) {
-              try {
-                const curF = w.dict.get(PDFLib.PDFName.of('F'));
-                const curVal = curF && typeof curF.asNumber === 'function' ? curF.asNumber() : 0;
-                w.dict.set(PDFLib.PDFName.of('F'), PDFLib.PDFNumber.of(curVal | 2));
-              } catch (e2) {}
-            }
+
           }
         } catch (e) {}
       }
@@ -4788,20 +4805,20 @@
       }
       // Dibujar palomita vectorial (✓) en cada casilla marcada
       for (const [bx0, by0, bx1, by1] of checkedBoxRects) {
-        const bw = Math.max(8, bx1 - bx0);
-        const bh = Math.max(8, by1 - by0);
-        const cy = by0 + bh * 0.5;
+        const bw = Math.max(10, bx1 - bx0);
+        const bh = Math.max(10, by1 - by0);
+        const cy = by0 + bh * 0.52;
         const cx = bx0 + bw * 0.5;
         cultPage.drawLine({
-          start: { x: cx - bw * 0.24, y: cy },
-          end: { x: cx - bw * 0.04, y: cy - bh * 0.24 },
-          thickness: 1.8,
+          start: { x: cx - bw * 0.28, y: cy + bh * 0.02 },
+          end: { x: cx - bw * 0.05, y: cy - bh * 0.28 },
+          thickness: 2.2,
           color: PDFLib.rgb(0, 0, 0)
         });
         cultPage.drawLine({
-          start: { x: cx - bw * 0.04, y: cy - bh * 0.24 },
-          end: { x: cx + bw * 0.28, y: cy + bh * 0.24 },
-          thickness: 1.8,
+          start: { x: cx - bw * 0.05, y: cy - bh * 0.28 },
+          end: { x: cx + bw * 0.32, y: cy + bh * 0.28 },
+          thickness: 2.2,
           color: PDFLib.rgb(0, 0, 0)
         });
       }
@@ -4888,7 +4905,14 @@
       const page = pdfDoc.getPages()[0];
       const helveticaFont = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
 
-      // Extraer rectángulos exactos de cada campo de texto sin invocar removeField (evita error de instancia en pdf-lib)
+      // Conservar los campos AcroForm editables y asignar sus valores para poder modificarlos en el visor
+      const setLabText = (name, val) => {
+        try {
+          const fld = form.getTextField(name);
+          if (fld) fld.setText(toPdfSafeText(val || ""));
+        } catch (e) {}
+      };
+
       const rectMap = {};
       for (const field of form.getFields()) {
         try {
@@ -4897,21 +4921,29 @@
             const r = widgets[0].getRectangle();
             rectMap[field.getName()] = [r.x, r.y, r.x + r.width, r.y + r.height];
           }
-          // Ocultar widget de texto marcándolo como Hidden (bit 2 = 2 en /F) para que no tape ni use apariencia con "i" faltante
-          for (const w of (widgets || [])) {
-            try {
-              const curF = w.dict.get(PDFLib.PDFName.of('F'));
-              const curVal = curF && typeof curF.asNumber === 'function' ? curF.asNumber() : 0;
-              w.dict.set(PDFLib.PDFName.of('F'), PDFLib.PDFNumber.of(curVal | 2));
-            } catch (e2) {}
-          }
         } catch (e) {}
       }
 
       const drawByField = (name, val, opts) => {
+        setLabText(name, val);
         const r = rectMap[name];
         if (!r) return;
         drawCleanTextInRect(page, helveticaFont, val, r, opts);
+      };
+
+      // Usar todo el ancho combinado de Medico + Firma para mostrar nombre y apellido con comodidad
+      const getCombinedMedicoRect = (prefix) => {
+        const rMed = rectMap[`${prefix}_medico`];
+        const rFirm = rectMap[`${prefix}_firma_medico`];
+        if (rMed && rFirm) {
+          return [
+            Math.min(rMed[0], rFirm[0]),
+            Math.min(rMed[1], rFirm[1]),
+            Math.max(rMed[2], rFirm[2]),
+            Math.max(rMed[3], rFirm[3])
+          ];
+        }
+        return rMed || rFirm || null;
       };
 
       for (const prefix of ['t1', 't2']) {
@@ -4928,7 +4960,12 @@
         drawByField(`${prefix}_servicio`, 'NEFROLOGIA', { fontSize: 8.5, align: 'center' });
         drawByField(`${prefix}_cama`, p.cama || '', { fontSize: 8.5, align: 'center' });
         drawByField(`${prefix}_clave_medico`, claveMed, { fontSize: 8.5, align: 'center' });
-        drawByField(`${prefix}_medico`, medico, { fontSize: 8.5, align: 'left', wrap: true });
+
+        setLabText(`${prefix}_medico`, medico);
+        const wideMedRect = getCombinedMedicoRect(prefix);
+        if (wideMedRect) {
+          drawCleanTextInRect(page, helveticaFont, medico, wideMedRect, { fontSize: 8.5, align: 'left', wrap: true });
+        }
       }
 
       return pdfDoc;
