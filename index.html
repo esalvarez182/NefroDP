@@ -4706,29 +4706,32 @@
       const helv = await cultDoc.embedFont(PDFLib.StandardFonts.Helvetica);
       const cultPage = cultDoc.getPages()[0];
 
-      // Extraer rectángulos de campos de texto antes de eliminarlos para evitar fuentes sin "i"
+      // Extraer rectángulos de campos de texto y ocultar sus widgets sin llamar a removeField
       const cRectMap = {};
       for (const field of cForm.getFields()) {
         try {
-          if (field.constructor && field.constructor.name === 'PDFTextField') {
+          const fname = field.getName();
+          if (fname && fname.startsWith('Texto')) {
             const widgets = field.acroField.getWidgets();
             if (widgets && widgets.length > 0) {
               const r = widgets[0].getRectangle();
-              cRectMap[field.getName()] = [r.x, r.y, r.x + r.width, r.y + r.height];
+              cRectMap[fname] = [r.x, r.y, r.x + r.width, r.y + r.height];
+            }
+            for (const w of (widgets || [])) {
+              try {
+                const curF = w.dict.get(PDFLib.PDFName.of('F'));
+                const curVal = curF && typeof curF.asNumber === 'function' ? curF.asNumber() : 0;
+                w.dict.set(PDFLib.PDFName.of('F'), PDFLib.PDFNumber.of(curVal | 2));
+              } catch (e2) {}
             }
           }
         } catch (e) {}
       }
 
-      // Actualizar apariencias solo de casillas de verificación y remover campos de texto
-      cForm.updateFieldAppearances(helv);
-      for (const field of [...cForm.getFields()]) {
-        try {
-          if (field.constructor && field.constructor.name === 'PDFTextField') {
-            cForm.removeField(field);
-          }
-        } catch (e) {}
-      }
+      // Aplanar o actualizar apariencias de forma segura
+      try {
+        cForm.updateFieldAppearances(helv);
+      } catch (e) {}
 
       const drawCultField = (name, val, opts) => {
         const r = cRectMap[name];
@@ -4845,7 +4848,7 @@
       const page = pdfDoc.getPages()[0];
       const helveticaFont = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
 
-      // Extraer rectángulos exactos de cada campo antes de remover widgets
+      // Extraer rectángulos exactos de cada campo de texto sin invocar removeField (evita error de instancia en pdf-lib)
       const rectMap = {};
       for (const field of form.getFields()) {
         try {
@@ -4854,13 +4857,14 @@
             const r = widgets[0].getRectangle();
             rectMap[field.getName()] = [r.x, r.y, r.x + r.width, r.y + r.height];
           }
-        } catch (e) {}
-      }
-
-      // Eliminar los campos interactivos de texto para evitar que el visor use una apariencia corrupta sin "i"
-      for (const field of [...form.getFields()]) {
-        try {
-          form.removeField(field);
+          // Ocultar widget de texto marcándolo como Hidden (bit 2 = 2 en /F) para que no tape ni use apariencia con "i" faltante
+          for (const w of (widgets || [])) {
+            try {
+              const curF = w.dict.get(PDFLib.PDFName.of('F'));
+              const curVal = curF && typeof curF.asNumber === 'function' ? curF.asNumber() : 0;
+              w.dict.set(PDFLib.PDFName.of('F'), PDFLib.PDFNumber.of(curVal | 2));
+            } catch (e2) {}
+          }
         } catch (e) {}
       }
 
@@ -4929,9 +4933,11 @@
           const labDoc = await fillLabPdfDocument(p, f, dx, medico, claveMed, estudios);
           const cultDoc = await fillCultivoPdfDocument(p, f, dx, medico, claveMed);
 
-          // Aplanar campos para estampar ambos tantos en una sola hoja tamaño Carta (612 x 792 pt)
-          labDoc.getForm().flatten();
-          cultDoc.getForm().flatten();
+          // Quitar anotaciones interactivas en las copias aplanadas combinadas
+          try {
+            labDoc.getPages()[0].node.remove(PDFLib.PDFName.of('Annots'));
+            cultDoc.getPages()[0].node.remove(PDFLib.PDFName.of('Annots'));
+          } catch (e) {}
 
           const combinedDoc = await PDFLib.PDFDocument.create();
           const page = combinedDoc.addPage([612, 792]);
