@@ -4436,7 +4436,7 @@
       document.getElementById('solMedico').value = DEFAULT_DOCTOR;
       document.getElementById('solFormato').value = "lab";
       document.getElementById('solEstudiosTexto').value = "";
-      document.getElementById('cultLugarToma').value = "Líquido de diálisis peritoneal";
+      document.getElementById('cultLugarToma').value = "Abdomen";
       document.getElementById('cultOtros').value = "";
       document.getElementById('cultAntibioticos').value = "Ninguno";
       document.getElementById('cultMedicoSolicita').value = DEFAULT_DOCTOR;
@@ -4472,7 +4472,7 @@
           if (code === 'TNK_EXIT') {
             lugarEl.value = 'Sitio de salida de catéter Tenckhoff';
           } else if (code === '1') {
-            lugarEl.value = 'Líquido de diálisis peritoneal';
+            lugarEl.value = 'Abdomen';
           } else if (code === '2') {
             lugarEl.value = 'Orina / Chorro medio o sonda';
           }
@@ -4694,26 +4694,6 @@
       ];
 
       for (const cp of copies) {
-        setCText(cp.exp, expUpper);
-        setCText(cp.dia, f.dia);
-        setCText(cp.mes, f.mes);
-        setCText(cp.anio, f.anio);
-        setCText(cp.nombre, normalizeUpperName(p.nombre));
-        setCText(cp.edad, p.edad || '');
-        setCText(cp.servicio, 'NEFROLOGIA');
-        setCText(cp.cama, p.cama || '');
-        setCText(cp.lugar, lugarToma);
-        setCText(cp.dx, dx);
-        setCText(cp.otros, otrosCult);
-        setCText(cp.atb, antibioticos);
-        // "Nombre de quien tomo el cultivo" siempre en blanco
-        setCText(cp.tomaNombre, "");
-        setCText(cp.tomaDia, "");
-        setCText(cp.tomaMes, "");
-        setCText(cp.tomaAnio, "");
-        setCText(cp.tomaHora, "");
-        if (cp.tomaAm) setCText(cp.tomaAm, "");
-        if (cp.tomaPm) setCText(cp.tomaPm, "");
 
         setCCheck(cp.chkF, isF);
         setCCheck(cp.chkM, isM);
@@ -4724,12 +4704,55 @@
       }
 
       const helv = await cultDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+      const cultPage = cultDoc.getPages()[0];
+
+      // Extraer rectángulos de campos de texto antes de eliminarlos para evitar fuentes sin "i"
+      const cRectMap = {};
+      for (const field of cForm.getFields()) {
+        try {
+          if (field.constructor && field.constructor.name === 'PDFTextField') {
+            const widgets = field.acroField.getWidgets();
+            if (widgets && widgets.length > 0) {
+              const r = widgets[0].getRectangle();
+              cRectMap[field.getName()] = [r.x, r.y, r.x + r.width, r.y + r.height];
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Actualizar apariencias solo de casillas de verificación y remover campos de texto
       cForm.updateFieldAppearances(helv);
+      for (const field of [...cForm.getFields()]) {
+        try {
+          if (field.constructor && field.constructor.name === 'PDFTextField') {
+            cForm.removeField(field);
+          }
+        } catch (e) {}
+      }
+
+      const drawCultField = (name, val, opts) => {
+        const r = cRectMap[name];
+        if (!r) return;
+        drawCleanTextInRect(cultPage, helv, val, r, opts);
+      };
+
+      for (const cp of copies) {
+        drawCultField(cp.exp, expUpper, { fontSize: 8.5, align: 'left' });
+        drawCultField(cp.dia, f.dia, { fontSize: 8.5, align: 'center' });
+        drawCultField(cp.mes, f.mes, { fontSize: 8.5, align: 'center' });
+        drawCultField(cp.anio, f.anio, { fontSize: 8.5, align: 'center' });
+        drawCultField(cp.nombre, normalizeUpperName(p.nombre), { fontSize: 8.5, align: 'left' });
+        drawCultField(cp.edad, p.edad || '', { fontSize: 8.5, align: 'center' });
+        drawCultField(cp.servicio, 'NEFROLOGIA', { fontSize: 8.5, align: 'left' });
+        drawCultField(cp.cama, p.cama || '', { fontSize: 8.5, align: 'center' });
+        drawCultField(cp.lugar, lugarToma, { fontSize: 8.5, align: 'left' });
+        drawCultField(cp.dx, dx, { fontSize: 8.5, align: 'left' });
+        drawCultField(cp.otros, otrosCult, { fontSize: 8.5, align: 'left' });
+        drawCultField(cp.atb, antibioticos, { fontSize: 8.5, align: 'left' });
+      }
 
       // Escribir el nombre del médico que solicita el cultivo en el recuadro "Nombre y firma del médico que solicita el cultivo" (ambos tantos)
       if (medicoSolicitaCult) {
-        const cultPage = cultDoc.getPages()[0];
-        // Tanto superior: y_pdf = 792 - 293 = 499 .. 792 - 273.6 = 518.4, x = 152.4 .. 510
         cultPage.drawText(medicoSolicitaCult, {
           x: 158,
           y: 504,
@@ -4737,7 +4760,6 @@
           font: helv,
           color: PDFLib.rgb(0, 0, 0)
         });
-        // Tanto inferior: y_pdf = 792 - 670.6 = 121.4 .. 792 - 651 = 141, x = 152.4 .. 510
         cultPage.drawText(medicoSolicitaCult, {
           x: 158,
           y: 126,
@@ -4749,39 +4771,122 @@
       return cultDoc;
     }
 
+    function drawCleanTextInRect(page, font, text, rect, opts = {}) {
+      const str = String(text || "");
+      if (!str.trim()) return;
+      const [x0, y0, x1, y1] = rect;
+      const padX = opts.padX !== undefined ? opts.padX : 3;
+      const maxW = Math.max(12, (x1 - x0) - padX * 2);
+      const maxH = Math.max(8, (y1 - y0));
+      let fontSize = opts.fontSize || 8.5;
+      const align = opts.align || 'left';
+      const wrap = !!opts.wrap;
+
+      // Sanitize characters that standard WinAnsi Helvetica might map awkwardly
+      const safeStr = str.replace(/\u0000/g, '');
+
+      if (!wrap) {
+        let measured = font.widthOfTextAtSize(safeStr, fontSize);
+        while (measured > maxW && fontSize > 5.5) {
+          fontSize -= 0.4;
+          measured = font.widthOfTextAtSize(safeStr, fontSize);
+        }
+        let drawX = x0 + padX;
+        if (align === 'center') {
+          drawX = x0 + ((x1 - x0) - measured) / 2;
+        } else if (align === 'right') {
+          drawX = x1 - padX - measured;
+        }
+        const drawY = y0 + Math.max(1.5, (maxH - fontSize) / 2 + 0.5);
+        page.drawText(safeStr, {
+          x: drawX,
+          y: drawY,
+          size: fontSize,
+          font,
+          color: PDFLib.rgb(0, 0, 0)
+        });
+      } else {
+        // Multi-line wrapping inside rect (e.g., analisis_solicitado)
+        const words = safeStr.split(/\s+/);
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const candidate = cur ? `${cur} ${w}` : w;
+          if (font.widthOfTextAtSize(candidate, fontSize) <= maxW) {
+            cur = candidate;
+          } else {
+            if (cur) lines.push(cur);
+            cur = w;
+          }
+        }
+        if (cur) lines.push(cur);
+        const lineHeight = fontSize * 1.25;
+        let startY = y1 - fontSize - 2;
+        for (const ln of lines) {
+          if (startY < y0 + 1) break;
+          page.drawText(ln, {
+            x: x0 + padX,
+            y: startY,
+            size: fontSize,
+            font,
+            color: PDFLib.rgb(0, 0, 0)
+          });
+          startY -= lineHeight;
+        }
+      }
+    }
+
     async function fillLabPdfDocument(p, f, dx, medico, claveMed, estudios) {
       const { apellidos, nombres } = splitNombreApellidos(p.nombre);
       const expUpper = (normalizeNSS(p.expediente) || String(p.expediente || '').toUpperCase().replace(/\//g, '-'));
       const pdfBytes = base64ToUint8Array(LAB_TEMPLATE_PDF_B64);
       const pdfDoc = await PDFLib.PDFDocument.load(pdfBytes);
       const form = pdfDoc.getForm();
+      const page = pdfDoc.getPages()[0];
+      const helveticaFont = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
 
-      const setText = (name, val) => {
+      // Extraer rectángulos exactos de cada campo antes de remover widgets
+      const rectMap = {};
+      for (const field of form.getFields()) {
         try {
-          const field = form.getTextField(name);
-          if (field) field.setText(String(val || ""));
+          const widgets = field.acroField.getWidgets();
+          if (widgets && widgets.length > 0) {
+            const r = widgets[0].getRectangle();
+            rectMap[field.getName()] = [r.x, r.y, r.x + r.width, r.y + r.height];
+          }
         } catch (e) {}
+      }
+
+      // Eliminar los campos interactivos de texto para evitar que el visor use una apariencia corrupta sin "i"
+      for (const field of [...form.getFields()]) {
+        try {
+          form.removeField(field);
+        } catch (e) {}
+      }
+
+      const drawByField = (name, val, opts) => {
+        const r = rectMap[name];
+        if (!r) return;
+        drawCleanTextInRect(page, helveticaFont, val, r, opts);
       };
 
       for (const prefix of ['t1', 't2']) {
-        setText(`${prefix}_dia`, f.dia);
-        setText(`${prefix}_mes`, f.mes);
-        setText(`${prefix}_anio`, f.anio);
-        setText(`${prefix}_apellidos`, apellidos);
-        setText(`${prefix}_nombres`, nombres || p.nombre);
-        setText(`${prefix}_expediente`, expUpper);
-        setText(`${prefix}_sexo`, p.sexo || '');
-        setText(`${prefix}_edad`, p.edad || '');
-        setText(`${prefix}_analisis_solicitado`, estudios);
-        setText(`${prefix}_diagnostico`, dx);
-        setText(`${prefix}_servicio`, 'NEFROLOGIA');
-        setText(`${prefix}_cama`, p.cama || '');
-        setText(`${prefix}_clave_medico`, claveMed);
-        setText(`${prefix}_medico`, medico);
+        drawByField(`${prefix}_dia`, f.dia, { fontSize: 8.5, align: 'center' });
+        drawByField(`${prefix}_mes`, f.mes, { fontSize: 8.5, align: 'center' });
+        drawByField(`${prefix}_anio`, f.anio, { fontSize: 8.5, align: 'center' });
+        drawByField(`${prefix}_apellidos`, apellidos, { fontSize: 8.5, align: 'left' });
+        drawByField(`${prefix}_nombres`, nombres || p.nombre, { fontSize: 8.5, align: 'left' });
+        drawByField(`${prefix}_expediente`, expUpper, { fontSize: 8.5, align: 'center' });
+        drawByField(`${prefix}_sexo`, p.sexo || '', { fontSize: 8.5, align: 'center' });
+        drawByField(`${prefix}_edad`, p.edad || '', { fontSize: 8.5, align: 'center' });
+        drawByField(`${prefix}_analisis_solicitado`, estudios, { fontSize: 9.2, align: 'left', wrap: true });
+        drawByField(`${prefix}_diagnostico`, dx, { fontSize: 8.5, align: 'left' });
+        drawByField(`${prefix}_servicio`, 'NEFROLOGIA', { fontSize: 8.5, align: 'center' });
+        drawByField(`${prefix}_cama`, p.cama || '', { fontSize: 8.5, align: 'center' });
+        drawByField(`${prefix}_clave_medico`, claveMed, { fontSize: 8.5, align: 'center' });
+        drawByField(`${prefix}_medico`, medico, { fontSize: 8.5, align: 'left', wrap: true });
       }
 
-      const helveticaFont = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
-      form.updateFieldAppearances(helveticaFont);
       return pdfDoc;
     }
 
