@@ -4743,47 +4743,26 @@
         }
       }
 
-      // Extraer rectángulos de campos de texto y ocultar sus widgets sin llamar a removeField
-      const cRectMap = {};
+      // Configurar tamaño de fuente uniforme (9pt) en los campos de texto de cultivo sin duplicar encima
       for (const field of cForm.getFields()) {
         try {
           const fname = field.getName();
           if (fname && fname.startsWith('Texto')) {
-            const widgets = field.acroField.getWidgets();
-            if (widgets && widgets.length > 0) {
-              const r = widgets[0].getRectangle();
-              cRectMap[fname] = [r.x, r.y, r.x + r.width, r.y + r.height];
+            try {
+              field.acroField.dict.set(PDFLib.PDFName.of('DA'), PDFLib.PDFString.of('/Helv 9 Tf 0 g'));
+            } catch (eDa) {}
+            for (const w of (field.acroField.getWidgets() || [])) {
+              try {
+                w.dict.set(PDFLib.PDFName.of('DA'), PDFLib.PDFString.of('/Helv 9 Tf 0 g'));
+              } catch (eW) {}
             }
-
           }
         } catch (e) {}
       }
 
-      // Aplanar o actualizar apariencias de forma segura
       try {
         cForm.updateFieldAppearances(helv);
       } catch (e) {}
-
-      const drawCultField = (name, val, opts) => {
-        const r = cRectMap[name];
-        if (!r) return;
-        drawCleanTextInRect(cultPage, helv, val, r, opts);
-      };
-
-      for (const cp of copies) {
-        drawCultField(cp.exp, expUpper, { fontSize: 8.5, align: 'left' });
-        drawCultField(cp.dia, f.dia, { fontSize: 8.5, align: 'center' });
-        drawCultField(cp.mes, f.mes, { fontSize: 8.5, align: 'center' });
-        drawCultField(cp.anio, f.anio, { fontSize: 8.5, align: 'center' });
-        drawCultField(cp.nombre, normalizeUpperName(p.nombre), { fontSize: 8.5, align: 'left' });
-        drawCultField(cp.edad, p.edad || '', { fontSize: 8.5, align: 'center' });
-        drawCultField(cp.servicio, 'NEFROLOGIA', { fontSize: 8.5, align: 'left' });
-        drawCultField(cp.cama, p.cama || '', { fontSize: 8.5, align: 'center' });
-        drawCultField(cp.lugar, lugarToma, { fontSize: 8.5, align: 'left' });
-        drawCultField(cp.dx, dx, { fontSize: 8.5, align: 'left' });
-        drawCultField(cp.otros, otrosCult, { fontSize: 8.5, align: 'left' });
-        drawCultField(cp.atb, antibioticos, { fontSize: 8.5, align: 'left' });
-      }
 
       // Escribir el nombre del médico que solicita el cultivo en el recuadro "Nombre y firma del médico que solicita el cultivo" (ambos tantos)
       if (medicoSolicitaCult) {
@@ -4958,22 +4937,60 @@
         } catch (e) {}
       };
 
+      const page = pdfDoc.getPages()[0];
+      const helveticaFont = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+
+      const drawLabOnce = (name, val, opts) => {
+        setLabField(name, val, 9);
+        const r = rectMap[name];
+        if (!r || !val) return;
+        for (const w of (form.getTextField(name).acroField.getWidgets() || [])) {
+          try {
+            const curF = w.dict.get(PDFLib.PDFName.of('F'));
+            const curVal = curF && typeof curF.asNumber === 'function' ? curF.asNumber() : 0;
+            w.dict.set(PDFLib.PDFName.of('F'), PDFLib.PDFNumber.of(curVal | 2));
+          } catch (eH) {}
+        }
+        drawCleanTextInRect(page, helveticaFont, val, r, opts);
+      };
+
       for (const prefix of ['t1', 't2']) {
-        setLabField(`${prefix}_dia`, f.dia, 9);
-        setLabField(`${prefix}_mes`, f.mes, 9);
-        setLabField(`${prefix}_anio`, f.anio, 9);
-        setLabField(`${prefix}_apellidos`, apellidos, 9);
-        setLabField(`${prefix}_nombres`, nombres || p.nombre, 9);
-        setLabField(`${prefix}_expediente`, expUpper, 9);
-        setLabField(`${prefix}_sexo`, p.sexo || '', 9);
-        setLabField(`${prefix}_edad`, p.edad || '', 9);
-        setLabField(`${prefix}_analisis_solicitado`, estudios, 9);
-        setLabField(`${prefix}_diagnostico`, dx, 9);
-        setLabField(`${prefix}_servicio`, 'NEFROLOGIA', 9);
-        setLabField(`${prefix}_cama`, p.cama || '', 9);
-        setLabField(`${prefix}_clave_medico`, claveMed, 9);
+        drawLabOnce(`${prefix}_dia`, f.dia, { fontSize: 9, align: 'center' });
+        drawLabOnce(`${prefix}_mes`, f.mes, { fontSize: 9, align: 'center' });
+        drawLabOnce(`${prefix}_anio`, f.anio, { fontSize: 9, align: 'center' });
+        drawLabOnce(`${prefix}_apellidos`, apellidos, { fontSize: 9, align: 'left' });
+        drawLabOnce(`${prefix}_nombres`, nombres || p.nombre, { fontSize: 9, align: 'left' });
+        drawLabOnce(`${prefix}_expediente`, expUpper, { fontSize: 9, align: 'center' });
+        drawLabOnce(`${prefix}_sexo`, p.sexo || '', { fontSize: 9, align: 'center' });
+        drawLabOnce(`${prefix}_edad`, p.edad || '', { fontSize: 9, align: 'center' });
+        drawLabOnce(`${prefix}_analisis_solicitado`, estudios, { fontSize: 9, align: 'left', wrap: true });
+        drawLabOnce(`${prefix}_diagnostico`, dx, { fontSize: 9, align: 'left' });
+        drawLabOnce(`${prefix}_servicio`, 'NEFROLOGIA', { fontSize: 9, align: 'center' });
+        drawLabOnce(`${prefix}_cama`, p.cama || '', { fontSize: 9, align: 'center' });
+        drawLabOnce(`${prefix}_clave_medico`, claveMed, { fontSize: 9, align: 'center' });
+
         setLabField(`${prefix}_medico`, medico, 9);
         setLabField(`${prefix}_firma_medico`, '', 9);
+        const rMed = rectMap[`${prefix}_medico`];
+        const rFirm = rectMap[`${prefix}_firma_medico`];
+        if (rMed && rFirm && medico) {
+          for (const fname of [`${prefix}_medico`, `${prefix}_firma_medico`]) {
+            for (const w of (form.getTextField(fname).acroField.getWidgets() || [])) {
+              try {
+                const curF = w.dict.get(PDFLib.PDFName.of('F'));
+                const curVal = curF && typeof curF.asNumber === 'function' ? curF.asNumber() : 0;
+                w.dict.set(PDFLib.PDFName.of('F'), PDFLib.PDFNumber.of(curVal | 2));
+              } catch (eH) {}
+            }
+          }
+          const wideRect = [
+            Math.min(rMed[0], rFirm[0]),
+            Math.min(rMed[1], rFirm[1]),
+            Math.max(rMed[2], rFirm[2]),
+            Math.max(rMed[3], rFirm[3])
+          ];
+          drawCleanTextInRect(page, helveticaFont, medico, wideRect, { fontSize: 9, align: 'left', wrap: true });
+        }
       }
 
       return pdfDoc;
@@ -5018,7 +5035,10 @@
           const labDoc = await fillLabPdfDocument(p, f, dx, medico, claveMed, estudios);
           const cultDoc = await fillCultivoPdfDocument(p, f, dx, medico, claveMed);
 
-          // Quitar anotaciones interactivas en las copias aplanadas combinadas
+          // Aplanar formularios antes de incrustar para que todo el texto y casillas aparezcan en la hoja combinada
+          try {
+            cultDoc.getForm().flatten();
+          } catch (eFl) {}
           try {
             labDoc.getPages()[0].node.remove(PDFLib.PDFName.of('Annots'));
             cultDoc.getPages()[0].node.remove(PDFLib.PDFName.of('Annots'));
