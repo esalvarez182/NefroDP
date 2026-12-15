@@ -2940,6 +2940,7 @@
       p.lastModifiedDate = today;
       p.updatedAt = nowTs;
       p.localEditedAt = nowTs;
+      p.deviceId = getDeviceId();
       if (!Array.isArray(p.activityLog)) p.activityLog = [];
       p.activityLog.unshift({
         date: today,
@@ -3185,24 +3186,30 @@
             if (k) byKeyAll.set(k, { ...cItem });
           }
           const pushBackIds = new Set();
+          const myDev = getDeviceId();
           for (const lItem of pacientesDP) {
             if (isPatientMarkedDeleted(lItem)) continue;
             const k = nssCompareKey(lItem.expediente) || ('NAME_' + normalizeUpperName(lItem.nombre));
             if (!k) continue;
             const cItem = byKeyAll.get(k);
-            const lTs = Math.max(Number(lItem.updatedAt || 0), Number(lItem.localEditedAt || 0));
+            const lLocalTs = Number(lItem.localEditedAt || 0);
+            const lSyncedTs = Number(lItem.cloudSyncedAt || lItem.updatedAt || 0);
             const cTs = cItem ? Math.max(Number(cItem.updatedAt || 0), Number(cItem.localEditedAt || 0)) : 0;
+            const isFromOtherDevice = cItem && cItem.deviceId && cItem.deviceId !== myDev;
             if (!cItem) {
               byKeyAll.set(k, { ...lItem });
               pushBackIds.add(lItem.id);
-            } else if (lTs > cTs) {
+            } else if (lLocalTs > lSyncedTs && lLocalTs > cTs && !isFromOtherDevice) {
               const mergedLocalWins = mergePatientRecords(cItem, lItem, cItem.id || lItem.id);
-              mergedLocalWins.updatedAt = lTs;
-              mergedLocalWins.localEditedAt = lTs;
+              mergedLocalWins.updatedAt = lLocalTs;
+              mergedLocalWins.localEditedAt = lLocalTs;
+              mergedLocalWins.deviceId = myDev;
               byKeyAll.set(k, mergedLocalWins);
               pushBackIds.add(mergedLocalWins.id);
             } else {
-              byKeyAll.set(k, mergePatientRecords(lItem, cItem, cItem.id || lItem.id));
+              const mergedCloudWins = mergePatientRecords(lItem, cItem, cItem.id || lItem.id);
+              mergedCloudWins.cloudSyncedAt = Math.max(cTs, Date.now());
+              byKeyAll.set(k, mergedCloudWins);
             }
           }
           combinedCandidates.push(...Array.from(byKeyAll.values()));
@@ -3244,7 +3251,15 @@
           saveLocal();
           renderChecklist();
           if (activeProfileId && document.getElementById('modalPerfil').classList.contains('open')) {
+            const curP = pacientesDP.find(x => x.id === activeProfileId);
+            if (curP) renderHistorialCitas(curP);
             renderHistorialInfecciones();
+          }
+          if (document.getElementById('modalAgendados').classList.contains('open')) {
+            renderAgendadosModal();
+          }
+          if (document.getElementById('modalResumenDia').classList.contains('open')) {
+            renderResumenDia();
           }
         }, (err) => {
           console.warn("Error leyendo nefropase_dp_pacientes:", err);
@@ -3273,6 +3288,7 @@
         const nowTs = Date.now();
         p.updatedAt = Math.max(Number(p.updatedAt || 0), nowTs);
         p.localEditedAt = Math.max(Number(p.localEditedAt || 0), nowTs);
+        p.deviceId = getDeviceId();
         p.lastModifiedDate = p.lastModifiedDate || getTodayISO();
       }
       saveLocal();
@@ -3282,6 +3298,8 @@
       if (db && p && p.id) {
         try {
           await db.collection("nefropase_dp_pacientes").doc(p.id).set(p, { merge: true });
+          p.cloudSyncedAt = Math.max(Number(p.cloudSyncedAt || 0), Number(p.updatedAt || Date.now()));
+          saveLocal();
           clearOfflineChange(p.id);
         } catch (e) {
           console.warn("No se pudo sincronizar en Firestore (queda en cola offline):", e);
@@ -3290,6 +3308,20 @@
     }
 
     const STORAGE_KEY_OFFLINE_QUEUE = "nefrodp_offline_queue_v1";
+    const STORAGE_KEY_DEVICE_ID = "nefrodp_device_id_v1";
+
+    function getDeviceId() {
+      try {
+        let did = localStorage.getItem(STORAGE_KEY_DEVICE_ID);
+        if (!did) {
+          did = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+          localStorage.setItem(STORAGE_KEY_DEVICE_ID, did);
+        }
+        return did;
+      } catch (e) {
+        return 'dev_default';
+      }
+    }
 
     function getOfflineQueue() {
       try {
