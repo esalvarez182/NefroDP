@@ -3130,6 +3130,7 @@
         db.collection("nefrocenso_hospital").onSnapshot((snap) => {
           firebaseConnected = true;
           const isOffline = snap.metadata && snap.metadata.fromCache;
+          if (!isOffline) flushOfflineQueue();
           setSyncStatus(isOffline ? 'local' : 'online', isOffline ? 'Caché offline · NefroCenso' : 'En línea · NefroCenso activo');
           const list = [];
           snap.forEach(doc => {
@@ -3275,14 +3276,78 @@
         p.lastModifiedDate = p.lastModifiedDate || getTodayISO();
       }
       saveLocal();
-      if (db && firebaseConnected && p && p.id) {
+      if (p && p.id) {
+        enqueueOfflineChange(p.id, false);
+      }
+      if (db && p && p.id) {
         try {
           await db.collection("nefropase_dp_pacientes").doc(p.id).set(p, { merge: true });
+          clearOfflineChange(p.id);
         } catch (e) {
-          console.warn("No se pudo sincronizar en Firestore:", e);
+          console.warn("No se pudo sincronizar en Firestore (queda en cola offline):", e);
         }
       }
     }
+
+    const STORAGE_KEY_OFFLINE_QUEUE = "nefrodp_offline_queue_v1";
+
+    function getOfflineQueue() {
+      try {
+        const q = JSON.parse(localStorage.getItem(STORAGE_KEY_OFFLINE_QUEUE)) || [];
+        return Array.isArray(q) ? q : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveOfflineQueue(q) {
+      try {
+        localStorage.setItem(STORAGE_KEY_OFFLINE_QUEUE, JSON.stringify(q));
+      } catch (e) {}
+    }
+
+    function enqueueOfflineChange(id, isDelete = false) {
+      if (!id) return;
+      const q = getOfflineQueue().filter(item => item.id !== id);
+      q.push({ id, isDelete, ts: Date.now() });
+      saveOfflineQueue(q);
+    }
+
+    function clearOfflineChange(id) {
+      if (!id) return;
+      saveOfflineQueue(getOfflineQueue().filter(item => item.id !== id));
+    }
+
+    async function flushOfflineQueue() {
+      if (!db) return;
+      const q = getOfflineQueue();
+      if (q.length === 0) return;
+      for (const item of q) {
+        try {
+          if (item.isDelete) {
+            await db.collection("nefropase_dp_pacientes").doc(item.id).delete();
+          } else {
+            const p = pacientesDP.find(x => x.id === item.id);
+            if (p) {
+              await db.collection("nefropase_dp_pacientes").doc(p.id).set(p, { merge: true });
+            }
+          }
+          clearOfflineChange(item.id);
+        } catch (e) {
+          // Permanecerá en cola para el siguiente intento
+        }
+      }
+    }
+
+    window.addEventListener("online", () => {
+      flushOfflineQueue();
+    });
+
+    window.addEventListener("beforeunload", () => {
+      try {
+        saveLocal();
+      } catch (e) {}
+    });
 
     // Modal Hospitalizados (NefroCenso)
     function abrirHospitalizados() {
@@ -4594,7 +4659,8 @@
       const modifiedToday = pacientesDP.filter(p => {
         const hasLog = Array.isArray(p.activityLog) && p.activityLog.some(l => l.date === targetDate);
         const hasInfToday = Array.isArray(p.infecciones) && p.infecciones.some(inf => inf.fecha === targetDate || inf.updatedDate === targetDate);
-        return p.lastModifiedDate === targetDate || hasLog || hasInfToday;
+        const hasCitaToday = Array.isArray(p.historialCitas) && p.historialCitas.some(c => c.fecha === targetDate);
+        return p.lastModifiedDate === targetDate || hasLog || hasInfToday || hasCitaToday;
       });
 
       if (modifiedToday.length === 0) {
