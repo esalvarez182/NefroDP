@@ -2925,8 +2925,8 @@
           byKey.set(key, item);
         } else {
           const existing = byKey.get(key);
-          const existingTs = Number(existing.updatedAt || existing.createdAt || 0);
-          const itemTs = Number(item.updatedAt || item.createdAt || 0);
+          const existingTs = Math.max(Number(existing.updatedAt || 0), Number(existing.localEditedAt || 0), Number(existing.createdAt || 0));
+          const itemTs = Math.max(Number(item.updatedAt || 0), Number(item.localEditedAt || 0), Number(item.createdAt || 0));
           const [olderRec, newerRec] = itemTs >= existingTs ? [existing, item] : [item, existing];
           byKey.set(key, mergePatientRecords(olderRec, newerRec, existing.id));
         }
@@ -2936,8 +2936,10 @@
 
     function recordPatientActivity(p, actionSummary) {
       const today = getTodayISO();
+      const nowTs = Date.now();
       p.lastModifiedDate = today;
-      p.updatedAt = Date.now();
+      p.updatedAt = nowTs;
+      p.localEditedAt = nowTs;
       if (!Array.isArray(p.activityLog)) p.activityLog = [];
       p.activityLog.unshift({
         date: today,
@@ -3175,7 +3177,41 @@
           }
 
           const rawCloud = Array.from(cloudMap.values()).filter(p => !isPatientMarkedDeleted(p));
-          const seededCloud = ensureSeededProgramaDP(rawCloud);
+          const combinedCandidates = [];
+          const byKeyAll = new Map();
+          for (const cItem of rawCloud) {
+            const k = nssCompareKey(cItem.expediente) || ('NAME_' + normalizeUpperName(cItem.nombre));
+            if (k) byKeyAll.set(k, { ...cItem });
+          }
+          const pushBackIds = new Set();
+          for (const lItem of pacientesDP) {
+            if (isPatientMarkedDeleted(lItem)) continue;
+            const k = nssCompareKey(lItem.expediente) || ('NAME_' + normalizeUpperName(lItem.nombre));
+            if (!k) continue;
+            const cItem = byKeyAll.get(k);
+            const lTs = Math.max(Number(lItem.updatedAt || 0), Number(lItem.localEditedAt || 0));
+            const cTs = cItem ? Math.max(Number(cItem.updatedAt || 0), Number(cItem.localEditedAt || 0)) : 0;
+            if (!cItem) {
+              byKeyAll.set(k, { ...lItem });
+              pushBackIds.add(lItem.id);
+            } else if (lTs > cTs) {
+              const mergedLocalWins = mergePatientRecords(cItem, lItem, cItem.id || lItem.id);
+              mergedLocalWins.updatedAt = lTs;
+              mergedLocalWins.localEditedAt = lTs;
+              byKeyAll.set(k, mergedLocalWins);
+              pushBackIds.add(mergedLocalWins.id);
+            } else {
+              byKeyAll.set(k, mergePatientRecords(lItem, cItem, cItem.id || lItem.id));
+            }
+          }
+          combinedCandidates.push(...Array.from(byKeyAll.values()));
+          for (const pPushId of pushBackIds) {
+            const recToPush = combinedCandidates.find(x => x.id === pPushId);
+            if (recToPush && db) {
+              db.collection("nefropase_dp_pacientes").doc(recToPush.id).set(recToPush, { merge: true }).catch(() => {});
+            }
+          }
+          const seededCloud = ensureSeededProgramaDP(combinedCandidates);
           const deduped = deduplicatePatientsList(seededCloud.list).filter(p => !isPatientMarkedDeleted(p));
           if (seededCloud.added > 0 && !localStorage.getItem(STORAGE_KEY_SEED_2026)) {
             localStorage.setItem(STORAGE_KEY_SEED_2026, "1");
@@ -3232,8 +3268,14 @@
     }
 
     async function syncPatient(p) {
+      if (p) {
+        const nowTs = Date.now();
+        p.updatedAt = Math.max(Number(p.updatedAt || 0), nowTs);
+        p.localEditedAt = Math.max(Number(p.localEditedAt || 0), nowTs);
+        p.lastModifiedDate = p.lastModifiedDate || getTodayISO();
+      }
       saveLocal();
-      if (db && firebaseConnected) {
+      if (db && firebaseConnected && p && p.id) {
         try {
           await db.collection("nefropase_dp_pacientes").doc(p.id).set(p, { merge: true });
         } catch (e) {
