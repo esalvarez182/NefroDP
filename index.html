@@ -2779,12 +2779,14 @@
         showToast("✅ Datos del paciente actualizados.");
       }
 
+      pacientesDP = pacientesDP.filter(x => x.id === finalPatient.id || nssCompareKey(x.expediente) !== targetKey);
+      saveLocal();
       renderChecklist();
+      closeModal('modalEditarPaciente');
       if ((activeProfileId === p.id || (duplicate && activeProfileId === duplicate.id)) && document.getElementById('modalPerfil').classList.contains('open')) {
         abrirPerfilPaciente(finalPatient.id);
       }
       await syncPatient(finalPatient);
-      closeModal('modalEditarPaciente');
     }
 
     function getTodayISO() {
