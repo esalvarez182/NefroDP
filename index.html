@@ -2951,7 +2951,12 @@
           const existingTs = Math.max(Number(existing.updatedAt || 0), Number(existing.localEditedAt || 0), Number(existing.createdAt || 0));
           const itemTs = Math.max(Number(item.updatedAt || 0), Number(item.localEditedAt || 0), Number(item.createdAt || 0));
           const [olderRec, newerRec] = itemTs >= existingTs ? [existing, item] : [item, existing];
-          byKey.set(key, mergePatientRecords(olderRec, newerRec, existing.id));
+          const keepId = existing.id || item.id;
+          const merged = mergePatientRecords(olderRec, newerRec, keepId);
+          merged.id = keepId;
+          if (normExp) merged.expediente = normExp;
+          merged.nombre = normalizeUpperName(newerRec.nombre || olderRec.nombre);
+          byKey.set(key, merged);
         }
       }
       return Array.from(byKey.values());
