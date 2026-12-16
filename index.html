@@ -1533,14 +1533,15 @@
           <div class="form-row" style="align-items:end; margin-bottom:10px;">
             <label class="field" style="max-width:190px;">
               Fecha de cita / revisión
-              <input type="date" id="perfProximaCitaFecha" onchange="updateCitaTagUI()" oninput="updateCitaTagUI()" />
+              <input type="date" id="perfProximaCitaFecha" onchange="updateCitaTagUI()" />
             </label>
             <label class="field">
               Anotaciones de la consulta / Qué revisar
               <input type="text" id="perfProximaCitaNotas" placeholder="Ej. Revisión mensual, ajustar solución, valorar cultivo, pendiente..." />
             </label>
-            <div style="max-width:190px;">
-              <button type="button" class="btn btn-primary btn-sm" id="btnGuardarCitaHistorial" onclick="registrarCitaEnHistorial()" style="width:100%; justify-content:center; height:35px;">+ Guardar en Historial</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnGuardarCitaHistorial" onclick="registrarCitaEnHistorial(false)" style="height:35px;">💾 Guardar historial</button>
+              <button type="button" class="btn btn-lab btn-sm" id="btnAgregarCitaAdicional" onclick="registrarCitaEnHistorial(true)" style="height:35px;">+ Agregar cita adicional</button>
             </div>
           </div>
           <div id="perfHistorialCitasList"></div>
@@ -2721,38 +2722,60 @@
       p.updatedAt = Date.now();
 
       const targetKey = nssCompareKey(normExp);
-      const duplicate = pacientesDP.find(x => x.id !== p.id && nssCompareKey(x.expediente) === targetKey);
+      const duplicates = pacientesDP.filter(x => x.id !== p.id && nssCompareKey(x.expediente) === targetKey);
+      const duplicate = duplicates[0] || null;
 
       let finalPatient = p;
+      unmarkPatientAsDeleted(p);
+      p.expediente = normExp;
+      p.nombre = nuevoNombre;
+
       if (duplicate) {
-        const dupTs = Number(duplicate.updatedAt || duplicate.createdAt || 0);
-        const curTs = Number(p.updatedAt || Date.now());
-        const [olderRec, newerRec] = curTs >= dupTs ? [duplicate, p] : [p, duplicate];
-        finalPatient = mergePatientRecords(olderRec, newerRec, duplicate.id);
+        const keepId = duplicate.id;
+        const removeIds = [p.id, ...duplicates.slice(1).map(d => d.id)].filter(idVal => idVal && idVal !== keepId);
+        let mergedAcc = { ...duplicate };
+        for (const other of [p, ...duplicates.slice(1)]) {
+          const accTs = Math.max(Number(mergedAcc.updatedAt || 0), Number(mergedAcc.localEditedAt || 0));
+          const othTs = Math.max(Number(other.updatedAt || 0), Number(other.localEditedAt || 0));
+          const [olderR, newerR] = othTs >= accTs ? [mergedAcc, other] : [other, mergedAcc];
+          mergedAcc = mergePatientRecords(olderR, newerR, keepId);
+        }
+        finalPatient = mergedAcc;
+        finalPatient.id = keepId;
         finalPatient.nombre = nuevoNombre;
         finalPatient.expediente = normExp;
         if (nuevaCama) finalPatient.cama = nuevaCama;
         if (nuevaEdad) finalPatient.edad = nuevaEdad;
         if (nuevoSexo) finalPatient.sexo = nuevoSexo;
         if (nuevoMedico) finalPatient.medico = nuevoMedico;
-        finalPatient.updatedAt = Date.now();
+        const nowTs = Date.now();
+        finalPatient.updatedAt = nowTs;
+        finalPatient.localEditedAt = nowTs;
+        finalPatient.deviceId = getDeviceId();
+        unmarkPatientAsDeleted(finalPatient);
 
         recordPatientActivity(finalPatient, `Unificó perfil por NSS ${normExp} con datos más recientes`);
-        pacientesDP = pacientesDP.filter(x => x.id !== p.id && x.id !== duplicate.id);
+        const removeIdSet = new Set(removeIds);
+        pacientesDP = pacientesDP.filter(x => !removeIdSet.has(x.id) && x.id !== keepId);
         pacientesDP.push(finalPatient);
+        saveLocal();
 
-        if (navigator.onLine && db && firebaseConnected) {
-          try {
-            await db.collection("nefropase_dp_pacientes").doc(p.id).delete();
-          } catch (e) {
-            if (typeof enqueueOfflineChange === "function") enqueueOfflineChange(p.id, true);
+        for (const remId of removeIdSet) {
+          if (typeof enqueueOfflineChange === "function") enqueueOfflineChange(remId, true);
+          if (db) {
+            db.collection("nefropase_dp_pacientes").doc(remId).delete().then(() => {
+              if (typeof clearOfflineChange === "function") clearOfflineChange(remId);
+            }).catch(() => {});
           }
-        } else if (typeof enqueueOfflineChange === "function") {
-          enqueueOfflineChange(p.id, true);
         }
         showToast(`✅ Pacientes unificados bajo NSS ${normExp} con datos más recientes.`);
       } else {
+        const nowTs = Date.now();
+        p.updatedAt = nowTs;
+        p.localEditedAt = nowTs;
+        p.deviceId = getDeviceId();
         recordPatientActivity(p, `Editó datos del paciente: ${nuevoNombre} (${normExp})`);
+        saveLocal();
         showToast("✅ Datos del paciente actualizados.");
       }
 
@@ -3251,9 +3274,13 @@
           saveLocal();
           renderChecklist();
           if (activeProfileId && document.getElementById('modalPerfil').classList.contains('open')) {
+            const actEl = document.activeElement;
+            const isTypingCita = actEl && (actEl.id === 'perfProximaCitaNotas' || actEl.id === 'perfProximaCitaFecha');
             const curP = pacientesDP.find(x => x.id === activeProfileId);
-            if (curP) renderHistorialCitas(curP);
-            renderHistorialInfecciones();
+            if (curP && !isTypingCita) renderHistorialCitas(curP);
+            if (!document.getElementById('formNuevaInfeccion').classList.contains('open')) {
+              renderHistorialInfecciones();
+            }
           }
           if (document.getElementById('modalAgendados').classList.contains('open')) {
             renderAgendadosModal();
@@ -3824,7 +3851,7 @@
       `;
     }
 
-    async function registrarCitaEnHistorial() {
+    async function registrarCitaEnHistorial(addAnother = false) {
       const p = pacientesDP.find(x => x.id === activeProfileId);
       if (!p) return;
       const fecha = document.getElementById('perfProximaCitaFecha').value || getTodayISO();
@@ -3842,9 +3869,9 @@
         }
         editingCitaHistId = null;
         const btn = document.getElementById('btnGuardarCitaHistorial');
-        if (btn) btn.textContent = "+ Guardar en Historial";
+        if (btn) btn.textContent = "💾 Guardar historial";
         recordPatientActivity(p, `Editó consulta del ${fecha}: ${notas}`);
-        showToast("✅ Consulta actualizada en historial.");
+        showToast("✅ Consulta guardada en historial.");
       } else {
         p.historialCitas.unshift({
           id: 'cita_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
@@ -3852,11 +3879,15 @@
           notas
         });
         recordPatientActivity(p, `Registró consulta/revisión (${fecha}): ${notas}`);
-        showToast("✅ Consulta guardada en el historial del paciente.");
+        showToast(addAnother ? "✅ Cita guardada. Listo para agregar otra." : "✅ Consulta guardada en historial.");
       }
 
       p.proximaCitaFecha = fecha;
       p.proximaCitaNotas = notas;
+      if (addAnother) {
+        document.getElementById('perfProximaCitaNotas').value = "";
+        document.getElementById('perfProximaCitaNotas').focus();
+      }
       updateCitaTagUI();
       renderHistorialCitas(p);
       renderChecklist();
@@ -3893,7 +3924,7 @@
       if (editingCitaHistId === citaId) {
         editingCitaHistId = null;
         const btn = document.getElementById('btnGuardarCitaHistorial');
-        if (btn) btn.textContent = "+ Guardar en Historial";
+        if (btn) btn.textContent = "💾 Guardar historial";
       }
       renderHistorialCitas(p);
       renderChecklist();
@@ -5670,7 +5701,36 @@
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    let closingProfileInProgress = false;
+    function guardarCambiosPerfilAlCerrarSync() {
+      if (!activeProfileId || closingProfileInProgress) return;
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p) return;
+      closingProfileInProgress = true;
+      try {
+        updateRxSummary();
+        p.prescripcion = { ...tempRx };
+        const fEl = document.getElementById('perfProximaCitaFecha');
+        const nEl = document.getElementById('perfProximaCitaNotas');
+        if (fEl) p.proximaCitaFecha = fEl.value || p.proximaCitaFecha || "";
+        if (nEl && nEl.value.trim()) {
+          p.proximaCitaNotas = nEl.value.trim();
+        }
+        recordPatientActivity(p, "Guardó cambios al cerrar perfil clínico");
+        saveLocal();
+        renderChecklist();
+        syncPatient(p);
+      } finally {
+        closingProfileInProgress = false;
+      }
+    }
+
+    function closeModal(id) {
+      if (id === 'modalPerfil' && document.getElementById('modalPerfil').classList.contains('open')) {
+        guardarCambiosPerfilAlCerrarSync();
+      }
+      document.getElementById(id).classList.remove('open');
+    }
 
     function exportarJSON() {
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), pacientesDP }, null, 2)], { type: "application/json" });
