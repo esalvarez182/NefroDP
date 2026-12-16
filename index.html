@@ -3409,6 +3409,18 @@
       flushOfflineQueue();
     });
 
+    document.addEventListener("focusout", (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains("obs-input")) {
+        if (deferredChecklistRender) {
+          setTimeout(() => {
+            if (!(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("obs-input"))) {
+              renderChecklist();
+            }
+          }, 120);
+        }
+      }
+    });
+
     window.addEventListener("beforeunload", () => {
       try {
         saveLocal();
@@ -3592,7 +3604,15 @@
       return [rx.modalidad, sols, rx.permanencia, rec].filter(Boolean).join(' · ');
     }
 
+    let deferredChecklistRender = false;
     function renderChecklist() {
+      const activeEl = document.activeElement;
+      const isTypingObs = !!(activeEl && activeEl.classList && activeEl.classList.contains('obs-input'));
+      if (isTypingObs) {
+        deferredChecklistRender = true;
+        return;
+      }
+      deferredChecklistRender = false;
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
       const sortedAll = sortPatientsByBed(pacientesDP);
       const hospActiveList = sortedAll.filter(p => isCurrentlyHospitalized(p));
