@@ -1,12 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>NefroDP — Control de Diálisis Peritoneal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <!-- PDF.js & Tesseract.js para extracción local de citoquímicos desde foto o PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -1326,10 +1325,10 @@
         <div>
           <h1>NefroDP <span style="font-weight:400; font-size:13px; opacity:0.85;">| Reciente Ingreso Diálisis Peritoneal</span></h1>
           <div class="brand-sub">
-            <span id="todayLabel"></span>
+            <span id="todayLabel">Miércoles, 16 de diciembre de 2026</span>
             <span class="sync-pill" onclick="openModal('modalFirebase')" title="Configurar Firebase">
               <span class="sync-dot" id="syncDot"></span>
-              <span id="syncText">Conectando...</span>
+              <span id="syncText">Caché offline · Sincronizado</span>
             </span>
           </div>
         </div>
@@ -1337,7 +1336,7 @@
 
       <div class="top-actions">
         <button class="btn btn-light" onclick="abrirHospitalizados()">
-          <span>🏥 Hospitalizados (<span id="hospCountBadge">0</span>)</span>
+          <span>🏥 Hospitalizados (<span id="hospCountBadge">9</span>)</span>
         </button>
         <button class="btn btn-ghost-white" onclick="abrirAgendadosHoy()">
           <span>📅 Agendados (<span id="agendaCountBadge">0</span>)</span>
@@ -1374,7 +1373,7 @@
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
         </svg>
-        <input type="text" id="searchInput" placeholder="Buscar nombre, expediente, cama o médico..." oninput="renderChecklist()" />
+        <input type="text" id="searchInput" placeholder="Buscar nombre, expediente, cama o médico..." oninput="renderChecklist()">
       </div>
     </div>
 
@@ -1397,7 +1396,7 @@
           <tbody id="checklistBody"></tbody>
         </table>
       </div>
-      <div id="emptyChecklist" class="empty-state" style="display:none;">
+      <div id="emptyChecklist" class="empty-state" style="display: block;">
         <p style="font-weight:600; margin-bottom:6px;">No hay pacientes en el listado de Diálisis Peritoneal.</p>
         <p style="font-size:13px; margin-top:0;">Haz clic en <strong>"🏥 Hospitalizados"</strong> arriba a la derecha para seleccionar pacientes actuales de NefroCenso.</p>
       </div>
@@ -1411,7 +1410,7 @@
         <h2 id="perfHeaderTitle">👤 Perfil Clínico — Diálisis Peritoneal</h2>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <button type="button" class="btn btn-lab btn-sm" id="btnTopHojaQx" onclick="accionTopHojaQx()">📄 Hoja Qx</button>
-          <input type="file" id="perfHojaQxInput" accept=".pdf,application/pdf" style="display:none;" onchange="subirPdfHojaQx(event)" />
+          <input type="file" id="perfHojaQxInput" accept=".pdf,application/pdf" style="display:none;" onchange="subirPdfHojaQx(event)">
           <button type="button" class="btn btn-lab btn-sm" onclick="abrirLabDesdePerfil()">🧪 Solicitar Lab / Rx</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modalPerfil')">✕</button>
         </div>
@@ -1431,39 +1430,39 @@
           <span class="rx-group-label">Modalidad de Diálisis:</span>
           <div class="pill-options" id="rxModalidadGroup">
             <label class="pill-chk" onclick="selectRxSingle('modalidad', 'DPCA', this)">
-              <input type="checkbox" id="chkModDPCA" /> DPCA (Manual)
+              <input type="checkbox" id="chkModDPCA"> DPCA (Manual)
             </label>
             <label class="pill-chk" onclick="selectRxSingle('modalidad', 'DPA', this)">
-              <input type="checkbox" id="chkModDPA" /> DPA (Automatizada / Cicladora)
+              <input type="checkbox" id="chkModDPA"> DPA (Automatizada / Cicladora)
             </label>
           </div>
 
           <span class="rx-group-label">Tipo de Solución (Concentración):</span>
           <div class="pill-options" id="rxSolucionGroup">
             <label class="pill-chk" onclick="toggleRxMulti('soluciones', '1.5%', this)">
-              <input type="checkbox" data-val="1.5%" /> 1.5%
+              <input type="checkbox" data-val="1.5%"> 1.5%
             </label>
             <label class="pill-chk" onclick="toggleRxMulti('soluciones', '2.5%', this)">
-              <input type="checkbox" data-val="2.5%" /> 2.5%
+              <input type="checkbox" data-val="2.5%"> 2.5%
             </label>
             <label class="pill-chk" onclick="toggleRxMulti('soluciones', '4.25%', this)">
-              <input type="checkbox" data-val="4.25%" /> 4.25%
+              <input type="checkbox" data-val="4.25%"> 4.25%
             </label>
             <label class="pill-chk" onclick="toggleRxMulti('soluciones', 'Icodextrina', this)">
-              <input type="checkbox" data-val="Icodextrina" /> Icodextrina
+              <input type="checkbox" data-val="Icodextrina"> Icodextrina
             </label>
           </div>
 
           <span class="rx-group-label">Tiempo de Permanencia:</span>
           <div class="pill-options" id="rxPermanenciaGroup">
             <label class="pill-chk" onclick="selectRxSingle('permanencia', '2 hrs', this)">
-              <input type="checkbox" data-val="2 hrs" /> 2 hrs
+              <input type="checkbox" data-val="2 hrs"> 2 hrs
             </label>
             <label class="pill-chk" onclick="selectRxSingle('permanencia', '4 hrs', this)">
-              <input type="checkbox" data-val="4 hrs" /> 4 hrs
+              <input type="checkbox" data-val="4 hrs"> 4 hrs
             </label>
             <label class="pill-chk" onclick="selectRxSingle('permanencia', '6 hrs', this)">
-              <input type="checkbox" data-val="6 hrs" /> 6 hrs
+              <input type="checkbox" data-val="6 hrs"> 6 hrs
             </label>
           </div>
 
@@ -1472,11 +1471,11 @@
             <div class="form-row">
               <label class="field">
                 Número de recambios al día (DPCA)
-                <input type="number" min="1" max="10" id="rxDpcaRecambios" placeholder="Ej. 4" oninput="updateRxSummary()" />
+                <input type="number" min="1" max="10" id="rxDpcaRecambios" placeholder="Ej. 4" oninput="updateRxSummary()">
               </label>
               <label class="field">
                 Volumen por recambio (opcional)
-                <input type="text" id="rxDpcaVolumen" placeholder="Ej. 2000 ml" oninput="updateRxSummary()" />
+                <input type="text" id="rxDpcaVolumen" placeholder="Ej. 2000 ml" oninput="updateRxSummary()">
               </label>
             </div>
           </div>
@@ -1486,25 +1485,25 @@
             <div class="form-row" style="margin-bottom:8px;">
               <label class="field">
                 Tiempo total de terapia (DPA)
-                <input type="text" id="rxDpaTiempoTotal" placeholder="Ej. 9 hrs" oninput="updateRxSummary()" />
+                <input type="text" id="rxDpaTiempoTotal" placeholder="Ej. 9 hrs" oninput="updateRxSummary()">
               </label>
               <label class="field">
                 Número de recambios (ciclos)
-                <input type="number" min="1" max="15" id="rxDpaRecambios" placeholder="Ej. 5" oninput="updateRxSummary()" />
+                <input type="number" min="1" max="15" id="rxDpaRecambios" placeholder="Ej. 5" oninput="updateRxSummary()">
               </label>
               <label class="field">
                 Meta de UF
-                <input type="text" id="rxDpaMetaUf" placeholder="Ej. 800 - 1000 ml" oninput="updateRxSummary()" />
+                <input type="text" id="rxDpaMetaUf" placeholder="Ej. 800 - 1000 ml" oninput="updateRxSummary()">
               </label>
             </div>
 
             <span class="rx-group-label">Drenaje en DPA:</span>
             <div class="pill-options" id="rxDrenajeGroup" style="margin-bottom:6px;">
               <label class="pill-chk" onclick="toggleRxMulti('drenajes', 'Drenaje inicial', this)">
-                <input type="checkbox" data-val="Drenaje inicial" /> Drenaje inicial
+                <input type="checkbox" data-val="Drenaje inicial"> Drenaje inicial
               </label>
               <label class="pill-chk" onclick="toggleRxMulti('drenajes', 'Drenaje final', this)">
-                <input type="checkbox" data-val="Drenaje final" /> Drenaje final
+                <input type="checkbox" data-val="Drenaje final"> Drenaje final
               </label>
             </div>
           </div>
@@ -1513,11 +1512,11 @@
           <div class="form-row" style="margin-top:6px;">
             <label class="field">
               Uresis Residual (ml / 24h o estado)
-              <input type="text" id="rxUresis" placeholder="Ej. 650 ml/24h o Anuria" oninput="updateRxSummary()" />
+              <input type="text" id="rxUresis" placeholder="Ej. 650 ml/24h o Anuria" oninput="updateRxSummary()">
             </label>
             <label class="field">
               Diurético
-              <input type="text" id="rxDiuretico" placeholder="Ej. Furosemida 40 mg VO c/12h" oninput="updateRxSummary()" />
+              <input type="text" id="rxDiuretico" placeholder="Ej. Furosemida 40 mg VO c/12h" oninput="updateRxSummary()">
             </label>
           </div>
 
@@ -1536,11 +1535,11 @@
           <div class="form-row">
             <label class="field" style="max-width:210px;">
               Fecha de próxima cita
-              <input type="date" id="perfProximaCitaFecha" onchange="updateCitaTagUI()" oninput="updateCitaTagUI()" />
+              <input type="date" id="perfProximaCitaFecha" onchange="updateCitaTagUI()" oninput="updateCitaTagUI()">
             </label>
             <label class="field">
               Anotaciones / Qué revisar ese día
-              <input type="text" id="perfProximaCitaNotas" placeholder="Ej. Revisar cultivo, ajustar solución, valorar retiro puntos..." />
+              <input type="text" id="perfProximaCitaNotas" placeholder="Ej. Revisar cultivo, ajustar solución, valorar retiro puntos...">
             </label>
           </div>
         </div>
@@ -1560,7 +1559,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-size:12.5px; color:var(--primary-dark);" id="infFormTitle">Nuevo Episodio Infeccioso</strong>
               <label class="pill-chk selected" id="lblTomarCtq" style="padding:4px 10px; font-size:12px;">
-                <input type="checkbox" id="chkTomoCtq" checked onchange="toggleSeccionCtq()" /> Se tomó Citoquímico (CTQ)
+                <input type="checkbox" id="chkTomoCtq" checked="" onchange="toggleSeccionCtq()"> Se tomó Citoquímico (CTQ)
               </label>
             </div>
 
@@ -1575,15 +1574,15 @@
               </label>
               <label class="field">
                 Fecha de inicio del cuadro *
-                <input type="date" id="infFecha" />
+                <input type="date" id="infFecha">
               </label>
               <label class="field">
                 Fecha de toma de cultivo
-                <input type="date" id="infFechaCultivo" />
+                <input type="date" id="infFechaCultivo">
               </label>
               <label class="field">
                 Microorganismo aislado
-                <input type="text" id="infGermen" placeholder="Ej. S. epidermidis / Pendiente" />
+                <input type="text" id="infGermen" placeholder="Ej. S. epidermidis / Pendiente">
               </label>
             </div>
 
@@ -1594,11 +1593,11 @@
                 <div class="ocr-toolbar">
                   <label class="btn btn-lab btn-sm" style="cursor:pointer;">
                     📷 Foto Reporte
-                    <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="procesarFotoCitoquimico(event)" />
+                    <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="procesarFotoCitoquimico(event)">
                   </label>
                   <label class="btn btn-outline btn-sm" style="cursor:pointer;">
                     📄 Adjuntar PDF Citoquímicos
-                    <input type="file" accept=".pdf,application/pdf" style="display:none;" onchange="procesarPdfCitoquimicos(event)" />
+                    <input type="file" accept=".pdf,application/pdf" style="display:none;" onchange="procesarPdfCitoquimicos(event)">
                   </label>
                   <span class="ocr-status" id="ocrStatusLabel"></span>
                 </div>
@@ -1608,29 +1607,29 @@
               <div class="form-row" style="align-items:end;">
                 <label class="field">
                   Fecha citoquímico
-                  <input type="date" id="citoFecha" />
+                  <input type="date" id="citoFecha">
                 </label>
                 <label class="field">
                   Celularidad / Leucocitos (/mm³)
-                  <input type="text" id="citoCelulas" placeholder="Ej. 1,450 cel/mm³" />
+                  <input type="text" id="citoCelulas" placeholder="Ej. 1,450 cel/mm³">
                 </label>
                 <label class="field">
                   % PMN / % MN
-                  <input type="text" id="citoDiferencial" placeholder="Ej. PMN 85% / MN 15%" />
+                  <input type="text" id="citoDiferencial" placeholder="Ej. PMN 85% / MN 15%">
                 </label>
                 <label class="field">
                   Tinción de Gram
-                  <input type="text" id="citoGram" placeholder="Ej. Cocos Gram + / Sin bacterias" />
+                  <input type="text" id="citoGram" placeholder="Ej. Cocos Gram + / Sin bacterias">
                 </label>
               </div>
               <div class="form-row" style="align-items:end;">
                 <label class="field">
                   Ajuste / Tratamiento ATB en este CTQ (opcional)
-                  <input type="text" id="citoTratamiento" placeholder="Ej. Se ajusta a Cefalotina IP / Continúa igual" />
+                  <input type="text" id="citoTratamiento" placeholder="Ej. Se ajusta a Cefalotina IP / Continúa igual">
                 </label>
                 <label class="field" style="max-width:190px;">
                   Fecha inicio ATB (CTQ)
-                  <input type="date" id="citoFechaAtb" />
+                  <input type="date" id="citoFechaAtb">
                 </label>
                 <div style="max-width:160px;">
                   <button type="button" class="btn btn-primary btn-sm" id="btnAddOrSaveCito" onclick="agregarFilaCitoquimico()" style="width:100%; justify-content:center; height:35px;">+ Añadir Cito</button>
@@ -1644,11 +1643,11 @@
             <div class="form-row">
               <label class="field">
                 Tratamiento inicial (antibiótico, dosis, vía, días) *
-                <input type="text" id="infTratamiento" placeholder="Ej. Vancomicina IP + Ceftazidima IP x 14 días" />
+                <input type="text" id="infTratamiento" placeholder="Ej. Vancomicina IP + Ceftazidima IP x 14 días">
               </label>
               <label class="field" style="max-width:190px;">
                 Fecha inicio ATB *
-                <input type="date" id="infFechaAtb" />
+                <input type="date" id="infFechaAtb">
               </label>
               <label class="field">
                 Resolución / Desenlace *
@@ -1714,11 +1713,11 @@
             </label>
             <label class="field">
               Fecha ingreso a esta modalidad
-              <input type="date" id="f09_fechaIngresoMod" />
+              <input type="date" id="f09_fechaIngresoMod">
             </label>
             <label class="field">
               Afiliación / Expediente
-              <input type="text" id="f09_afiliacion" maxlength="13" placeholder="Ej. SAAE910913-10" oninput="applyNSSMask(this)" onblur="finalizeNSSOnBlur(this)" />
+              <input type="text" id="f09_afiliacion" maxlength="13" placeholder="Ej. SAAE910913-10" oninput="applyNSSMask(this)" onblur="finalizeNSSOnBlur(this)">
             </label>
           </div>
         </div>
@@ -1731,7 +1730,7 @@
           <div class="form-row" style="margin-bottom:8px;">
             <label class="field">
               Fecha de inicio
-              <input type="date" id="f09_fechaInicio" />
+              <input type="date" id="f09_fechaInicio">
             </label>
             <label class="field">
               Tipo de episodio
@@ -1744,20 +1743,20 @@
               Si es subsecuente: tiempo después
               <select id="f09_tiempoSubsecuente">
                 <option value="">No aplica</option>
-                <option value="< Mes">&lt; Mes</option>
-                <option value="> Mes">&gt; Mes</option>
+                <option value="&lt; Mes">&lt; Mes</option>
+                <option value="&gt; Mes">&gt; Mes</option>
               </select>
             </label>
             <label class="field">
               ¿Cuánto tiempo después? (especificar)
-              <input type="text" id="f09_cuantoTiempo" placeholder="Ej. 3 meses" />
+              <input type="text" id="f09_cuantoTiempo" placeholder="Ej. 3 meses">
             </label>
           </div>
           <span class="rx-group-label">Manifestaciones Clínicas:</span>
           <div class="pill-options" id="f09_manifGroup">
-            <label class="pill-chk"><input type="checkbox" value="Liquido turbio" /> Líquido turbio</label>
-            <label class="pill-chk"><input type="checkbox" value="Dolor abdominal" /> Dolor abdominal</label>
-            <label class="pill-chk"><input type="checkbox" value="Fiebre" /> Fiebre</label>
+            <label class="pill-chk"><input type="checkbox" value="Liquido turbio"> Líquido turbio</label>
+            <label class="pill-chk"><input type="checkbox" value="Dolor abdominal"> Dolor abdominal</label>
+            <label class="pill-chk"><input type="checkbox" value="Fiebre"> Fiebre</label>
           </div>
         </div>
 
@@ -1776,15 +1775,15 @@
             </label>
             <label class="field">
               Motivo hospitalización
-              <input type="text" id="f09_hospMotivo" />
+              <input type="text" id="f09_hospMotivo">
             </label>
             <label class="field">
               Días previos al evento
-              <input type="text" id="f09_hospDiasPrev" />
+              <input type="text" id="f09_hospDiasPrev">
             </label>
             <label class="field">
               Lugar hospitalización
-              <input type="text" id="f09_hospLugar" />
+              <input type="text" id="f09_hospLugar">
             </label>
           </div>
 
@@ -1798,11 +1797,11 @@
             </label>
             <label class="field">
               Fecha desconexión
-              <input type="date" id="f09_desconexionFecha" />
+              <input type="date" id="f09_desconexionFecha">
             </label>
             <label class="field">
               ¿Dónde ocurrió?
-              <input type="text" id="f09_desconexionDonde" />
+              <input type="text" id="f09_desconexionDonde">
             </label>
             <label class="field">
               Parte del sistema
@@ -1828,7 +1827,7 @@
             </label>
             <label class="field">
               ¿Quién realiza el cambio?
-              <input type="text" id="f09_quienCambio" placeholder="Paciente / Familiar..." />
+              <input type="text" id="f09_quienCambio" placeholder="Paciente / Familiar...">
             </label>
             <label class="field">
               ¿Fuera del lugar acostumbrado?
@@ -1875,7 +1874,7 @@
             </label>
             <label class="field">
               ¿Cuál material?
-              <input type="text" id="f09_cualMaterial" />
+              <input type="text" id="f09_cualMaterial">
             </label>
           </div>
 
@@ -1896,7 +1895,7 @@
             </label>
             <label class="field">
               ¿Cuál antiséptico?
-              <input type="text" id="f09_cualAntiseptico" />
+              <input type="text" id="f09_cualAntiseptico">
             </label>
             <label class="field">
               ¿Reutilización tapón minicap?
@@ -1909,9 +1908,9 @@
 
           <span class="rx-group-label">Presencia de Factores Predisponentes:</span>
           <div class="pill-options" id="f09_factoresGroup">
-            <label class="pill-chk"><input type="checkbox" value="Infección de sitio de salida" /> Infección de sitio de salida</label>
-            <label class="pill-chk"><input type="checkbox" value="Infección del tunel" /> Infección del túnel</label>
-            <label class="pill-chk"><input type="checkbox" value="Portador nasal" /> Portador nasal</label>
+            <label class="pill-chk"><input type="checkbox" value="Infección de sitio de salida"> Infección de sitio de salida</label>
+            <label class="pill-chk"><input type="checkbox" value="Infección del tunel"> Infección del túnel</label>
+            <label class="pill-chk"><input type="checkbox" value="Portador nasal"> Portador nasal</label>
           </div>
         </div>
 
@@ -1923,7 +1922,7 @@
           <div class="form-row" style="margin-bottom:8px;">
             <label class="field">
               Fecha de la revisión
-              <input type="date" id="f09_revFecha" />
+              <input type="date" id="f09_revFecha">
             </label>
             <label class="field">
               Personas a las que se revisa
@@ -1936,25 +1935,25 @@
             </label>
             <label class="field">
               Especifique (si Otro)
-              <input type="text" id="f09_revOtro" />
+              <input type="text" id="f09_revOtro">
             </label>
             <label class="field">
               Próxima revisión
-              <input type="date" id="f09_revProxima" />
+              <input type="date" id="f09_revProxima">
             </label>
           </div>
           <div class="form-row">
             <label class="field">
               Visita domiciliaria (Fecha / Sí / No)
-              <input type="text" id="f09_visitaDom" placeholder="Ej. Programada / No" />
+              <input type="text" id="f09_visitaDom" placeholder="Ej. Programada / No">
             </label>
             <label class="field">
               Responsable de la visita
-              <input type="text" id="f09_respVisita" />
+              <input type="text" id="f09_respVisita">
             </label>
             <label class="field">
               Observaciones revisión
-              <input type="text" id="f09_revObs" />
+              <input type="text" id="f09_revObs">
             </label>
           </div>
         </div>
@@ -1976,7 +1975,7 @@
             </label>
             <label class="field">
               Fecha inicio de tratamiento
-              <input type="date" id="f09_txFechaInicio" />
+              <input type="date" id="f09_txFechaInicio">
             </label>
           </div>
           <div id="f09_txRowsContainer"></div>
@@ -1990,11 +1989,11 @@
           <div class="form-row" style="margin-bottom:8px;">
             <label class="field">
               Fecha de cultivo
-              <input type="date" id="f09_cultivoFecha" />
+              <input type="date" id="f09_cultivoFecha">
             </label>
             <label class="field">
               Resultado de cultivo
-              <input type="text" id="f09_cultivoRes" />
+              <input type="text" id="f09_cultivoRes">
             </label>
             <label class="field">
               ¿Se modificó esquema con cultivo?
@@ -2007,38 +2006,38 @@
           <div class="form-row" style="margin-bottom:8px;">
             <label class="field">
               Fecha inicio esquema modificado
-              <input type="date" id="f09_cultivoFechaMod" />
+              <input type="date" id="f09_cultivoFechaMod">
             </label>
             <label class="field">
               Duración del tratamiento
-              <input type="text" id="f09_cultivoDuracion" placeholder="Ej. 14 días" />
+              <input type="text" id="f09_cultivoDuracion" placeholder="Ej. 14 días">
             </label>
             <label class="field">
               ¿Cómo se modificó?
-              <input type="text" id="f09_cultivoComo" placeholder="Ajuste dirigido por antibiograma" />
+              <input type="text" id="f09_cultivoComo" placeholder="Ajuste dirigido por antibiograma">
             </label>
           </div>
 
           <div class="form-row" style="margin-bottom:8px;">
             <label class="field">
               6. Fecha ingreso hosp.
-              <input type="date" id="f09_hospIngFecha" />
+              <input type="date" id="f09_hospIngFecha">
             </label>
             <label class="field">
               Dx. de ingreso
-              <input type="text" id="f09_hospIngDx" />
+              <input type="text" id="f09_hospIngDx">
             </label>
             <label class="field">
               Fecha egreso hosp.
-              <input type="date" id="f09_hospEgrFecha" />
+              <input type="date" id="f09_hospEgrFecha">
             </label>
             <label class="field">
               Dx. de egreso
-              <input type="text" id="f09_hospEgrDx" />
+              <input type="text" id="f09_hospEgrDx">
             </label>
             <label class="field">
               N° de días hosp.
-              <input type="text" id="f09_hospDias" />
+              <input type="text" id="f09_hospDias">
             </label>
           </div>
 
@@ -2088,7 +2087,7 @@
       </div>
       <div class="modal-body">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="hospSearchInput" placeholder="Filtrar hospitalizados por cama, nombre, expediente o médico..." oninput="renderHospitalizadosModal()" style="flex:1; min-width:220px; padding:8px 11px; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit;" />
+          <input type="text" id="hospSearchInput" placeholder="Filtrar hospitalizados por cama, nombre, expediente o médico..." oninput="renderHospitalizadosModal()" style="flex:1; min-width:220px; padding:8px 11px; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit;">
           <span style="font-size:12px; color:var(--muted);" id="hospSyncInfo">Colección: nefrocenso_hospital</span>
         </div>
 
@@ -2118,22 +2117,22 @@
       <div class="modal-body">
         <label class="field">
           Nombre Completo *
-          <input type="text" id="manNombre" placeholder="Ej. ROBERTO MARTINEZ SANCHEZ" />
+          <input type="text" id="manNombre" placeholder="Ej. ROBERTO MARTINEZ SANCHEZ">
         </label>
         <div class="form-row">
           <label class="field">
             Expediente *
-            <input type="text" id="manExpediente" maxlength="13" placeholder="Ej. SAAE910913-10" oninput="applyNSSMask(this)" onblur="finalizeNSSOnBlur(this)" />
+            <input type="text" id="manExpediente" maxlength="13" placeholder="Ej. SAAE910913-10" oninput="applyNSSMask(this)" onblur="finalizeNSSOnBlur(this)">
           </label>
           <label class="field">
             Cama
-            <input type="text" id="manCama" placeholder="Ej. 308-A" />
+            <input type="text" id="manCama" placeholder="Ej. 308-A">
           </label>
         </div>
         <div class="form-row">
           <label class="field">
             Edad
-            <input type="text" id="manEdad" placeholder="Ej. 54" />
+            <input type="text" id="manEdad" placeholder="Ej. 54">
           </label>
           <label class="field">
             Sexo
@@ -2146,7 +2145,7 @@
         </div>
         <label class="field">
           Médico Tratante
-          <input type="text" id="manMedico" placeholder="Dr. Emmanuel Sanchez Alvarez" />
+          <input type="text" id="manMedico" placeholder="Dr. Emmanuel Sanchez Alvarez">
         </label>
         <label class="field">
           Observaciones iniciales
@@ -2176,22 +2175,22 @@
         <div class="form-row">
           <label class="field">
             Diagnóstico Presuntivo / Impresión Clínica
-            <input type="text" id="solDiagnostico" value="Enfermedad renal cronica en DP" />
+            <input type="text" id="solDiagnostico" value="Enfermedad renal cronica en DP">
           </label>
           <label class="field">
             Fecha de Solicitud
-            <input type="date" id="solFecha" />
+            <input type="date" id="solFecha">
           </label>
         </div>
 
         <div class="form-row">
           <label class="field">
             Médico Solicitante
-            <input type="text" id="solMedico" value="Dr. Emmanuel Sanchez Alvarez" oninput="const cm = document.getElementById('cultMedicoSolicita'); if (cm) cm.value = this.value;" />
+            <input type="text" id="solMedico" value="Dr. Emmanuel Sanchez Alvarez" oninput="const cm = document.getElementById('cultMedicoSolicita'); if (cm) cm.value = this.value;">
           </label>
           <label class="field">
             Clave del Médico
-            <input type="text" id="solClaveMedico" value="00902235" />
+            <input type="text" id="solClaveMedico" value="00902235">
           </label>
           <label class="field">
             Tipo de Formato
@@ -2268,7 +2267,7 @@
           <div style="margin-bottom:8px;">
             <label class="field">
               Otro cultivo (escribir si se necesita algún otro)
-              <input type="text" id="cultOtros" placeholder="Ej. Hemocultivo periférico, punta de catéter, secreción..." oninput="onInputOtroCultivo()" />
+              <input type="text" id="cultOtros" placeholder="Ej. Hemocultivo periférico, punta de catéter, secreción..." oninput="onInputOtroCultivo()">
             </label>
           </div>
 
@@ -2276,17 +2275,17 @@
             <div class="form-row" style="margin-bottom:8px;">
               <label class="field">
                 *Lugar anatómico de la toma
-                <input type="text" id="cultLugarToma" placeholder="Ej. Líquido peritoneal / Sitio de salida catéter TNK" />
+                <input type="text" id="cultLugarToma" placeholder="Ej. Líquido peritoneal / Sitio de salida catéter TNK">
               </label>
               <label class="field">
                 Nombre del médico que solicita el cultivo (editable)
-                <input type="text" id="cultMedicoSolicita" placeholder="Dr. Emmanuel Sanchez Alvarez" />
+                <input type="text" id="cultMedicoSolicita" placeholder="Dr. Emmanuel Sanchez Alvarez">
               </label>
             </div>
             <div class="form-row">
               <label class="field">
                 Antibióticos suministrados y vía (últimos 7 días)
-                <input type="text" id="cultAntibioticos" placeholder="Ej. Ninguno / Vancomicina IP + Ceftazidima IP" />
+                <input type="text" id="cultAntibioticos" placeholder="Ej. Ninguno / Vancomicina IP + Ceftazidima IP">
               </label>
             </div>
           </div>
@@ -2319,7 +2318,7 @@
   </div>
 
   <!-- MODAL 4: CONFIGURACIÓN FIREBASE -->
-  <div class="modal-backdrop" id="modalFirebase">
+  <div class="modal-backdrop open" id="modalFirebase">
     <div class="modal" style="max-width:540px;">
       <div class="modal-header">
         <h2>⚙️ Conexión Firebase (nefropase-cloud)</h2>
@@ -2332,21 +2331,21 @@
         <div class="form-row">
           <label class="field">
             API Key
-            <input type="text" id="fbApiKey" placeholder="AIzaSy..." />
+            <input type="text" id="fbApiKey" placeholder="AIzaSy...">
           </label>
           <label class="field">
             Project ID
-            <input type="text" id="fbProjectId" value="hemodialisis-app-16c51" />
+            <input type="text" id="fbProjectId" value="hemodialisis-app-16c51">
           </label>
         </div>
         <div class="form-row">
           <label class="field">
             Auth Domain
-            <input type="text" id="fbAuthDomain" value="hemodialisis-app-16c51.firebaseapp.com" />
+            <input type="text" id="fbAuthDomain" value="hemodialisis-app-16c51.firebaseapp.com">
           </label>
           <label class="field">
             App ID
-            <input type="text" id="fbAppId" />
+            <input type="text" id="fbAppId">
           </label>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -2359,11 +2358,11 @@
         <div class="form-row" style="margin-top:4px;">
           <label class="field">
             Proyecto origen Hospitalizados (<code>nefrocenso_hospital</code>)
-            <input type="text" id="fbCensusProjectId" value="hemodialisis-app-16c51" />
+            <input type="text" id="fbCensusProjectId" value="hemodialisis-app-16c51">
           </label>
           <label class="field">
             API Key origen Hospitalizados (opcional)
-            <input type="text" id="fbCensusApiKey" placeholder="Usa la misma del censo si difiere" />
+            <input type="text" id="fbCensusApiKey" placeholder="Usa la misma del censo si difiere">
           </label>
         </div>
         <div style="font-size:11.5px; color:#0f3d38; background:var(--primary-tint); border:1px solid var(--primary-soft); padding:8px 10px; border-radius:8px;">
@@ -2384,7 +2383,7 @@
       <div class="modal-header">
         <h2 id="resumenDiaTitle">📊 Resumen del Día</h2>
         <div style="display:flex; gap:6px; align-items:center;">
-          <input type="date" id="resumenFechaInput" class="date-input" onchange="renderResumenDia()" />
+          <input type="date" id="resumenFechaInput" class="date-input" onchange="renderResumenDia()">
           <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modalResumenDia')">✕</button>
         </div>
       </div>
@@ -2405,7 +2404,7 @@
       <div class="modal-header">
         <h2 id="agendadosTitle">📅 Pacientes Agendados y Pendientes</h2>
         <div style="display:flex; gap:6px; align-items:center;">
-          <input type="date" id="agendaFechaInput" class="date-input" onchange="renderAgendadosModal()" />
+          <input type="date" id="agendaFechaInput" class="date-input" onchange="renderAgendadosModal()">
           <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modalAgendados')">✕</button>
         </div>
       </div>
@@ -2452,11 +2451,11 @@
     // CREDENCIALES FIREBASE PERMANENTES (nefropase-cloud)
     // =========================================================================
     const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyCRVrRtLKaeBz3xGX7jAc0YUdpsMHHRDrU",
-      authDomain: "hemodialisis-app-16c51.firebaseapp.com",
-      projectId: "hemodialisis-app-16c51",
-      appId: "1:326169297387:web:dc317ed73b6ca4e76159ae"
-    };
+      "apiKey": "AIzaSyDHTeyBWTpJyp_lCHyZHO6CDjHVuuh-HJk",
+      "projectId": "nefrodp-c21d4",
+      "authDomain": "nefrodp-c21d4.firebaseapp.com",
+      "appId": "1:1060831136481:web:bd2333731477b5f498c5a0"
+};
 
     const DEFAULT_DIAGNOSIS = "Enfermedad renal cronica en DP";
     const DEFAULT_DOCTOR = "Dr. Emmanuel Sanchez Alvarez";
@@ -6004,5 +6003,6 @@
     }, 2500);
     
   </script>
-</body>
-</html>
+
+
+</body></html>
