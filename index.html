@@ -3279,6 +3279,7 @@
           existing.sexo = h.sexo || existing.sexo;
           existing.medico = h.medico || existing.medico;
           existing.expediente = normExp;
+          existing.fromNefrocenso = true;
           recordPatientActivity(existing, `Reingreso / actualización hospitalaria (Cama ${h.cama || 'S/C'})`);
           await syncPatient(existing);
           mergedCount++;
@@ -3291,6 +3292,7 @@
             sexo: h.sexo,
             expediente: normExp,
             medico: h.medico,
+            fromNefrocenso: true,
             tnk: false,
             hojaQx: false,
             consentimiento: false,
@@ -3324,6 +3326,7 @@
 
     function isCurrentlyHospitalized(p) {
       if (!p) return false;
+      if (p.fromNefrocenso === true) return true;
       const keyP = nssCompareKey(p.expediente);
       const nomP = String(p.nombre || '').trim().toLowerCase();
       return hospitalizados.some(h => {
@@ -3352,8 +3355,7 @@
     function renderChecklist() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
       const sortedAll = sortPatientsByBed(pacientesDP);
-      const matchedHosp = sortedAll.filter(p => isCurrentlyHospitalized(p));
-      const hospActiveList = sortedAll;
+      const hospActiveList = sortedAll.filter(p => isCurrentlyHospitalized(p));
 
       const todayISO = getTodayISO();
       const agendadosHoyCount = sortedAll.filter(p => p.proximaCitaFecha === todayISO).length;
@@ -3377,7 +3379,6 @@
           (p.observaciones || '').toLowerCase().includes(q);
         if (!matchText) return false;
 
-        // Si se está buscando un paciente ambulatorio / no hospitalizado por barra de búsqueda, permitir encontrarlo
         if (q && !isCurrentlyHospitalized(p)) return true;
 
         if (currentFilter === 'pending') return !isComplete(p);
@@ -3405,10 +3406,37 @@
         ].filter(Boolean).join('/');
         const rxBadge = getRxShortLabel(p.prescripcion);
         const infCount = Array.isArray(p.infecciones) ? p.infecciones.length : 0;
+        const expFmt = escapeHtml((normalizeNSS(p.expediente) || String(p.expediente || 'S/E').toUpperCase().replace(/\//g, '-')));
 
-        const hospTag = isHosp
-          ? (p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : '')
-          : `<span class="badge-bed" style="background:#fef3c7; color:#92400e;">Programa DP</span>`;
+        if (!isHosp) {
+          return `
+            <tr>
+              <td colspan="7" class="patient-cell">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="badge-bed" style="background:#fef3c7; color:#92400e;">Programa DP</span>
+                  <button type="button" class="patient-name-link" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil clínico, prescripción e historial de infecciones">
+                    ${escapeHtml(normalizeUpperName(p.nombre))}
+                  </button>
+                  <span style="font-size:12px; color:var(--muted);">Exp: <strong>${expFmt}</strong></span>
+                  ${demo ? `<span style="font-size:12px; color:var(--muted);">· ${demo}</span>` : ''}
+                  ${p.medico ? `<span class="badge-doc">Dr(a). ${escapeHtml(p.medico)}</span>` : ''}
+                  ${rxBadge ? `<span class="badge-rx">💧 ${escapeHtml(rxBadge)}</span>` : ''}
+                  ${infCount > 0 ? `<span class="badge-inf">🦠 ${infCount} ep.</span>` : ''}
+                  ${p.proximaCitaFecha ? `<span class="badge-doc" style="background:#eef2ff; color:#3730a3; border-color:#c7d2fe;">📅 Cita: ${escapeHtml(p.proximaCitaFecha)}</span>` : ''}
+                  ${p.observaciones ? `<span style="font-size:12px; color:var(--muted);">· ${escapeHtml(p.observaciones)}</span>` : ''}
+                </div>
+              </td>
+              <td class="center action-cell no-print">
+                <div class="action-group">
+                  <button class="btn btn-primary btn-sm" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil DP">👤 Perfil</button>
+                  <button class="btn btn-lab btn-sm" onclick="abrirSolicitudPaciente('${p.id}')" title="Solicitar laboratorio o estudio">🧪 Lab</button>
+                  <button class="btn btn-outline btn-sm" onclick="abrirEditarPaciente('${p.id}')" title="Editar datos del paciente">✏️ Editar</button>
+                  <button class="btn btn-danger-soft btn-sm" onclick="removePatient('${p.id}')" title="Eliminar paciente">🗑️ Eliminar</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
 
         return `
           <tr>
@@ -3420,7 +3448,7 @@
                 </button>
               </div>
               <div class="patient-meta">
-                <span>Exp: <strong>${escapeHtml((normalizeNSS(p.expediente) || String(p.expediente || 'S/E').toUpperCase().replace(/\//g, '-')))}</strong></span>
+                <span>Exp: <strong>${expFmt}</strong></span>
                 ${demo ? `<span>· ${demo}</span>` : ''}
                 ${p.medico ? `<span class="badge-doc">Dr(a). ${escapeHtml(p.medico)}</span>` : ''}
                 ${rxBadge ? `<span class="badge-rx">💧 ${escapeHtml(rxBadge)}</span>` : ''}
