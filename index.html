@@ -3089,11 +3089,6 @@
 
           const rawCloud = Array.from(cloudMap.values());
           const deduped = deduplicatePatientsList(rawCloud);
-            }
-            for (const unified of deduped) {
-              db.collection("nefropase_dp_pacientes").doc(unified.id).set(unified, { merge: true }).catch(() => {});
-            }
-          }
           pacientesDP = sortPatientsByBed(deduped);
           saveLocal();
           renderChecklist();
