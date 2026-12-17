@@ -1345,6 +1345,9 @@
         <button class="btn btn-ghost-white" onclick="abrirResumenDia()">
           <span>📊 Resumen del día</span>
         </button>
+        <button class="btn btn-ghost-white" onclick="forzarSincronizacionManual()" title="Sincronizar cambios con la nube ahora">
+          <span>🔄 Sincronizar</span>
+        </button>
         <button class="btn btn-ghost-white" onclick="openModal('modalManual')">
           <span>+ Manual</span>
         </button>
@@ -3446,11 +3449,24 @@
             const k = nssCompareKey(lItem.expediente) || ('NAME_' + normalizeUpperName(lItem.nombre));
             if (!k) continue;
             const cItem = byKeyAll.get(k);
+            const lLocalTs = Number(lItem.localEditedAt || 0);
+            const lSyncedTs = Number(lItem.cloudSyncedAt || lItem.updatedAt || 0);
+            const cTs = cItem ? Math.max(Number(cItem.updatedAt || 0), Number(cItem.localEditedAt || 0)) : 0;
+            const myDev = getDeviceId();
+            const isFromOtherDevice = cItem && cItem.deviceId && cItem.deviceId !== myDev;
             if (!cItem) {
               byKeyAll.set(k, { ...lItem });
+            } else if (lLocalTs > lSyncedTs && lLocalTs > cTs && !isFromOtherDevice) {
+              const mergedLocalWins = mergePatientRecords(cItem, lItem, cItem.id || lItem.id);
+              mergedLocalWins.updatedAt = lLocalTs;
+              mergedLocalWins.localEditedAt = lLocalTs;
+              mergedLocalWins.deviceId = myDev;
+              byKeyAll.set(k, mergedLocalWins);
+              db.collection("nefropase_dp_pacientes").doc(mergedLocalWins.id).set(mergedLocalWins, { merge: true }).catch(() => {});
             } else {
-              const merged = mergePatientRecords(lItem, cItem, cItem.id || lItem.id);
-              byKeyAll.set(k, merged);
+              const mergedCloudWins = mergePatientRecords(lItem, cItem, cItem.id || lItem.id);
+              mergedCloudWins.cloudSyncedAt = Math.max(cTs, Date.now());
+              byKeyAll.set(k, mergedCloudWins);
             }
           }
           const seededCloud = ensureSeededProgramaDP(Array.from(byKeyAll.values()));
@@ -4798,10 +4814,30 @@
     // =========================================================================
     // RESUMEN DEL DÍA & PACIENTES AGENDADOS
     // =========================================================================
-    function abrirResumenDia() {
+    async function forzarSincronizacionManual() {
+      if (!db) {
+        showToast("⚠️ Sin conexión a la nube configurada.");
+        return;
+      }
+      showToast("🔄 Sincronizando con la nube...");
+      await pullLatestFromCloud();
+      if (document.getElementById('modalResumenDia').classList.contains('open')) {
+        renderResumenDia();
+      }
+      if (document.getElementById('modalAgendados').classList.contains('open')) {
+        renderAgendadosModal();
+      }
+      showToast("✅ Sincronización con la nube completada.");
+    }
+
+    async function abrirResumenDia() {
       document.getElementById('resumenFechaInput').value = getTodayISO();
       renderResumenDia();
       openModal('modalResumenDia');
+      if (db) {
+        await pullLatestFromCloud();
+        renderResumenDia();
+      }
     }
 
     function renderResumenDia() {
