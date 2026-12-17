@@ -2353,6 +2353,16 @@
           <button class="btn btn-outline btn-sm" onclick="copiarEnlaceConCredenciales()">🔗 Enlace Automático Celular</button>
           <button class="btn btn-outline btn-sm" onclick="exportarJSON()">⬇️ Respaldo JSON</button>
         </div>
+        <div class="form-row" style="margin-top:4px;">
+          <label class="field">
+            Proyecto origen Hospitalizados (<code>nefrocenso_hospital</code>)
+            <input type="text" id="fbCensusProjectId" value="hemodialisis-app-16c51" />
+          </label>
+          <label class="field">
+            API Key origen Hospitalizados (opcional)
+            <input type="text" id="fbCensusApiKey" placeholder="Usa la misma del censo si difiere" />
+          </label>
+        </div>
         <div style="font-size:11.5px; color:#0f3d38; background:var(--primary-tint); border:1px solid var(--primary-soft); padding:8px 10px; border-radius:8px;">
           <strong>Sincronización permanente en cualquier dispositivo:</strong> Pega tu <code>API Key</code> y <code>App ID</code> reales arriba y haz clic en <strong>💾 Descargar index.html Permanente para GitHub</strong>. Sube ese archivo descargado a tu repositorio y cualquier celular o PC se conectará en automático sin configurar nada.
         </div>
@@ -2894,6 +2904,23 @@
       return DEFAULT_FIREBASE_CONFIG;
     }
 
+    const STORAGE_KEY_CENSUS_FB = "nefrodp_census_fb_config_v1";
+    const DEFAULT_CENSUS_FIREBASE_CONFIG = {
+      apiKey: DEFAULT_FIREBASE_CONFIG.apiKey,
+      authDomain: DEFAULT_FIREBASE_CONFIG.authDomain,
+      projectId: DEFAULT_FIREBASE_CONFIG.projectId,
+      appId: DEFAULT_FIREBASE_CONFIG.appId
+    };
+
+    function getCensusFirebaseConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_CENSUS_FB));
+        if (saved && saved.apiKey && saved.projectId) return saved;
+      } catch (e) {}
+      return DEFAULT_CENSUS_FIREBASE_CONFIG;
+    }
+
+
     function copiarEnlaceConCredenciales() {
       const cfg = {
         apiKey: document.getElementById('fbApiKey').value.trim(),
@@ -2951,6 +2978,16 @@
         return;
       }
       localStorage.setItem(STORAGE_KEY_FB, JSON.stringify(cfg));
+      const cProj = (document.getElementById('fbCensusProjectId')?.value || '').trim();
+      const cKey = (document.getElementById('fbCensusApiKey')?.value || '').trim() || cfg.apiKey;
+      if (cProj) {
+        localStorage.setItem(STORAGE_KEY_CENSUS_FB, JSON.stringify({
+          apiKey: cKey,
+          authDomain: `${cProj}.firebaseapp.com`,
+          projectId: cProj,
+          appId: cfg.appId || ""
+        }));
+      }
       const fullDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
       const newConfigBlock = `const DEFAULT_FIREBASE_CONFIG = ${JSON.stringify(cfg, null, 6)};`;
       const patchedDoc = fullDoc.replace(/const DEFAULT_FIREBASE_CONFIG\s*=\s*\{[\s\S]*?\};/, newConfigBlock);
@@ -2977,6 +3014,9 @@
       document.getElementById('fbProjectId').value = cfg.projectId || "";
       document.getElementById('fbAuthDomain').value = cfg.authDomain || "";
       document.getElementById('fbAppId').value = cfg.appId || "";
+      const cCfg = getCensusFirebaseConfig();
+      if (document.getElementById('fbCensusProjectId')) document.getElementById('fbCensusProjectId').value = cCfg.projectId || "";
+      if (document.getElementById('fbCensusApiKey')) document.getElementById('fbCensusApiKey').value = cCfg.apiKey || "";
 
       if (!cfg.apiKey || (cfg.apiKey.includes("DummyKey") || cfg.apiKey.includes("PEGA_AQUI"))) {
         setSyncStatus('local', 'Modo Local (Falta API Key)');
@@ -2992,11 +3032,17 @@
           console.warn("Persistencia offline Firestore:", err && err.code ? err.code : err);
         });
 
-        // 1. Escucha en tiempo real de NefroCenso Hospitalizados
-        db.collection("nefrocenso_hospital").onSnapshot((snap) => {
+        // 1. Escucha en tiempo real de NefroCenso Hospitalizados (vía instancia secundaria desacoplada)
+        const censusCfg = getCensusFirebaseConfig();
+        let censusApp = firebase.apps.find(a => a.name === "nefrodp_census_source");
+        if (!censusApp && censusCfg && censusCfg.apiKey && censusCfg.projectId) {
+          censusApp = firebase.initializeApp(censusCfg, "nefrodp_census_source");
+        }
+        const censusDb = censusApp ? censusApp.firestore() : db;
+        censusDb.collection("nefrocenso_hospital").onSnapshot((snap) => {
           firebaseConnected = true;
           const isOffline = snap.metadata && snap.metadata.fromCache;
-          setSyncStatus(isOffline ? 'local' : 'online', isOffline ? 'Caché offline · NefroCenso' : 'En línea · NefroCenso activo');
+          if (!firebaseConnected) setSyncStatus(isOffline ? 'local' : 'online', isOffline ? 'Caché offline · NefroCenso' : 'En línea · NefroCenso activo');
           const list = [];
           snap.forEach(doc => {
             const d = doc.data() || {};
@@ -3037,20 +3083,12 @@
             for (const localP of pacientesDP) {
               if (!cloudMap.has(localP.id)) {
                 cloudMap.set(localP.id, localP);
-                db.collection("nefropase_dp_pacientes").doc(localP.id).set(localP, { merge: true }).catch(() => {});
               }
             }
           }
 
           const rawCloud = Array.from(cloudMap.values());
           const deduped = deduplicatePatientsList(rawCloud);
-          // Si había documentos duplicados en Firestore con el mismo NSS, eliminar sobrantes y actualizar el unificado
-          if (deduped.length < rawCloud.length) {
-            const keepIds = new Set(deduped.map(x => x.id));
-            for (const docItem of rawCloud) {
-              if (!keepIds.has(docItem.id)) {
-                db.collection("nefropase_dp_pacientes").doc(docItem.id).delete().catch(() => {});
-              }
             }
             for (const unified of deduped) {
               db.collection("nefropase_dp_pacientes").doc(unified.id).set(unified, { merge: true }).catch(() => {});
