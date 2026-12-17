@@ -3032,7 +3032,21 @@
     function saveLocal() {
       pacientesDP = sortPatientsByBed(deduplicatePatientsList(pacientesDP));
       pacientesDP = pacientesDP.map(x => ({ ...x, nombre: normalizeUpperName(x.nombre) }));
-      localStorage.setItem(STORAGE_KEY_DP, JSON.stringify(pacientesDP));
+      const payloadStr = JSON.stringify(pacientesDP);
+      try {
+        localStorage.setItem(STORAGE_KEY_DP, payloadStr);
+      } catch (e) {
+        try {
+          const lightList = pacientesDP.map(item => {
+            const copy = { ...item };
+            if (copy.hojaQxPdfData) copy.hojaQxPdfData = "";
+            return copy;
+          });
+          localStorage.setItem(STORAGE_KEY_DP, JSON.stringify(lightList));
+        } catch (e2) {
+          console.warn("No se pudo guardar caché local:", e2);
+        }
+      }
     }
 
     function applyHashFirebaseConfig() {
@@ -3337,6 +3351,9 @@
           clearOfflineChange(p.id);
         } catch (e) {
           console.warn("No se pudo sincronizar en Firestore (queda en cola offline):", e);
+          if (e && (String(e.message || '').includes('exceeds the maximum allowed size') || String(e.code || '').includes('invalid-argument'))) {
+            showToast("⚠️ El registro excede el límite de tamaño de la nube (reduce el tamaño del PDF).");
+          }
         }
       }
     }
@@ -3407,6 +3424,52 @@
 
     window.addEventListener("online", () => {
       flushOfflineQueue();
+    });
+
+    async function pullLatestFromCloud() {
+      if (!db) return;
+      try {
+        if (typeof flushRealtimeSaves === "function") await flushRealtimeSaves();
+        await flushOfflineQueue();
+        const snap = await db.collection("nefropase_dp_pacientes").get({ source: "server" });
+        if (snap && !snap.empty) {
+          const cloudMap = new Map();
+          snap.forEach(doc => cloudMap.set(doc.id, { id: doc.id, ...doc.data() }));
+          const rawCloud = Array.from(cloudMap.values()).filter(p => !isPatientMarkedDeleted(p));
+          const byKeyAll = new Map();
+          for (const cItem of rawCloud) {
+            const k = nssCompareKey(cItem.expediente) || ('NAME_' + normalizeUpperName(cItem.nombre));
+            if (k) byKeyAll.set(k, { ...cItem });
+          }
+          for (const lItem of pacientesDP) {
+            if (isPatientMarkedDeleted(lItem)) continue;
+            const k = nssCompareKey(lItem.expediente) || ('NAME_' + normalizeUpperName(lItem.nombre));
+            if (!k) continue;
+            const cItem = byKeyAll.get(k);
+            if (!cItem) {
+              byKeyAll.set(k, { ...lItem });
+            } else {
+              const merged = mergePatientRecords(lItem, cItem, cItem.id || lItem.id);
+              byKeyAll.set(k, merged);
+            }
+          }
+          const seededCloud = ensureSeededProgramaDP(Array.from(byKeyAll.values()));
+          pacientesDP = sortPatientsByBed(deduplicatePatientsList(seededCloud.list).filter(p => !isPatientMarkedDeleted(p)));
+          saveLocal();
+          renderChecklist();
+        }
+      } catch (e) {
+        // Si está sin conexión o en caché, se mantiene el estado local/persistente
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        if (typeof flushRealtimeSaves === "function") flushRealtimeSaves();
+        saveLocal();
+      } else if (document.visibilityState === "visible") {
+        pullLatestFromCloud();
+      }
     });
 
     document.addEventListener("focusout", (e) => {
@@ -4013,8 +4076,8 @@
       if (!file) return;
       const p = pacientesDP.find(x => x.id === activeProfileId);
       if (!p) return;
-      if (file.size > 900 * 1024) {
-        showToast("⚠️ El PDF pesa más de 900 KB; comprímelo ligeramente para guardarlo en la nube.");
+      if (file.size > 520 * 1024) {
+        showToast("⚠️ Para sincronizar entre celular y PC sin fallos en la nube, el PDF debe pesar menos de 520 KB.");
         event.target.value = "";
         return;
       }
