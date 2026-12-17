@@ -2355,6 +2355,10 @@
           <button class="btn btn-lab btn-sm" onclick="descargarHtmlPermanente()">💾 Descargar index.html Permanente para GitHub</button>
           <button class="btn btn-outline btn-sm" onclick="copiarEnlaceConCredenciales()">🔗 Enlace Automático Celular</button>
           <button class="btn btn-outline btn-sm" onclick="exportarJSON()">⬇️ Respaldo JSON</button>
+          <label class="btn btn-lab btn-sm" style="cursor:pointer; margin:0;">
+            ⬆️ Restaurar JSON
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" onchange="importarJSON(event)" />
+          </label>
         </div>
         <div class="form-row" style="margin-top:4px;">
           <label class="field">
@@ -5263,6 +5267,55 @@
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+
+    async function importarJSON(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const list = Array.isArray(parsed)
+          ? parsed
+          : (Array.isArray(parsed.pacientesDP) ? parsed.pacientesDP : (Array.isArray(parsed.pacientes) ? parsed.pacientes : []));
+
+        if (!Array.isArray(list) || list.length === 0) {
+          showToast("⚠️ El archivo JSON no contiene una lista válida de pacientes.");
+          event.target.value = "";
+          return;
+        }
+
+        const normalizedImported = list.map((item, idx) => ({
+          ...item,
+          id: item.id || ('dp_imp_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
+          nombre: normalizeUpperName(item.nombre),
+          updatedAt: Number(item.updatedAt || item.createdAt || Date.now())
+        }));
+
+        pacientesDP = sortPatientsByBed(deduplicatePatientsList([...pacientesDP, ...normalizedImported]));
+        saveLocal();
+        renderChecklist();
+
+        let uploadedOk = 0;
+        if (db && firebaseConnected) {
+          for (const p of pacientesDP) {
+            try {
+              await db.collection("nefropase_dp_pacientes").doc(p.id).set(p, { merge: true });
+              uploadedOk++;
+            } catch (err) {
+              console.warn("Error subiendo paciente restaurado:", err);
+            }
+          }
+          showToast(`✅ ${normalizedImported.length} paciente(s) restaurados (${pacientesDP.length} en total · ${uploadedOk} sincronizados en Firestore).`);
+        } else {
+          showToast(`✅ ${normalizedImported.length} paciente(s) restaurados en local (${pacientesDP.length} en total). Conecta Firebase para subirlos.`);
+        }
+      } catch (e) {
+        console.error(e);
+        showToast("❌ No se pudo leer el archivo JSON. Verifica que sea un respaldo válido.");
+      }
+      event.target.value = "";
+    }
 
     function exportarJSON() {
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), pacientesDP }, null, 2)], { type: "application/json" });
