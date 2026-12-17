@@ -3473,6 +3473,23 @@
           pacientesDP = sortPatientsByBed(deduplicatePatientsList(seededCloud.list).filter(p => !isPatientMarkedDeleted(p)));
           saveLocal();
           renderChecklist();
+          if (activeProfileId && document.getElementById('modalPerfil').classList.contains('open')) {
+            const actEl = document.activeElement;
+            const isTypingInPerfil = actEl && ['INPUT', 'TEXTAREA', 'SELECT'].includes(actEl.tagName) && document.getElementById('modalPerfil').contains(actEl);
+            const curP = pacientesDP.find(x => x.id === activeProfileId);
+            if (curP && !isTypingInPerfil) {
+              renderHistorialCitas(curP);
+              if (!document.getElementById('formNuevaInfeccion').classList.contains('open')) {
+                renderHistorialInfecciones();
+              }
+            }
+          }
+          if (document.getElementById('modalAgendados').classList.contains('open')) {
+            renderAgendadosModal();
+          }
+          if (document.getElementById('modalResumenDia').classList.contains('open')) {
+            renderResumenDia();
+          }
         }
       } catch (e) {
         // Si está sin conexión o en caché, se mantiene el estado local/persistente
