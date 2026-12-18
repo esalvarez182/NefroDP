@@ -1519,12 +1519,13 @@
           <div class="rx-summary-banner" id="rxSummaryText">Selecciona modalidad y parámetros para generar la prescripción.</div>
         </div>
 
-        <!-- 2B. PRÓXIMA CITA Y PENDIENTES A REVISAR -->
+        <!-- 2B. PRÓXIMA CITA, PENDIENTES E HISTORIAL DE CONSULTAS -->
         <div class="profile-section">
           <div class="profile-section-head">
             <h3>📅 Próxima Cita y Pendientes a Revisar</h3>
-            <div style="display:flex; gap:6px; align-items:center;">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <span class="tag" id="perfCitaTag">Sin cita programada</span>
+              <button type="button" class="btn btn-lab btn-sm" id="btnAgregarRevision" onclick="agregarRevisionAdicional()">+ Agregar revisión adicional</button>
               <button type="button" class="btn btn-danger-soft btn-sm" id="btnEliminarCita" style="display:none;" onclick="eliminarProximaCita()">🗑️ Eliminar cita</button>
             </div>
           </div>
@@ -1537,6 +1538,13 @@
               Anotaciones / Qué revisar ese día
               <input type="text" id="perfProximaCitaNotas" placeholder="Ej. Revisar cultivo, ajustar solución, valorar retiro puntos...">
             </label>
+          </div>
+          <div id="perfHistorialConsultasBox" style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <span class="rx-group-label" style="margin:0;">🗂️ Historial de consultas / revisiones</span>
+              <span class="tag" id="perfConsultasCountTag">0 registradas</span>
+            </div>
+            <div id="perfHistorialConsultasList" style="display:flex; flex-direction:column; gap:6px;"></div>
           </div>
         </div>
 
@@ -3790,6 +3798,78 @@
       showToast("Próxima cita eliminada.");
     }
 
+    // =========================================================================
+    // HISTORIAL DE CONSULTAS / REVISIONES ADICIONALES
+    // =========================================================================
+    function renderHistorialConsultas(p) {
+      const listEl = document.getElementById('perfHistorialConsultasList');
+      const countEl = document.getElementById('perfConsultasCountTag');
+      if (!listEl) return;
+      const arr = (p && Array.isArray(p.historialConsultas)) ? p.historialConsultas : [];
+      if (countEl) countEl.textContent = `${arr.length} ${arr.length === 1 ? 'registrada' : 'registradas'}`;
+      if (arr.length === 0) {
+        listEl.innerHTML = `<div style="font-size:12px; color:var(--muted);">Aún no hay revisiones guardadas en el historial.</div>`;
+        return;
+      }
+      const sorted = [...arr].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+      listEl.innerHTML = sorted.map((item, idx) => `
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px; background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:7px 10px;">
+          <div style="font-size:12.5px; color:var(--text);">
+            <strong style="color:var(--primary-dark);">📅 ${escapeHtml(item.fecha || 'Sin fecha')}</strong>
+            <span style="margin-left:6px;">${escapeHtml(item.notas || 'Sin anotaciones')}</span>
+          </div>
+          <button type="button" class="btn btn-danger-soft btn-sm" style="padding:2px 7px; font-size:11px;" onclick="eliminarRevisionHistorial('${escapeHtml(item.id || '')}', ${idx})" title="Eliminar revisión">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    async function agregarRevisionAdicional() {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p) return;
+      const fecha = document.getElementById('perfProximaCitaFecha').value || getTodayISO();
+      const notas = document.getElementById('perfProximaCitaNotas').value.trim();
+      if (!notas) {
+        showToast("Escribe las anotaciones o qué revisar antes de agregar la revisión.");
+        document.getElementById('perfProximaCitaNotas').focus();
+        return;
+      }
+      if (!Array.isArray(p.historialConsultas)) p.historialConsultas = [];
+      const nuevoRegistro = {
+        id: 'rev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        fecha,
+        notas,
+        createdAt: Date.now()
+      };
+      p.historialConsultas.unshift(nuevoRegistro);
+      // Mantener también la cita actual en los campos superiores
+      p.proximaCitaFecha = fecha;
+      p.proximaCitaNotas = notas;
+      document.getElementById('perfProximaCitaFecha').value = fecha;
+      document.getElementById('perfProximaCitaNotas').value = "";
+      updateCitaTagUI();
+      renderHistorialConsultas(p);
+      recordPatientActivity(p, `Agregó revisión/consulta (${fecha}): ${notas}`);
+      saveLocal();
+      renderChecklist();
+      await syncPatient(p);
+      showToast("✅ Revisión adicional guardada en el historial.");
+    }
+
+    async function eliminarRevisionHistorial(revId, fallbackIdx) {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p || !Array.isArray(p.historialConsultas)) return;
+      if (revId) {
+        p.historialConsultas = p.historialConsultas.filter(x => x.id !== revId);
+      } else {
+        p.historialConsultas.splice(fallbackIdx, 1);
+      }
+      renderHistorialConsultas(p);
+      saveLocal();
+      await syncPatient(p);
+      showToast("Revisión eliminada del historial.");
+    }
+
+
     function subirPdfHojaQx(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -3872,6 +3952,7 @@
       document.getElementById('perfProximaCitaFecha').value = p.proximaCitaFecha || "";
       document.getElementById('perfProximaCitaNotas').value = p.proximaCitaNotas || "";
       updateCitaTagUI();
+      renderHistorialConsultas(p);
 
       updateHojaQxUI(p);
 
@@ -4481,6 +4562,18 @@
       p.prescripcion = { ...tempRx };
       p.proximaCitaFecha = document.getElementById('perfProximaCitaFecha').value;
       p.proximaCitaNotas = document.getElementById('perfProximaCitaNotas').value.trim();
+      if (!Array.isArray(p.historialConsultas)) p.historialConsultas = [];
+      if (p.proximaCitaFecha && p.proximaCitaNotas) {
+        const dup = p.historialConsultas.some(x => x.fecha === p.proximaCitaFecha && x.notas === p.proximaCitaNotas);
+        if (!dup) {
+          p.historialConsultas.unshift({
+            id: 'rev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            fecha: p.proximaCitaFecha,
+            notas: p.proximaCitaNotas,
+            createdAt: Date.now()
+          });
+        }
+      }
 
       const details = [];
       if (tempRx.modalidad) details.push(`Rx ${tempRx.modalidad}`);
