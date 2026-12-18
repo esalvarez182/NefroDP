@@ -1313,6 +1313,8 @@
       width: auto;
     }
 
+  
+    .action-group button[onclick*="abrirPerfilPaciente"] { display: none !important; }
   </style>
 </head>
 <body>
@@ -1346,9 +1348,6 @@
         </button>
         <button class="btn btn-ghost-white" onclick="openModal('modalManual')">
           <span>+ Manual</span>
-        </button>
-        <button class="btn btn-ghost-white" onclick="openModal('modalFirebase')">
-          <span>⚙️ Firebase</span>
         </button>
 
         <button class="btn btn-ghost-white" onclick="imprimirListaDP()" title="Imprimir pase">
@@ -3600,9 +3599,6 @@
               <td colspan="7" class="patient-cell">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                   <span class="badge-bed" style="background:#fef3c7; color:#92400e;">Programa DP</span>
-                  <button type="button" class="patient-name-link" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil clínico, prescripción e historial de infecciones">
-                    ${escapeHtml(normalizeUpperName(p.nombre))}
-                  </button>
                   <span style="font-size:12px; color:var(--muted);">Exp: <strong>${expFmt}</strong></span>
                   ${demo ? `<span style="font-size:12px; color:var(--muted);">· ${demo}</span>` : ''}
                   ${p.medico ? `<span class="badge-doc">Dr(a). ${escapeHtml(p.medico)}</span>` : ''}
@@ -3614,7 +3610,6 @@
               </td>
               <td class="center action-cell no-print">
                 <div class="action-group">
-                  <button class="btn btn-primary btn-sm" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil DP">👤 Perfil</button>
                   <button class="btn btn-lab btn-sm" onclick="abrirSolicitudPaciente('${p.id}')" title="Solicitar laboratorio o estudio">🧪 Lab</button>
                   <button class="btn btn-outline btn-sm" onclick="abrirEditarPaciente('${p.id}')" title="Editar datos del paciente">✏️ Editar</button>
                   <button class="btn btn-danger-soft btn-sm" onclick="removePatient('${p.id}')" title="Eliminar paciente">🗑️ Eliminar</button>
@@ -3629,10 +3624,7 @@
             <td class="patient-cell">
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : ''}
-                <button type="button" class="patient-name-link" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil clínico, prescripción e historial de infecciones">
-                  ${escapeHtml(normalizeUpperName(p.nombre))}
-                </button>
-              </div>
+                </div>
               <div class="patient-meta">
                 <span>Exp: <strong>${expFmt}</strong></span>
                 ${demo ? `<span>· ${demo}</span>` : ''}
@@ -4546,7 +4538,6 @@
               <div>
                 <div class="inf-title">
                   ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : ''}
-                  <button type="button" class="patient-name-link" onclick="closeModal('modalResumenDia'); abrirPerfilPaciente('${p.id}')">${escapeHtml(normalizeUpperName(p.nombre))}</button>
                   <span class="tag">${escapeHtml((normalizeNSS(p.expediente) || String(p.expediente || 'S/E').toUpperCase().replace(/\//g, '-')))}</span>
                   ${isIssOrPerit ? `<span class="badge-inf">🦠 Episodio Infeccioso Reportado</span>` : ''}
                 </div>
@@ -4642,7 +4633,6 @@
                 <div>
                   <div class="inf-title">
                     ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : ''}
-                    <button type="button" class="patient-name-link" onclick="closeModal('modalAgendados'); abrirPerfilPaciente('${p.id}')">${escapeHtml(normalizeUpperName(p.nombre))}</button>
                     <span class="tag">${escapeHtml((normalizeNSS(p.expediente) || String(p.expediente || 'S/E').toUpperCase().replace(/\//g, '-')))}</span>
                   </div>
                   <div class="inf-meta">
@@ -4650,8 +4640,7 @@
                     <strong>Pendientes:</strong> ${pendientes.length ? escapeHtml(pendientes.join(' · ')) : 'Sin pendientes administrativos'}
                   </div>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('modalAgendados'); abrirPerfilPaciente('${p.id}')">Abrir Perfil</button>
-              </div>
+                </div>
             </div>
           `;
         }).join('');
