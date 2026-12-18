@@ -6116,10 +6116,10 @@
       else setSyncStatus('local', `Sin internet · Guardado local (${offlineQueue.length} en cola)`);
     }, 1500);
 
-    updateDateHeader();
-    loadLocal();
-    renderChecklist();
-    initFirebase();
+    try { updateDateHeader(); } catch (e) { console.error("updateDateHeader:", e); }
+    try { loadLocal(); } catch (e) { console.error("loadLocal:", e); }
+    try { renderChecklist(); } catch (e) { console.error("renderChecklist:", e); }
+    try { initFirebase(); } catch (e) { console.error("initFirebase:", e); }
 
     setTimeout(() => {
       if (typeof pullLatestFromCloud === "function") pullLatestFromCloud();
