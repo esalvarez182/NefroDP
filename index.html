@@ -3056,6 +3056,9 @@
         pacientesDP = [];
       }
       ensureSeedPatientsInStore();
+      if (pacientesDP.length === 0 && Array.isArray(SEED_PATIENTS_DP) && SEED_PATIENTS_DP.length > 0) {
+        pacientesDP = sortPatientsByBed(SEED_PATIENTS_DP.map(x => ({ ...x })));
+      }
     }
 
     function saveLocal() {
@@ -3217,14 +3220,15 @@
           console.warn("Persistencia offline Firestore:", err && err.code ? err.code : err);
         });
 
-        // 1. Escucha en tiempo real de NefroCenso Hospitalizados (vía instancia secundaria desacoplada)
-        const censusCfg = getCensusFirebaseConfig();
-        let censusApp = firebase.apps.find(a => a.name === "nefrodp_census_source");
-        if (!censusApp && censusCfg && censusCfg.apiKey && censusCfg.projectId) {
-          censusApp = firebase.initializeApp(censusCfg, "nefrodp_census_source");
-        }
-        const censusDb = censusApp ? censusApp.firestore() : db;
-        censusDb.collection("nefrocenso_hospital").onSnapshot((snap) => {
+        // 1. Escucha en tiempo real de NefroCenso Hospitalizados (aislada para no bloquear la base principal)
+        try {
+          const censusCfg = getCensusFirebaseConfig();
+          let censusApp = firebase.apps.find(a => a.name === "nefrodp_census_source");
+          if (!censusApp && censusCfg && censusCfg.apiKey && censusCfg.projectId) {
+            censusApp = firebase.initializeApp(censusCfg, "nefrodp_census_source");
+          }
+          const censusDb = censusApp ? censusApp.firestore() : db;
+          censusDb.collection("nefrocenso_hospital").onSnapshot((snap) => {
           firebaseConnected = true;
           const isOffline = snap.metadata && snap.metadata.fromCache;
           if (!firebaseConnected) setSyncStatus(isOffline ? 'local' : 'online', isOffline ? 'Caché offline · NefroCenso' : 'En línea · NefroCenso activo');
@@ -3253,6 +3257,7 @@
           console.warn("Error leyendo nefrocenso_hospital:", err);
           setSyncStatus('error', 'Error de permisos Firestore');
         });
+        } catch (censusErr) { console.warn("Census init error:", censusErr); }
 
         // 2. Escucha en tiempo real de pacientes seleccionados en NefroDP (con subida automática de pendientes locales)
         let initialMergeDone = false;
@@ -3305,7 +3310,11 @@
           }
           const rawCloud = Array.from(cloudMap.values());
           const deduped = deduplicatePatientsList(rawCloud);
-          pacientesDP = sortPatientsByBed(deduped);
+          if (deduped.length > 0) {
+            pacientesDP = sortPatientsByBed(deduped);
+          } else {
+            ensureSeedPatientsInStore();
+          }
           saveLocal();
           renderChecklist();
           if (activeProfileId && document.getElementById('modalPerfil').classList.contains('open')) {
