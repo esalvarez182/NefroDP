@@ -1541,11 +1541,7 @@
               Anotaciones / Qué revisar ese día
               <input type="text" id="perfProximaCitaNotas" placeholder="Ej. Revisar cultivo, ajustar solución, valorar retiro puntos...">
             </label>
-            <div style="display:flex; align-items:flex-end;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="agendarNuevaRevision()" style="height:35px;">+ Agendar nueva revisión</button>
-            </div>
           </div>
-          <div id="historialRevisionesList" style="margin-top:10px;"></div>
         </div>
 
         <!-- 3. HISTORIAL DE PERITONITIS E INFECCIONES DE SITIO DE SALIDA + CITOQUÍMICOS -->
@@ -2929,7 +2925,6 @@
           : ((loser && loser.prescripcion && loser.prescripcion.modalidad) ? loser.prescripcion : (winner.prescripcion || (loser && loser.prescripcion) || null)),
         proximaCitaFecha: winner.proximaCitaFecha || (loser && loser.proximaCitaFecha) || "",
         proximaCitaNotas: [winner.proximaCitaNotas, loser && loser.proximaCitaNotas].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' | '),
-        revisionesHistorial: [...(winner.revisionesHistorial || []), ...((loser && loser.revisionesHistorial) || [])].filter((v, i, a) => v && a.findIndex(x => x && x.id === v.id) === i),
         hojaQxPdfData: winner.hojaQxPdfData || (loser && loser.hojaQxPdfData) || "",
         hojaQxPdfName: winner.hojaQxPdfName || (loser && loser.hojaQxPdfName) || "",
         notasQx: [winner.notasQx, loser && loser.notasQx].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' | '),
@@ -3056,9 +3051,6 @@
         pacientesDP = [];
       }
       ensureSeedPatientsInStore();
-      if (pacientesDP.length === 0 && Array.isArray(SEED_PATIENTS_DP) && SEED_PATIENTS_DP.length > 0) {
-        pacientesDP = sortPatientsByBed(SEED_PATIENTS_DP.map(x => ({ ...x })));
-      }
     }
 
     function saveLocal() {
@@ -3220,15 +3212,14 @@
           console.warn("Persistencia offline Firestore:", err && err.code ? err.code : err);
         });
 
-        // 1. Escucha en tiempo real de NefroCenso Hospitalizados (aislada para no bloquear la base principal)
-        try {
-          const censusCfg = getCensusFirebaseConfig();
-          let censusApp = firebase.apps.find(a => a.name === "nefrodp_census_source");
-          if (!censusApp && censusCfg && censusCfg.apiKey && censusCfg.projectId) {
-            censusApp = firebase.initializeApp(censusCfg, "nefrodp_census_source");
-          }
-          const censusDb = censusApp ? censusApp.firestore() : db;
-          censusDb.collection("nefrocenso_hospital").onSnapshot((snap) => {
+        // 1. Escucha en tiempo real de NefroCenso Hospitalizados (vía instancia secundaria desacoplada)
+        const censusCfg = getCensusFirebaseConfig();
+        let censusApp = firebase.apps.find(a => a.name === "nefrodp_census_source");
+        if (!censusApp && censusCfg && censusCfg.apiKey && censusCfg.projectId) {
+          censusApp = firebase.initializeApp(censusCfg, "nefrodp_census_source");
+        }
+        const censusDb = censusApp ? censusApp.firestore() : db;
+        censusDb.collection("nefrocenso_hospital").onSnapshot((snap) => {
           firebaseConnected = true;
           const isOffline = snap.metadata && snap.metadata.fromCache;
           if (!firebaseConnected) setSyncStatus(isOffline ? 'local' : 'online', isOffline ? 'Caché offline · NefroCenso' : 'En línea · NefroCenso activo');
@@ -3257,7 +3248,6 @@
           console.warn("Error leyendo nefrocenso_hospital:", err);
           setSyncStatus('error', 'Error de permisos Firestore');
         });
-        } catch (censusErr) { console.warn("Census init error:", censusErr); }
 
         // 2. Escucha en tiempo real de pacientes seleccionados en NefroDP (con subida automática de pendientes locales)
         let initialMergeDone = false;
@@ -3310,11 +3300,7 @@
           }
           const rawCloud = Array.from(cloudMap.values());
           const deduped = deduplicatePatientsList(rawCloud);
-          if (deduped.length > 0) {
-            pacientesDP = sortPatientsByBed(deduped);
-          } else {
-            ensureSeedPatientsInStore();
-          }
+          pacientesDP = sortPatientsByBed(deduped);
           saveLocal();
           renderChecklist();
           if (activeProfileId && document.getElementById('modalPerfil').classList.contains('open')) {
@@ -3614,6 +3600,21 @@
               <td colspan="7" class="patient-cell">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                   <span class="badge-bed" style="background:#fef3c7; color:#92400e;">Programa DP</span>
+                  <button type="button" class="patient-name-link" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil clínico, prescripción e historial de infecciones">
+                    ${escapeHtml(normalizeUpperName(p.nombre))}
+                  </button>
+                  <span style="font-size:12px; color:var(--muted);">Exp: <strong>${expFmt}</strong></span>
+                  ${demo ? `<span style="font-size:12px; color:var(--muted);">· ${demo}</span>` : ''}
+                  ${p.medico ? `<span class="badge-doc">Dr(a). ${escapeHtml(p.medico)}</span>` : ''}
+                  ${rxBadge ? `<span class="badge-rx">💧 ${escapeHtml(rxBadge)}</span>` : ''}
+                  ${infCount > 0 ? `<span class="badge-inf">🦠 ${infCount} ep.</span>` : ''}
+                  ${p.proximaCitaFecha ? `<span class="badge-doc" style="background:#eef2ff; color:#3730a3; border-color:#c7d2fe;">📅 Cita: ${escapeHtml(p.proximaCitaFecha)}</span>` : ''}
+                  ${p.observaciones ? `<span style="font-size:12px; color:var(--muted);">· ${escapeHtml(p.observaciones)}</span>` : ''}
+                </div>
+              </td>
+              <td class="center action-cell no-print">
+                <div class="action-group">
+                  <button class="btn btn-primary btn-sm" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil DP">👤 Perfil</button>
                   <button class="btn btn-lab btn-sm" onclick="abrirSolicitudPaciente('${p.id}')" title="Solicitar laboratorio o estudio">🧪 Lab</button>
                   <button class="btn btn-outline btn-sm" onclick="abrirEditarPaciente('${p.id}')" title="Editar datos del paciente">✏️ Editar</button>
                   <button class="btn btn-danger-soft btn-sm" onclick="removePatient('${p.id}')" title="Eliminar paciente">🗑️ Eliminar</button>
@@ -3628,15 +3629,258 @@
             <td class="patient-cell">
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 ${p.cama ? `<span class="badge-bed">Cama ${escapeHtml(p.cama)}</span>` : ''}
+                <button type="button" class="patient-name-link" onclick="abrirPerfilPaciente('${p.id}')" title="Abrir perfil clínico, prescripción e historial de infecciones">
+                  ${escapeHtml(normalizeUpperName(p.nombre))}
+                </button>
+              </div>
+              <div class="patient-meta">
+                <span>Exp: <strong>${expFmt}</strong></span>
+                ${demo ? `<span>· ${demo}</span>` : ''}
+                ${p.medico ? `<span class="badge-doc">Dr(a). ${escapeHtml(p.medico)}</span>` : ''}
+                ${rxBadge ? `<span class="badge-rx">💧 ${escapeHtml(rxBadge)}</span>` : ''}
+                ${infCount > 0 ? `<span class="badge-inf">🦠 ${infCount} ep.</span>` : ''}
+                ${p.proximaCitaFecha ? `<span class="badge-doc" style="background:#eef2ff; color:#3730a3; border-color:#c7d2fe;">📅 Cita: ${escapeHtml(p.proximaCitaFecha)}</span>` : ''}
+                ${p.hojaQxPdfData ? `<span class="badge-doc" style="background:#f0fdf4; color:#166534; border-color:#bbf7d0;">📄 PDF Qx</span>` : ''}
+              </div>
+            </td>
+            <td class="center">
+              <label class="chk-wrap">
+                <input type="checkbox" ${p.tnk ? 'checked' : ''} onchange="toggleCheck('${p.id}', 'tnk', this.checked)" />
+              </label>
+            </td>
+            <td class="center">
+              <label class="chk-wrap">
+                <input type="checkbox" ${p.hojaQx ? 'checked' : ''} onchange="toggleCheck('${p.id}', 'hojaQx', this.checked)" />
+              </label>
+            </td>
+            <td class="center">
+              <label class="chk-wrap">
+                <input type="checkbox" ${p.consentimiento ? 'checked' : ''} onchange="toggleCheck('${p.id}', 'consentimiento', this.checked)" />
+              </label>
+            </td>
+            <td class="center">
+              <label class="chk-wrap">
+                <input type="checkbox" ${p.dp ? 'checked' : ''} onchange="toggleCheck('${p.id}', 'dp', this.checked)" />
+              </label>
+            </td>
+            <td>
+              <div class="curso-box">
+                <label class="curso-top">
+                  <input type="checkbox" ${p.cursoActivo ? 'checked' : ''} onchange="toggleCheck('${p.id}', 'cursoActivo', this.checked)" />
+                  <span>En curso</span>
+                </label>
+                <input type="date" class="date-input" value="${p.fechaCurso || ''}" onchange="updateDate('${p.id}', this.value)" />
+              </div>
+            </td>
+            <td>
+              <textarea class="obs-input" placeholder="Observaciones..." onchange="updateObs('${p.id}', this.value)">${escapeHtml(p.observaciones || '')}</textarea>
+            </td>
+            <td class="center action-cell no-print">
+              <div class="action-group">
+                <button class="btn btn-lab btn-sm" onclick="abrirSolicitudPaciente('${p.id}')" title="Solicitar laboratorio o estudio">🧪 Lab</button>
+                <button class="btn btn-outline btn-sm" onclick="abrirEditarPaciente('${p.id}')" title="Editar datos del paciente">✏️ Editar</button>
+                <button class="btn btn-danger-soft btn-sm" onclick="removePatient('${p.id}')" title="Eliminar paciente">🗑️ Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleCheck(id, field, val) {
+      const p = pacientesDP.find(x => x.id === id);
+      if (!p) return;
+      p[field] = val;
+      if (field === 'cursoActivo' && val && !p.fechaCurso) {
+        p.fechaCurso = getTodayISO();
+      }
+      const labels = { tnk: 'TNK', hojaQx: 'Hoja Qx', consentimiento: 'Consentimiento', dp: 'DP', cursoActivo: 'Curso DP' };
+      recordPatientActivity(p, `${val ? 'Marcó' : 'Desmarcó'} ${labels[field] || field}`);
+      renderChecklist();
+      syncPatient(p);
+    }
+
+    function updateDate(id, val) {
+      const p = pacientesDP.find(x => x.id === id);
+      if (!p) return;
+      p.fechaCurso = val;
+      if (val) p.cursoActivo = true;
+      recordPatientActivity(p, `Actualizó fecha inicio curso DP: ${val}`);
+      renderChecklist();
+      syncPatient(p);
+    }
+
+    function updateObs(id, val) {
+      const p = pacientesDP.find(x => x.id === id);
+      if (!p) return;
+      p.observaciones = val;
+      recordPatientActivity(p, `Actualizó observaciones: ${val.slice(0, 60)}`);
+      syncPatient(p);
+    }
+
+    async function removePatient(id) {
+      if (!confirm("¿Eliminar este paciente de NefroDP?")) return;
+      markPatientDeleted(id);
+      pacientesDP = pacientesDP.filter(x => x.id !== id && !deletedPatientIds.has(x.id));
+      saveLocal();
+      renderChecklist();
+      if (navigator.onLine && db && firebaseConnected) {
+        try {
+          await db.collection("nefropase_dp_pacientes").doc(id).delete();
+        } catch (e) {
+          enqueueOfflineChange(id, true);
+        }
+      } else {
+        enqueueOfflineChange(id, true);
+      }
+      showToast("Paciente eliminado.");
+    }
+
+    // =========================================================================
+    // PERFIL DE PACIENTE: PRESCRIPCIÓN, CITA, HOJA QX PDF E HISTORIAL INFECCIONES
+    // =========================================================================
+    let editingEpisodeId = null;
+    let editingCitoId = null;
+
+    function updateCitaTagUI() {
+      const f = document.getElementById('perfProximaCitaFecha').value;
+      const tag = document.getElementById('perfCitaTag');
+      const btnDelCita = document.getElementById('btnEliminarCita');
+      tag.textContent = f ? `Cita: ${f}` : 'Sin cita programada';
+      if (btnDelCita) btnDelCita.style.display = f ? 'inline-flex' : 'none';
+    }
+
+    function irAInicioNefroDP() {
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) searchEl.value = "";
+      currentFilter = "all";
+      document.querySelectorAll('.chip').forEach((c, idx) => c.classList.toggle('active', idx === 0));
+      renderChecklist();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHojaQxUI(p) {
+      const btnTop = document.getElementById('btnTopHojaQx');
+      if (!btnTop) return;
+      if (p && p.hojaQxPdfData) {
+        btnTop.textContent = "📄 Ver Hoja Qx";
+        btnTop.className = "btn btn-primary btn-sm";
+        btnTop.title = `Abrir PDF: ${p.hojaQxPdfName || 'Hoja_Quirurgica.pdf'}`;
+      } else {
+        btnTop.textContent = "📄 Subir Hoja Qx";
+        btnTop.className = "btn btn-lab btn-sm";
+        btnTop.title = "Subir PDF de Hoja Quirúrgica";
+      }
+    }
+
+    function accionTopHojaQx() {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p) return;
+      if (p.hojaQxPdfData) {
+        verReimprimirHojaQx();
+      } else {
+        const inp = document.getElementById('perfHojaQxInput');
+        if (inp) inp.click();
+      }
+    }
+
+    async function eliminarProximaCita() {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p) return;
+      document.getElementById('perfProximaCitaFecha').value = "";
+      document.getElementById('perfProximaCitaNotas').value = "";
+      p.proximaCitaFecha = "";
+      p.proximaCitaNotas = "";
+      updateCitaTagUI();
+      recordPatientActivity(p, "Eliminó próxima cita agendada");
+      renderChecklist();
+      await syncPatient(p);
+      showToast("Próxima cita eliminada.");
+    }
+
+    function subirPdfHojaQx(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p) return;
+      if (file.size > 900 * 1024) {
+        showToast("⚠️ El PDF pesa más de 900 KB; comprímelo ligeramente para guardarlo en la nube.");
+        event.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        p.hojaQxPdfData = e.target.result;
+        p.hojaQxPdfName = file.name;
+        p.hojaQx = true;
+        recordPatientActivity(p, `Subió PDF de Hoja Quirúrgica (${file.name})`);
+        updateHojaQxUI(p);
+        renderChecklist();
+        await syncPatient(p);
+        showToast("✅ PDF de Hoja Quirúrgica guardado.");
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function verReimprimirHojaQx() {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p || !p.hojaQxPdfData) return;
+      document.getElementById('visorPdfTitle').textContent = `📄 Hoja Quirúrgica — ${p.nombre}`;
+      const btnVDel = document.getElementById('btnVisorEliminarHojaQx');
+      if (btnVDel) btnVDel.style.display = 'inline-flex';
+      document.getElementById('visorPdfIframe').src = p.hojaQxPdfData;
+      openModal('modalVisorPdf');
+    }
+
+    function imprimirPdfFrame() {
+      const frame = document.getElementById('visorPdfIframe');
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      }
+    }
+
+    async function eliminarPdfHojaQx() {
+      const p = pacientesDP.find(x => x.id === activeProfileId);
+      if (!p) return;
+      if (!confirm("¿Eliminar el PDF de Hoja Quirúrgica de este paciente?")) return;
+      p.hojaQxPdfData = "";
+      p.hojaQxPdfName = "";
+      p.hojaQx = false;
+      recordPatientActivity(p, "Eliminó PDF de Hoja Quirúrgica");
+      updateHojaQxUI(p);
+      renderChecklist();
+      if (document.getElementById('modalVisorPdf').classList.contains('open')) {
+        closeModal('modalVisorPdf');
+      }
+      await syncPatient(p);
+      showToast("PDF de Hoja Quirúrgica eliminado.");
+    }
+
+    function abrirPerfilPaciente(id) {
+      const p = pacientesDP.find(x => x.id === id);
+      if (!p) return;
+      activeProfileId = id;
+      if (!Array.isArray(p.infecciones)) p.infecciones = [];
+
+      document.getElementById('perfHeaderTitle').textContent = `👤 ${p.nombre}`;
+      document.getElementById('perfDemographics').innerHTML = `
+        <div class="demo-item"><span>Nombre</span><strong>${escapeHtml(normalizeUpperName(p.nombre))}</strong></div>
+        <div class="demo-item"><span>NSS / Expediente</span><strong>${escapeHtml((normalizeNSS(p.expediente) || String(p.expediente || 'S/E').toUpperCase().replace(/\//g, '-')))}</strong></div>
+        <div class="demo-item"><span>Edad</span><strong>${escapeHtml(p.edad ? p.edad + ' años' : 'No reg.')}</strong></div>
+        <div class="demo-item"><span>Sexo</span><strong>${escapeHtml(p.sexo || 'No reg.')}</strong></div>
+        <div class="demo-item"><span>Cama</span><strong>${escapeHtml(p.cama || 'S/C')}</strong></div>
+        <div class="demo-item" style="display:flex; align-items:center; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="abrirEditarPaciente('${p.id}')">✏️ Editar Nombre / NSS</button>
         </div>
       `;
 
       // Próxima cita y Hoja Qx PDF
-      if (!Array.isArray(p.revisionesHistorial)) p.revisionesHistorial = [];
       document.getElementById('perfProximaCitaFecha').value = p.proximaCitaFecha || "";
       document.getElementById('perfProximaCitaNotas').value = p.proximaCitaNotas || "";
       updateCitaTagUI();
-      renderHistorialRevisiones(p);
 
       updateHojaQxUI(p);
 
@@ -4243,27 +4487,9 @@
       const p = pacientesDP.find(x => x.id === activeProfileId);
       if (!p) return;
       updateRxSummary();
-      p.prescripcion = { ...(p.prescripcion || {}), ...tempRx };
-      if (!Array.isArray(p.revisionesHistorial)) p.revisionesHistorial = [];
-
-      const nuevaFecha = document.getElementById('perfProximaCitaFecha').value;
-      const nuevasNotas = document.getElementById('perfProximaCitaNotas').value.trim();
-
-      if (nuevaFecha && (nuevaFecha !== (p.proximaCitaFecha || '') || nuevasNotas !== (p.proximaCitaNotas || ''))) {
-        const idx = p.revisionesHistorial.findIndex(r => r.fecha === nuevaFecha && !r.cerrada);
-        const entry = {
-          id: idx >= 0 ? p.revisionesHistorial[idx].id : ('rev_' + Date.now()),
-          fecha: nuevaFecha,
-          notas: nuevasNotas || 'Revisión programada',
-          guardadaEn: getTodayISO(),
-          cerrada: false
-        };
-        if (idx >= 0) p.revisionesHistorial[idx] = entry;
-        else p.revisionesHistorial.unshift(entry);
-      }
-
-      p.proximaCitaFecha = nuevaFecha;
-      p.proximaCitaNotas = nuevasNotas;
+      p.prescripcion = { ...tempRx };
+      p.proximaCitaFecha = document.getElementById('perfProximaCitaFecha').value;
+      p.proximaCitaNotas = document.getElementById('perfProximaCitaNotas').value.trim();
 
       const details = [];
       if (tempRx.modalidad) details.push(`Rx ${tempRx.modalidad}`);
@@ -4274,70 +4500,7 @@
       renderChecklist();
       await syncPatient(p);
       closeModal('modalPerfil');
-      showToast("Perfil, historial de revisiones y prescripción DP guardados.");
-    }
-
-    function renderHistorialRevisiones(p) {
-      const box = document.getElementById('historialRevisionesList');
-      if (!box || !p) return;
-      const list = Array.isArray(p.revisionesHistorial) ? p.revisionesHistorial : [];
-      if (list.length === 0) {
-        box.innerHTML = `<div style="font-size:12px; color:var(--muted);">Sin revisiones previas registradas en el historial.</div>`;
-        return;
-      }
-      box.innerHTML = `
-        <div style="font-size:11.5px; font-weight:700; color:var(--primary-dark); margin-bottom:6px;">Historial de consultas / revisiones (${list.length})</div>
-        <div style="display:flex; flex-direction:column; gap:6px;">
-          ${list.map(r => `
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:7px 10px; border:1px solid var(--border); border-radius:8px; background:#f8fafc; font-size:12px;">
-              <div>
-                <strong>📅 ${escapeHtml(r.fecha || 'Sin fecha')}</strong>
-                ${r.guardadaEn ? `<span style="color:var(--muted);"> · Reg: ${escapeHtml(r.guardadaEn)}</span>` : ''}
-                <div style="margin-top:2px; color:#334155;">${escapeHtml(r.notas || '')}</div>
-              </div>
-              <button type="button" class="btn btn-danger-soft btn-sm" onclick="eliminarRevisionHistorial('${escapeHtml(r.id)}')">✕</button>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    function agendarNuevaRevision() {
-      const p = pacientesDP.find(x => x.id === activeProfileId);
-      if (!p) return;
-      if (!Array.isArray(p.revisionesHistorial)) p.revisionesHistorial = [];
-
-      const fechaActual = document.getElementById('perfProximaCitaFecha').value;
-      const notasActuales = document.getElementById('perfProximaCitaNotas').value.trim();
-
-      if (fechaActual) {
-        const exists = p.revisionesHistorial.some(r => r.fecha === fechaActual && r.notas === (notasActuales || 'Revisión programada'));
-        if (!exists) {
-          p.revisionesHistorial.unshift({
-            id: 'rev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            fecha: fechaActual,
-            notas: notasActuales || 'Revisión programada',
-            guardadaEn: getTodayISO(),
-            cerrada: true
-          });
-        }
-      }
-
-      document.getElementById('perfProximaCitaFecha').value = "";
-      document.getElementById('perfProximaCitaNotas').value = "";
-      p.proximaCitaFecha = "";
-      p.proximaCitaNotas = "";
-      updateCitaTagUI();
-      renderHistorialRevisiones(p);
-      document.getElementById('perfProximaCitaFecha').focus();
-      showToast("Revisión anterior guardada en el historial. Selecciona la nueva fecha.");
-    }
-
-    function eliminarRevisionHistorial(revId) {
-      const p = pacientesDP.find(x => x.id === activeProfileId);
-      if (!p || !Array.isArray(p.revisionesHistorial)) return;
-      p.revisionesHistorial = p.revisionesHistorial.filter(r => r.id !== revId);
-      renderHistorialRevisiones(p);
+      showToast("Perfil, cita y prescripción DP guardados.");
     }
 
     // =========================================================================
@@ -6116,10 +6279,10 @@
       else setSyncStatus('local', `Sin internet · Guardado local (${offlineQueue.length} en cola)`);
     }, 1500);
 
-    try { updateDateHeader(); } catch (e) { console.error("updateDateHeader:", e); }
-    try { loadLocal(); } catch (e) { console.error("loadLocal:", e); }
-    try { renderChecklist(); } catch (e) { console.error("renderChecklist:", e); }
-    try { initFirebase(); } catch (e) { console.error("initFirebase:", e); }
+    updateDateHeader();
+    loadLocal();
+    renderChecklist();
+    initFirebase();
 
     setTimeout(() => {
       if (typeof pullLatestFromCloud === "function") pullLatestFromCloud();
